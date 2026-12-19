@@ -1,0 +1,95 @@
+---
+layout: _base.njk
+---
+
+{% set verseGroups = verses | groupVerses(page.inputPath) %}
+{% set groupTitles = site.group_titles %}
+{% set metaItems = [] %}
+{% for g in verseGroups %}
+	{% if g.refs.length %}
+		{% set metaItems = (metaItems.push(g.refs.length ~ " in " ~ (groupTitles[g.group] or g.group or "Verses")), metaItems) %}
+	{% endif %}
+{% endfor %}
+
+{# 1. Identifying information - UI typeface #}
+<header class="page-header">
+	{% include "breadcrumbs.njk" %}
+
+	<p class="page-eyebrow">Topic</p>
+	<h1 class="page-title">{{ title }}</h1>
+
+	{% if metaItems.length %}
+	<ul class="page-meta" role="list">
+		{% for item in metaItems %}<li>{{ item }}</li>{% endfor %}
+	</ul>
+	{% endif %}
+</header>
+
+<hr class="page-divider">
+
+{# 2. The topic's summary in the reading serif, then its verses #}
+<main class="page-main" id="main-content" tabindex="-1">
+	{% if content | trim %}
+	<div class="prose topic-summary">
+		{{ content | safe }}
+	</div>
+	{% endif %}
+
+	{% if verseGroups.length %}
+	<nav class="navigation topic-verses" aria-label="Verses for this topic">
+		{% for g in verseGroups %}
+			{% if g.refs.length %}
+				<section class="verse-group verse-group-{{ g.group | replace('_', '-') }}">
+				<h2>{{ groupTitles[g.group] or g.group or "Verses" }} <span class="count">{{ g.refs.length }}</span></h2>
+				<ul role="list">
+					{% for item in g.refs %}
+						{% set entry = item | normalizeVerseEntry %}
+						{% set resolved = entry.ref | resolveVerseRef(books, collections) %}
+						<li role="listitem">
+							<span class="verse-ref">
+							{% if resolved %}
+								<a href="{{ resolved.url }}">{{ resolved.verseLabel | replace("-", "–") }}</a>
+							{% else %}
+								<span class="verse-unresolved">{{ entry.ref }}</span>
+							{% endif %}
+							</span>
+							{% if entry.targets and entry.targets.length %}
+								<span class="verse-targets">
+								<span class="verse-target-label">references</span>
+								{% for target in entry.targets %}
+									{% set resolvedTarget = target.ref | resolveVerseRef(books, collections) %}
+									{% if resolvedTarget %}
+										<a href="{{ resolvedTarget.url }}">{{ resolvedTarget.verseLabel | replace("-", "–") }}</a>
+									{% else %}
+										<span class="verse-unresolved">{{ target.ref }}</span>
+									{% endif %}
+									{% if not loop.last %}, {% endif %}
+								{% endfor %}
+								</span>
+							{% endif %}
+							{% if entry.note %}<span class="verse-note">{{ entry.note }}</span>{% endif %}
+						</li>
+					{% endfor %}
+				</ul>
+				</section>
+			{% endif %}
+		{% endfor %}
+	</nav>
+	{% endif %}
+</main>
+
+<hr class="page-divider">
+
+{# 3. Back to the index - UI typeface #}
+<footer class="page-footer">
+	<nav class="navigation pager breadcrumbs-back" aria-label="Back to topics">
+		<ul role="list">
+			<li class="prev">
+				<a href="/topics/">
+					<span class="nav-label">Back to</span>
+					<span class="nav-title">← All topics</span>
+				</a>
+			</li>
+		</ul>
+	</nav>
+</footer>

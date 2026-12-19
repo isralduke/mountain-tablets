@@ -1,0 +1,20 @@
+{# "Topics in this chapter" summary block.
+   Reads the build-time-computed reverse index (chapter URL -> topics that
+   touch it), see chapterTopicsByUrl in _data/eleventyComputed.js. Chapter
+   pages never hand-maintain this list themselves. #}
+{% set chapterTopics = chapterTopicsByUrl[page.url] %}
+{% if chapterTopics and chapterTopics.length %}
+<nav class="navigation chapter-topics" id="chapter-topics" aria-labelledby="chapter-topics-title">
+	<div class="chapter-topics-intro">
+		<h2 id="chapter-topics-title">{{ site.section_title }} <span class="count">{{ chapterTopics.length }}</span></h2>
+		<p>{{ site.section_message }}</p>
+	</div>
+	<ul role="list">
+		{% for item in chapterTopics %}
+			<li role="listitem">
+				<a href="{{ item.topicUrl }}">{{ item.topicTitle }}</a>
+			</li>
+		{% endfor %}
+	</ul>
+</nav>
+{% endif %}

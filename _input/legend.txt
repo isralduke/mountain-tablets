@@ -1,0 +1,228 @@
+# Legend
+
+## Basic Setup
+
+The books of the Bible are presented here in the order they exist in the regular printed version. These books are stored in numbered folders, with each chapter's file as a numbered markdown file.
+
+Every Markdown file under `_input/topics`, `_input/books`, and `_input/resources`, including indexes, has a unique `uuid` in its YAML frontmatter. Generate a v4 UUID for new files and preserve existing UUIDs when editing or renaming files; resource UUIDs are used by topic references. Validation accepts existing UUID versions rather than replacing identifiers (the Sea Level Rise resource has a pre-existing non-v4 UUID). UUID uniqueness and matching are case-insensitive.
+
+## Canonical Source Schema
+
+This guide is the canonical contract for content source data. The executable
+rules are in `lib/sourceSchema.js`, checked by `test/content.test.js`.
+Run `npm run validate:source` for a read-only check, or `npm test` for all tests.
+Validation never writes source files. To introduce a new field or shape,
+update this guide, its validation rules, and the consuming code together.
+
+### Scope and common rules
+
+The schema covers raw Markdown frontmatter under `_input/books`,
+`_input/topics`, and `_input/resources`, the homepage `_input/index.md`,
+and the topic/book directory JSON files. Markdown must have opening and closing
+`---` frontmatter delimiters. Drafts, templates, global data modules, and
+Eleventy-generated data are outside this source schema.
+
+Unless stated otherwise, required text fields are nonempty strings.
+Unknown fields are errors, including misspellings; the optional fields below
+are the complete supported set. YAML key order is not validated.
+Every content record except the homepage requires a valid UUID. Directory JSON
+is inherited metadata, not a content record, and does not have a UUID.
+
+### Record types
+
+| Source | Required authored fields | Optional fields |
+| --- | --- | --- |
+| Homepage `_input/index.md` | `title`, `layout: home.njk` | `description` |
+| Topic `_input/topics/<slug>.md` | `uuid`, `title` | `verses`, `resources`, `description` |
+| Topics index `_input/topics/index.md` | `uuid`, `title`, `layout: topics.njk` | `description` |
+| Book index `_input/books/NN-book/index.md` | `uuid`, `title`, `layout: book.njk`, `order` | `description` |
+| Chapter `_input/books/NN-book/<number>.md` | `uuid`, `title` | generated `topics`, legacy `other`, `description` |
+| Resource `_input/resources/<slug>.md` | `uuid`, `title`, `url`, `source` | `note` |
+| Topic directory `_input/topics/topics.json` | `tags: topic`, `layout: topic.njk` | none |
+| Book directory `_input/books/NN-book/NN-book.json` | `tags`, `layout: chapter.njk`, `order` | none |
+
+`description`, when supplied, is a string (empty is allowed); page descriptions
+fall back to the global site description when empty or missing.
+Resource `url` is an absolute HTTP(S) URL; `source` names the publisher.
+Resource notes may be strings, empty strings, or YAML null (`note:`).
+Topic `resources` is an optional ordered list of UUID-only objects:
+`resources: [{ uuid: "<resource UUID>" }]`. Each UUID must identify a resource
+record, not another topic or chapter.
+
+Book `order` is a positive integer matching the numbered folder and canonical
+book order. Directory `tags` is a nonempty string matching the folder without
+its numeric prefix. Chapters inherit the book tag, order, and default layout;
+topics inherit their tag and layout from `topics.json`.
+Book indexes override the chapter layout with `book.njk`.
+The 66 canonical books, their chapter counts, and contiguous chapter filenames
+are checked by the existing content tests.
+
+A chapter `title` is a positive integer or a digit string with optional leading
+zeros, matching its numeric filename. YAML may parse `01` as a number; reader-facing
+chapter labels omit filename padding. Do not add a chapter
+`parent`: computed `chapterBook` supplies the shared book title and folder.
+Existing chapter `other` strings are tolerated as legacy metadata but have no
+defined rendering behavior; do not add them to new chapters.
+
+### Verse entries and generated fields
+
+`verses` may be omitted or empty. When present, it is an ordered list of
+single-key named groups containing lists of entries, as illustrated below.
+Group names must be nonempty and cannot be `ref`, which identifies an entry.
+Empty groups and custom group names are supported.
+
+An entry is either a nonempty reference string (authoring shorthand) or an
+object with required nonempty `ref`, optional string/null `note`, optional
+`targets`, and optional generated `file`/`fragment`. A target is an object
+with required nonempty `ref` and optional generated `file`/`fragment`;
+it cannot contain a note or nested targets. `targets` is an ordered list
+and may be empty.
+
+| Field | Ownership and validation |
+| --- | --- |
+| `ref`, `note`, `targets` | Authored; shorthand is expanded by synchronization. |
+| Entry/target `file` | Generated book-folder/chapter path, such as `19-psalms/069`, without `.md`. |
+| Entry/target `fragment` | Generated positive `chapter:verse` anchor, such as `69:9`, not a range. |
+| Chapter `topics` | Generated list of `topic-slug chapter:verse` strings, optionally ending in a verse range. |
+| `chapterBook`, global `books`, `chapterTopicsByUrl` | Derived during builds, never written into source frontmatter. |
+
+Generated `file` and `fragment` must appear together or both be omitted.
+Omission is valid before synchronization or for an unresolved editorial
+reference. Chapter `topics` may be absent or empty. The validator checks
+generated-field structure, not whether values are current or destinations exist;
+use `npm run topics:check-links` to check for pending synchronization.
+
+Schema validation checks reference strings for presence, not biblical accuracy:
+editorial placeholders remain valid source text and are not rewritten.
+Runtime resolution continues to warn about unresolved references.
+The source schema does not validate verse anchors, fetch external resource URLs,
+or constrain human-written Markdown bodies. Existing chapter formatting tests
+still require exactly one final newline.
+
+## Reader Interface Rules
+
+Use native `<button type="button">` elements for actions that change the current
+page and `<a href="...">` elements for navigation. Do not substitute one for the
+other using styling or ARIA roles.
+
+Every page layout starts with a "Skip to main content" link as the first
+interactive item in the body. Show it on keyboard focus and target a `<main>`
+with `tabindex="-1"` so activation moves focus without JavaScript. Chapter pages
+retain `id="chapter-text"`; the other page layouts use `id="main-content"`.
+
+Muted, faint, and link text must meet at least 4.5:1 contrast against their actual
+backgrounds in both light and dark themes, including hover states and highlighted
+verse numbers. Chapter title numbers use the same typography as the book name.
+
+The homepage shows seven books per testament when JavaScript is available.
+Show All buttons include each testament's total book count; Hide buttons include
+the number hidden by collapsing. Replace controls in the DOM, transfer focus,
+and announce the change through the section's polite live region. Without
+JavaScript, show all books.
+
+After the topics introduction, show seven distinct random topics per page load
+in alphabetical order, followed by "Browse all NN topics" with the total count.
+Without JavaScript, show the first seven alphabetical topics. The topics index
+lists its numbered-topic group after A-Z in both content and jump navigation.
+
+## Chapter Navigation
+
+Every chapter page has Previous/Next links (`_input/_includes/chapter-navigation.njk`), scoped to within its own book - reading stops at the book boundary rather than continuing into the next book.
+
+Every book index lists all chapters in numeric order. Chapter pages use
+breadcrumbs to return to the book index and Previous/Next links for sequential
+reading. These navigation links work without JavaScript.
+
+- Previous/Next use a book-local list with the book index at position 0, followed by chapters sorted numerically. Chapter positions match their numeric filenames: `01.md` or `001.md` is position 1. The book index is excluded from chapter sorting and prepended afterward, so numeric book titles cannot affect chapter order.
+- Chapter link labels omit filename padding (for example, "Chapter 1"). A current page missing from the list has no chapter navigation.
+- The first chapter's Previous link goes to the book index instead, labeled with the book's own title (e.g. "← Genesis") - never "← Chapter Genesis".
+- The last chapter of a book has no Next link.
+- A single-chapter book (Philemon, Jude, Obadiah, 2 John, 3 John) gets only the Previous-to-index link, no Next - this falls out of the same logic above with no special-casing needed.
+
+## Topics
+
+Topic breadcrumbs provide Home > Topics > current topic navigation. The topics
+index itself shows Home > Topics, and topic pages retain the bottom "All topics"
+link.
+
+Topic files group verses or verse ranges by common topic. Topic files are kept in /_input/topics as YAML-formatted Markdown. The frontmatter is the only machine-read part of the file - a `title` and a `verses` list of named groups, described below. The content area below the frontmatter is reserved for human-written longform prose about the topic; no script ever reads or rewrites it.
+
+Example (`_input/topics/answer-with-gentleness.md`):
+
+```
+---
+uuid: 9eb5e154-f3ca-4bdb-a154-a487e853f989
+title: Answer with Gentleness and Respect
+verses:
+  - key_verses: []
+  - all_verses:
+      - ref: 2 Timothy 2:25
+        note: ''
+        file: 55-timothy-2/02
+        fragment: '2:25'
+---
+
+Longform prose about the topic goes here, written by hand.
+```
+
+Only `ref`, optional `note`, and optional `targets` are meant to be hand-written; `file` and `fragment` are generated (see the sync script below) - write a new entry as just `- 2 Timothy 2:25` and run the script, which promotes it to the full shape.
+
+Each resolvable `ref` is `"<Book Title> <chapter>:<verse>"`, or `"<Book Title> <chapter>:<verseStart>-<verseEnd>"` for a range (a plain hyphen or en dash both work). Use the canonical book `title` from that book's `index.md` (e.g. "2 Timothy", "Song of Songs"); matching ignores case and surrounding whitespace. Unresolved editorial placeholders are retained rather than rejected by the source schema.
+
+`verses` uses one format: an ordered list of single-key named groups, each containing a list of verse entries (see the example above). Group names and their order may vary by topic. Flat lists of verses, mappings of group names to lists, mixed grouped/ungrouped entries, and groups without list values are rejected with an error identifying the source topic. A topic without references may omit `verses` or use `verses: []`.
+
+Grouping is purely organizational - every reference in every group is resolved and cross-linked the same way. The topic page renders each non-empty group under its own heading. The `group_titles` mapping in `_input/_data/site.yaml` defines the display labels used by `_input/_layouts/topic.njk`, currently "Key Verses" for `key_verses` and "All Verses" for `all_verses`; other group names are displayed unchanged. An empty group (`key_verses: []`) is valid - a placeholder for later - and is simply skipped when rendering. Entries within a group may use bare-reference shorthand or objects with `ref`, optional `note`, and optional `targets`; the grouping format does not remove these meaningful variations.
+
+`note` is an optional short annotation for why that verse belongs to the topic. The sync script adds an empty string when it is omitted. It is shown next to the link on the topic page - but it is not copied into the referenced chapter's `topics:` frontmatter, which stays identical either way.
+
+### Resources
+
+Supporting resources can be stored individually in `_input/resources/<title-slug>.md`.
+Each resource has YAML frontmatter containing a stable `uuid`, `title`, external
+`url`, `source`, and optional `note`. Keep the UUID unchanged when renaming a file.
+Topics reference these records using `resources: [{ uuid: "<resource UUID>" }]`.
+Resource details live in these records rather than being repeated inline in topics.
+Resources intentionally form a data-only collection. Its items are not intended
+to have published output URLs or standalone site pages. A resource's `url` field
+identifies the external resource, not an output URL within this site.
+Resources do not contribute chapter-topic backlinks and are not currently rendered
+by the topic template.
+
+### Directed references
+
+An entry may also identify passages that its `ref` refers to:
+
+```yaml
+- ref: Matthew 8:4
+  note: Jesus tells the healed leper to follow Moses’ command
+  targets:
+    - ref: Leviticus 14:4–8
+```
+
+`targets` is an optional ordered list of objects with a `ref`. It can contain multiple targets or be empty; omit it when no target is known. Targets cannot themselves contain nested `targets`. The entry’s `note` explains the relationship. Existing entries without targets render exactly as before.
+
+The topic page displays the referrer followed by “references” and its target links. Every endpoint resolves independently: an unresolved referrer does not prevent a valid target from linking, and an unresolved target does not prevent the referrer from linking. Unresolved references remain visible as plain text. Preserve editorial placeholders and track correction tasks in [TODO.md](../TODO.md), linking each group of tasks to its source topic, rather than inventing references or adding TODO sections to topic content.
+
+The sync script generates `file` and `fragment` on both the referrer and each resolvable target, preserving the relationship even when either endpoint cannot resolve. Both endpoints also contribute to chapter topic membership and source back-references. The chapter’s general “also in” links describe shared topic membership, not a claim that every listed chapter directly cites every other one.
+
+At build time, `lib/verseRefs.js` resolves each `ref` to the matching chapter page and verse anchor automatically - book folder names and chapter-filename zero-padding (which varies by book, e.g. Genesis uses `01.md` but Psalms uses `001.md`) are never written by hand, and the live site never reads `file`/`fragment` back as authoritative - it always re-resolves `ref` itself. For example, "2 Timothy 2:25" resolves to the chapter page for 2 Timothy 2 (`/books/55-timothy-2/02/`) with the verse anchor `#2:25`.
+
+Topic pages are published under `/topics/<topic-filename>/`, listed at `/topics/` (linked from the home page). Every chapter that a topic touches shows a "Topics in this chapter" block (`_input/_includes/chapter-topics.njk`). Its topic links come from `chapterTopicsByUrl[page.url]`, computed in `_input/_data/eleventyComputed.js` from topic references and the shared global `books` data after collections are available. `lib/chapterTopics.js` caches the lookup by the collections object, so pages share one lookup per build and rebuilds get a fresh lookup. This is computed data, not an Eleventy collection, and is never hand-maintained on the chapter side.
+
+Each lookup value is an ordered list of `{ topicTitle, topicUrl }` objects,
+with each topic appearing at most once per chapter. The chapter summary links
+to topic pages, not individual verse anchors.
+
+After adding, formatting, or editing a topic file’s `verses` list, run the full `npm run topics:sync-links` command ([scripts/sync-topic-source-links.js](../scripts/sync-topic-source-links.js)). Generating only topic-entry link fields or running a build does not update chapter `topics` arrays. The full synchronization only ever touches frontmatter - never a topic file’s content area - computed from `verses`, never hand-written on either side:
+
+- In the topic file's own `verses` frontmatter, it enriches every entry and target in place with `file` (the chapter's path, relative to `_input/books/`, with no `.md` extension) and `fragment` (chapter:verse anchor), promoting a bare string to the full object shape if needed. Edit `ref`/`note`/`targets` and re-run the script rather than touching `file`/`fragment` directly - they're overwritten from scratch on every run. Group names, order, and optional targets are preserved.
+- In each referenced chapter file's frontmatter, it writes a `topics:` list naming every topic verse that touches that chapter, one entry per `"<topic-slug> <chapter>:<verse>"` (e.g. `topics:\n  - answer-with-gentleness 2:25`) - using the chapter's own anchor format, so a chapter with several verses tied to the same topic (like 1 Peter 3's `3:8` and `3:15-16`) gets one entry per verse rather than one ambiguous slug. Entries are removed once their topic/verse is no longer referenced. Metadata only - it never touches a chapter's scripture text, and isn't rendered on the site either (the "Topics in this chapter" block there uses computed `chapterTopicsByUrl` data independently, at build time, as described above). It exists purely so the association is visible when reading a chapter file's own frontmatter directly.
+
+Re-running the script at any time is always safe - it produces no diff when nothing has changed.
+
+`npm run topics:check-links` (or `npm run topics:sync-links -- --check`) performs
+the same metadata computation without writing any files. It lists files with stale
+generated values and exits nonzero for pending updates or processing errors.
+Formatting-only differences do not fail the check. Unresolved
+editorial references still produce warnings, not errors. `npm run build` runs
+this check first; `npm start` and `npm run dev` do not.

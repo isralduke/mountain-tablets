@@ -1,0 +1,114 @@
+const yaml = require("js-yaml");
+const { processHeadings } = require("./lib/headings.js");
+const { typesetChapter } = require("./lib/typeset.js");
+const {
+  resolveVerseRef,
+  groupVerses,
+  normalizeVerseEntry,
+} = require("./lib/verseRefs.js");
+
+module.exports = function(eleventyConfig) {
+  eleventyConfig.addDataExtension("yaml,yml", contents => yaml.load(contents));
+
+  // Add sortByChapter filter - sorts chapters numerically by title
+  eleventyConfig.addFilter("sortByChapter", function(collection) {
+    if (!collection || !Array.isArray(collection)) return [];
+    return [...collection].sort((a, b) => {
+      const aNum = parseInt(a.data.title) || 0;
+      const bNum = parseInt(b.data.title) || 0;
+      return aNum - bNum;
+    });
+  });
+
+  // Add findIndex filter - finds the index of a page in a collection by URL
+  eleventyConfig.addFilter("findIndex", function(collection, url) {
+    return collection.findIndex(item => item.url === url);
+  });
+
+  // Excludes a book's own index page (layout book.njk) from its chapter
+  // collection. Must run BEFORE sortByChapter - a book index's title (e.g.
+  // "Genesis", "1 Samuel") is not a chapter number and can collide with or
+  // precede real chapter numbers once parsed, corrupting the sort.
+  eleventyConfig.addFilter("onlyChapters", function(collection) {
+    if (!collection || !Array.isArray(collection)) return [];
+    return collection.filter(item => item.data.layout !== "book.njk");
+  });
+
+  // Finds a book's own index page (layout book.njk) within its tag collection.
+  eleventyConfig.addFilter("findBookIndex", function(collection) {
+    if (!collection || !Array.isArray(collection)) return null;
+    return collection.find(item => item.data.layout === "book.njk") || null;
+  });
+
+  // Resolves a human-readable verse reference (e.g. "2 Timothy 2:25") from a
+  // topic file into the matching chapter page and a verse-anchor URL. A ref
+  // that doesn't parse/resolve yet (a chapter-only placeholder, a typo)
+  // returns null instead of failing the whole build - topic.njk renders it
+  // as plain, unlinked text.
+  eleventyConfig.addFilter("resolveVerseRef", function(ref, books, collections) {
+    try {
+      return resolveVerseRef(ref, books, tag => collections[tag]);
+    } catch (err) {
+      console.warn(`resolveVerseRef: ${err.message}`);
+      return null;
+    }
+  });
+
+  // Validates and prepares the ordered named groups for topic.njk.
+  eleventyConfig.addFilter("groupVerses", groupVerses);
+
+  // Normalizes one verses: list item - a plain reference string, or an
+  // { ref, note, targets? } object - preserving optional directed targets.
+  eleventyConfig.addFilter("normalizeVerseEntry", normalizeVerseEntry);
+
+  // Pages of one layout from a collection, e.g. every chapter in "all".
+  eleventyConfig.addFilter("byLayout", function(collection, layout) {
+    if (!collection || !Array.isArray(collection)) return [];
+    return collection.filter(item => item.data.layout === layout);
+  });
+
+  // Topic pages without the topics index, sorted by title.
+  eleventyConfig.addFilter("onlyTopics", function(collection) {
+    if (!collection || !Array.isArray(collection)) return [];
+    return collection
+      .filter(item => item.data.layout !== "topics.njk")
+      .sort((a, b) => String(a.data.title).localeCompare(String(b.data.title), "en", { numeric: true }));
+  });
+
+  // Groups pages by the first letter of their title: [{ letter, items }].
+  // Titles that start with a digit share the "#" group.
+  eleventyConfig.addFilter("groupByInitial", function(collection) {
+    const groups = [];
+    for (const item of collection || []) {
+      const first = String(item.data.title || "").trim().charAt(0).toUpperCase();
+      const letter = /[A-Z]/.test(first) ? first : "#";
+      let group = groups.find(g => g.letter === letter);
+      if (!group) groups.push(group = { letter, items: [] });
+      group.items.push(item);
+    }
+    return groups.sort((a, b) => {
+      if (a.letter === "#") return 1;
+      if (b.letter === "#") return -1;
+      return a.letter.localeCompare(b.letter, "en");
+    });
+  });
+
+  // 1189 -> "1,189"
+  eleventyConfig.addFilter("thousands", value => Number(value).toLocaleString("en-US"));
+
+  eleventyConfig.addFilter("processHeadings", processHeadings);
+  eleventyConfig.addFilter("typesetChapter", typesetChapter);
+
+  eleventyConfig.addPassthroughCopy("./_input/css/");
+  eleventyConfig.addPassthroughCopy("./_input/fonts/");
+  eleventyConfig.addPassthroughCopy("./_input/js/");
+
+  return {
+	dir: {
+		input: "_input",
+		output: "_output",
+		includes: "_includes",
+		layouts: "_layouts"
+	}
+  };
+};

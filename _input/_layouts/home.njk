@@ -1,0 +1,83 @@
+---
+layout: _base.njk
+---
+
+{% set bookIndexes = [] %}
+{% for book in collections.all %}
+  {% set isBookIndex = book.data.layout == "book.njk" %}
+  {% if isBookIndex %}
+    {% set bookIndexes = (bookIndexes.push(book), bookIndexes) %}
+  {% endif %}
+{% endfor %}
+
+{% set sortedBooks = bookIndexes | sort(false, false, 'data.order') %}
+{% set chapterCount = collections.all | byLayout("chapter.njk") | length %}
+{% set topicCount = collections.topic | onlyTopics | length %}
+{% set homeTopics = collections.topic | onlyTopics %}
+
+{# 1. Identifying information - UI typeface #}
+<header class="page-header">
+	<p class="page-eyebrow">Bible reading and topical study</p>
+	<h1 class="page-title">{{ title }}</h1>
+	{% if site.description %}<p class="page-lede">{{ site.description }}</p>{% endif %}
+
+	<ul class="page-meta" role="list">
+		<li>{{ sortedBooks.length }} books</li>
+		{% if chapterCount %}<li>{{ chapterCount | thousands }} chapters</li>{% endif %}
+		{% if topicCount %}<li><a href="/topics/">{{ topicCount }} topics</a></li>{% endif %}
+	</ul>
+</header>
+
+<hr class="page-divider">
+
+{# 2. Books #}
+<main class="page-main" id="main-content" tabindex="-1">
+	{% for testament in [
+		{ name: "Old Testament", cls: "old-testament", from: 1, to: 39 },
+		{ name: "New Testament", cls: "new-testament", from: 40, to: 999 }
+	] %}
+	<section class="testament {{ testament.cls }}" data-book-section="{{ testament.name }}">
+		<h2>{{ testament.name }}</h2>
+		<nav aria-label="{{ testament.name }} books">
+			<ul class="book-grid" id="{{ testament.cls }}-books" role="list">
+				{% for book in sortedBooks %}
+					{% if book.data.order and book.data.order >= testament.from and book.data.order <= testament.to %}
+					<li><a href="{{ book.url }}">{{ book.data.title }}</a></li>
+					{% endif %}
+				{% endfor %}
+			</ul>
+		</nav>
+		<p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-book-status></p>
+	</section>
+	{% endfor %}
+</main>
+
+<hr class="page-divider">
+
+{# 3. Topics - UI typeface #}
+<footer class="page-footer">
+	<section class="testament topics home-topics">
+		<h2>Topics</h2>
+		<p>Follow a subject across the books of the Bible, with key verses and notes for each topic.</p>
+		<nav aria-label="Selected topics">
+			<ul role="list" data-selected-topics>
+				{% for topic in homeTopics %}
+					{% if loop.index <= 7 %}
+				<li><a href="{{ topic.url | escape }}">{{ topic.data.title | escape }}</a></li>
+					{% endif %}
+				{% endfor %}
+			</ul>
+			<ul role="list" class="browse-topics">
+				<li><a href="/topics/">Browse all {{ topicCount }} topics</a></li>
+			</ul>
+		</nav>
+		<template id="home-topic-options">
+			{% for topic in homeTopics %}
+			<li><a href="{{ topic.url | escape }}">{{ topic.data.title | escape }}</a></li>
+			{% endfor %}
+		</template>
+	</section>
+</footer>
+
+<script src="/js/book-sections.js" defer></script>
+<script src="/js/home-topics.js" defer></script>

@@ -1,0 +1,77 @@
+---
+layout: _base.njk
+---
+
+{# Get all chapters for this book using the tag from the directory data #}
+{% set bookTag = tags[0] if tags and tags.length else "" %}
+{% set chapters = collections[bookTag] | onlyChapters | sortByChapter %}
+{% set thisBook = null %}
+{% set prevBook = null %}
+{% set nextBook = null %}
+{% if books %}
+	{% set orderedBooks = books | sort(false, false, "order") %}
+	{% for b in orderedBooks %}
+		{% if b.tag == bookTag %}
+			{% set thisBook = b %}
+			{% set prevBook = orderedBooks[loop.index0 - 1] if loop.index0 > 0 else null %}
+			{% set nextBook = orderedBooks[loop.index0 + 1] if loop.index0 + 1 < orderedBooks.length else null %}
+		{% endif %}
+	{% endfor %}
+{% endif %}
+
+{# 1. Identifying information - UI typeface #}
+<header class="page-header">
+	{% include "breadcrumbs.njk" %}
+
+	{% if order %}
+	<p class="page-eyebrow">{{ "Old Testament" if order <= 39 else "New Testament" }}{% if books %} · Book {{ order }} of {{ books.length }}{% endif %}</p>
+	{% endif %}
+
+	<h1 class="page-title">{{ title }}</h1>
+</header>
+
+<hr class="page-divider">
+
+{# 2. Chapters #}
+<main class="page-main" id="main-content" tabindex="-1">
+	{% if chapters and chapters.length > 0 %}
+	<nav class="chapter-list" aria-label="Chapters">
+		<h2>{{ chapters.length }} Chapters</h2>
+		<ol class="chapters tile-grid" role="list">
+			{% for chapter in chapters %}
+			<li>
+				<a href="{{ chapter.url }}">{{ chapter.data.title | int }}</a>
+			</li>
+			{% endfor %}
+		</ol>
+	</nav>
+	{% endif %}
+</main>
+
+<hr class="page-divider">
+
+{# 3. Neighbouring books - UI typeface #}
+<footer class="page-footer">
+	{% if prevBook or nextBook %}
+	<nav class="navigation pager book-navigation" aria-label="Book navigation">
+		<ul role="list">
+			{% if prevBook %}
+			<li class="prev">
+				<a href="/books/{{ prevBook.folder }}/" rel="prev">
+					<span class="nav-label">Previous book</span>
+					<span class="nav-title">← {{ prevBook.title }}</span>
+				</a>
+			</li>
+			{% endif %}
+			{% if nextBook %}
+			<li class="next">
+				<a href="/books/{{ nextBook.folder }}/" rel="next">
+					<span class="nav-label">Next book</span>
+					<span class="nav-title">{{ nextBook.title }} →</span>
+				</a>
+			</li>
+			{% endif %}
+		</ul>
+	</nav>
+	{% endif %}
+</footer>

@@ -1,0 +1,29 @@
+<nav class="navigation breadcrumbs" aria-label="Breadcrumbs">
+	<ul role="list">
+		{# Only show breadcrumbs if we're not on the home page #}
+		{% if page.url != '/' %}
+		<li role="listitem">
+			<a href="/">Home</a>
+		</li>
+
+		{% if chapterBook %}
+			<li role="listitem">
+				<a href="/books/{{ chapterBook.folder }}/">{{ chapterBook.title }}</a>
+			</li>
+		{% elif layout == "topic.njk" %}
+			<li role="listitem">
+				<a href="/topics/">Topics</a>
+			</li>
+		{% endif %}
+
+		{# Current page - not a link #}
+		<li role="listitem" aria-current="page">
+		{% if chapterBook and title %}
+				Chapter {{ title | int }}
+			{% else %}
+			{{ title }}
+		{% endif %}
+		</li>
+		{% endif %}
+	</ul>
+</nav>

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+	<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="description" content="{{ (description or site.description) | escape }}">
+	<title>{% if chapterBook and title %}{{ chapterBook.title }} {{ title | int }} | {{ site.title }}{% elif title and title != site.title %}{{ title }} | {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
+	<link rel="stylesheet" href="/css/styles.css">
+</head>
+{# Every layout draws its own header, main and footer bands; see
+   chapter.njk. The body class names the layout, e.g. page-chapter. #}
+<body class="site-page page-{{ (layout or 'page') | replace('.njk', '') }}">
+	<a class="skip-link" href="#{{ 'chapter-text' if layout == 'chapter.njk' else 'main-content' }}">Skip to main content</a>
+	{{ content | safe }}
+</body>
+</html>

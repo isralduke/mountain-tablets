@@ -1,0 +1,32 @@
+{
+  "name": "geistbuch",
+  "version": "1.0.0",
+  "scripts": {
+    "start": "eleventy --serve",
+    "prebuild": "npm run topics:check-links",
+    "build": "eleventy",
+    "dev": "eleventy --serve",
+    "topics:sync-links": "node scripts/sync-topic-source-links.js",
+    "topics:check-links": "node scripts/sync-topic-source-links.js --check",
+    "test": "node --test",
+    "validate:source": "node --test test/content.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/isralduke/geistbuch.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/isralduke/geistbuch/issues"
+  },
+  "homepage": "https://github.com/isralduke/geistbuch#readme",
+  "description": "",
+  "devDependencies": {
+    "@11ty/eleventy": "^3.1.2",
+    "gray-matter": "^4.0.3",
+    "htmlparser2": "^7.2.0",
+    "js-yaml": "^4.1.0"
+  }
+}

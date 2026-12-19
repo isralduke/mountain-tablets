@@ -1,0 +1,40 @@
+{# Get all chapters in the current book using the page's tag #}
+{% if tags %}
+	{# Get the first tag (which is the book-specific tag) #}
+	{% set bookTag = tags[0] if tags.length else "" %}
+	{# Exclude the book's own index page before sorting - its title (e.g.
+	   "Genesis", "1 Samuel") is not a chapter number and would otherwise
+	   corrupt the sort or get mislabeled as a chapter. #}
+	{% set bookChapters = collections[bookTag] | onlyChapters | sortByChapter %}
+	{% set bookIndex = collections[bookTag] | findBookIndex %}
+
+	{% if bookIndex and bookChapters and bookChapters.length > 0 %}
+		{% set bookPages = [bookIndex].concat(bookChapters) %}
+		{% set currentIndex = bookPages | findIndex(page.url) %}
+
+		{% if currentIndex > 0 %}
+		<nav class="navigation chapter-navigation" aria-label="Chapter Navigation">
+			<ul role="list">
+				<li role="listitem" class="prev">
+					{% set prevChapter = bookPages[currentIndex - 1] %}
+						<a href="{{ prevChapter.url }}" class="" rel="prev">
+							<span class="nav-label">Previous</span>
+							<span class="nav-title">← {% if currentIndex == 1 %}{{ prevChapter.data.title }} index{% else %}Chapter {{ prevChapter.fileSlug | int }}{% endif %}</span>
+						</a>
+				</li>
+
+				{# Next chapter link #}
+				{% if currentIndex < bookPages.length - 1 %}
+				<li role="listitem" class="next">
+					{% set nextChapter = bookPages[currentIndex + 1] %}
+					<a href="{{ nextChapter.url }}" class="" rel="next">
+						<span class="nav-label">Next</span>
+						<span class="nav-title">Chapter {{ nextChapter.fileSlug | int }} →</span>
+					</a>
+				</li>
+				{% endif %}
+			</ul>
+		</nav>
+		{% endif %}
+	{% endif %}
+{% endif %}

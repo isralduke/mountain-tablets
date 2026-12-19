@@ -1,0 +1,571 @@
+:root {
+	/* https://colorhunt.co/palette/22283130475ec1a57bececec */
+	--body-text-color    : #30475E;
+	--body-bg-color      : hsl(0, 0%, 96%);
+	--body-link-color    : #025a93;
+}
+
+@media (prefers-color-scheme: dark) {
+/* https://colorhunt.co/palette/222831393e4600adb5eeeeee */
+	:root {
+		--body-text-color: #d1d1d1;
+		--body-bg-color  : #393E46;
+		--body-link-color: #78e1e6;
+	}
+}
+
+/* ==========================================================================
+   Fonts: the platform's system UI font for interface text, and Source
+   Serif 4 (with optical sizes) for reading text, self-hosted under /fonts/
+   and licensed under the SIL Open Font License 1.1.
+   ========================================================================== */
+
+@font-face {
+	font-family : "Source Serif 4";
+	font-style  : normal;
+	font-weight : 200 900;
+	font-display: swap;
+	src: url("/fonts/source-serif-4-latin-opsz-normal.woff2") format("woff2-variations");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+	font-family : "Source Serif 4";
+	font-style  : italic;
+	font-weight : 200 900;
+	font-display: swap;
+	src: url("/fonts/source-serif-4-latin-opsz-italic.woff2") format("woff2-variations");
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ==========================================================================
+   Page shell
+   Every page is three bands on one column, split by hairline dividers:
+   a header that identifies the page, the page's main content, and a footer
+   for what comes next. Header and footer use the UI sans; reading text
+   (chapters, topic summaries) uses the book serif via .prose.
+   ========================================================================== */
+
+:root {
+	--font-ui   : system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	/* San Francisco's high-legibility set (ss06) tells apart look-alike
+	   characters such as capital I and lowercase l. Fonts without an ss06
+	   ignore it. Applied to UI text only; .prose resets it. */
+	--ui-features: "ss06";
+	--font-text : "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+	--column    : min(42rem, 100% - 3rem);
+	--muted     : color-mix(in srgb, var(--body-text-color) 88%, var(--body-bg-color));
+	--faint     : color-mix(in srgb, var(--body-text-color) 78%, var(--body-bg-color));
+	--rule      : color-mix(in srgb, var(--body-text-color) 18%, var(--body-bg-color));
+	--surface   : color-mix(in srgb, var(--body-text-color) 5%, var(--body-bg-color));
+	--surface-hover: color-mix(in srgb, var(--body-text-color) 10%, var(--body-bg-color));
+}
+
+* { box-sizing: border-box; }
+
+body {
+	margin: 0;
+	padding-block: clamp(1.5rem, 4vw, 3.5rem) 4rem;
+	font-family: var(--font-ui);
+	font-feature-settings: var(--ui-features);
+	font-size: 1rem;
+	line-height: 1.5;
+	color: var(--body-text-color);
+	background-color: var(--body-bg-color);
+	-webkit-font-smoothing: antialiased;
+	-webkit-text-size-adjust: 100%;
+}
+
+body > header, body > main, body > footer, body > hr {
+	width: var(--column);
+	margin-inline: auto;
+}
+
+a { color: var(--body-link-color); }
+img, svg, video { max-width: 100%; display: block; }
+
+a:focus-visible, button:focus-visible {
+	outline: 2px solid var(--body-link-color);
+	outline-offset: 2px;
+}
+
+.skip-link {
+	position: fixed;
+	top: 1rem;
+	left: 1rem;
+	z-index: 1;
+	max-width: calc(100% - 2rem);
+	padding: .75rem 1rem;
+	border: 1px solid currentColor;
+	border-radius: .25rem;
+	background: var(--body-bg-color);
+	transform: translateY(calc(-100% - 2rem));
+}
+.skip-link:focus { transform: translateY(0); }
+
+.visually-hidden {
+	position: absolute;
+	width: 1px; height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
+
+nav.navigation ul { padding: 0; margin: 0; list-style: none; }
+
+/* --- Band 1: header ------------------------------------------------------ */
+
+.page-header {
+	.breadcrumbs {
+		margin-bottom: 2rem;
+
+		ul {
+			display: flex;
+			flex-wrap: wrap;
+			align-items: center;
+			gap: .375rem;
+			font-size: .875rem;
+			color: var(--muted);
+		}
+		li:not(:last-of-type)::after {
+			content: "›";
+			margin-left: .375rem;
+			color: var(--faint);
+		}
+		a {
+			color: inherit;
+			text-decoration: none;
+			&:hover { color: var(--body-link-color); text-decoration: underline; text-underline-offset: .2em; }
+		}
+		[aria-current="page"] { color: var(--body-text-color); font-weight: 500; }
+	}
+}
+
+.page-eyebrow {
+	margin: 0 0 .5rem;
+	font-size: .75rem;
+	font-weight: 600;
+	letter-spacing: .08em;
+	text-transform: uppercase;
+	color: var(--muted);
+}
+
+.page-title {
+	margin: 0;
+	font-size: clamp(2.25rem, 1.5rem + 3vw, 3.25rem);
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -.025em;
+	text-wrap: balance;
+
+}
+
+.page-lede {
+	max-width: 36rem;
+	margin: 1rem 0 0;
+	font-size: 1.125rem;
+	line-height: 1.5;
+	color: var(--muted);
+	text-wrap: pretty;
+	p { margin: 0; }
+}
+
+.page-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25rem 0;
+	margin: .875rem 0 0;
+	padding: 0;
+	list-style: none;
+	font-size: .875rem;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+
+	li:not(:last-child)::after {
+		content: "·";
+		margin-inline: .5rem;
+		color: var(--faint);
+	}
+	a { color: inherit; text-underline-offset: .2em; }
+	a:hover { color: var(--body-link-color); }
+}
+
+/* --- Dividers ------------------------------------------------------------ */
+
+.page-divider {
+	height: 0;
+	margin-block: clamp(2rem, 5vw, 3rem);
+	border: 0;
+	border-top: 1px solid var(--rule);
+}
+
+/* --- Shared pieces for main and footer ----------------------------------- */
+
+/* Section heading in UI type, with an optional count badge. */
+.page-main h2, .page-footer h2, .page-main h3, .page-footer h3 {
+	display: flex;
+	align-items: center;
+	gap: .5rem;
+	margin: 0 0 1rem;
+	font-size: 1.125rem;
+	font-weight: 650;
+	line-height: 1.3;
+	letter-spacing: -.01em;
+}
+
+.count {
+	padding: .1rem .5rem;
+	border-radius: 999px;
+	background: var(--surface-hover);
+	font-size: .75rem;
+	font-weight: 600;
+	color: var(--muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Tag-like links: chapter topics, topics on the home page. */
+.chip-list, .chapter-topics ul, .home-topics ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+}
+.chip-list a, .chapter-topics a, .home-topics a {
+	display: inline-block;
+	padding: .4rem .85rem;
+	border: 1px solid var(--rule);
+	border-radius: 999px;
+	background: var(--surface);
+	font-size: .875rem;
+	font-weight: 500;
+	color: var(--body-text-color);
+	text-decoration: none;
+	transition: border-color .15s ease, color .15s ease;
+	&:hover { border-color: var(--body-link-color); color: var(--body-link-color); }
+}
+
+/* Grid of small link tiles: chapter numbers, books. */
+.tile-grid, .book-grid {
+	display: grid;
+	gap: .5rem;
+	padding: 0;
+	margin: 0;
+	list-style: none;
+
+	a {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: .5rem .875rem;
+		border: 1px solid var(--rule);
+		border-radius: .625rem;
+		background: var(--surface);
+		font-weight: 500;
+		color: var(--body-text-color);
+		text-decoration: none;
+		transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+		&:hover { border-color: var(--body-link-color); color: var(--body-link-color); background: var(--body-bg-color); }
+	}
+}
+.tile-grid {
+	grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
+	a {
+		justify-content: center;
+		padding-inline: .25rem;
+		font-variant-numeric: tabular-nums;
+	}
+}
+.book-grid {
+	grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
+	a { font-size: .9375rem; }
+	button {
+		width: 100%;
+		min-height: 2.75rem;
+		padding: .5rem .875rem;
+		border: 1px solid var(--body-link-color);
+		border-radius: .625rem;
+		background: var(--surface);
+		color: var(--body-link-color);
+		font: inherit;
+		font-size: .9375rem;
+		font-weight: 600;
+		text-align: left;
+		cursor: pointer;
+		&:hover { background: var(--surface-hover); }
+	}
+}
+
+/* Previous / next cards. */
+.chapter-navigation, .pager {
+	ul {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: .75rem;
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+	li.next { grid-column: 2; text-align: right; }
+	a {
+		display: block;
+		padding: .875rem 1rem;
+		border: 1px solid var(--rule);
+		border-radius: .75rem;
+		color: var(--body-text-color);
+		text-decoration: none;
+		&:hover { border-color: var(--body-link-color); background: var(--surface); }
+	}
+	.nav-label {
+		display: block;
+		font-size: .75rem;
+		font-weight: 600;
+		letter-spacing: .06em;
+		text-transform: uppercase;
+		color: var(--muted);
+	}
+	.nav-title {
+		display: block;
+		margin-top: .125rem;
+		font-weight: 600;
+		color: var(--body-link-color);
+	}
+}
+
+/* ==========================================================================
+   Reading text (serif)
+   ========================================================================== */
+
+.prose {
+	font-family: var(--font-text);
+	font-feature-settings: normal;
+	font-size: clamp(1.125rem, 1rem + .4vw, 1.25rem);
+	font-weight: 400;
+	line-height: 1.65;
+	font-optical-sizing: auto;
+	font-kerning: normal;
+	font-variant-ligatures: common-ligatures;
+	font-variant-numeric: oldstyle-nums proportional-nums;
+	hyphens: auto;
+	-webkit-hyphens: auto;
+	hanging-punctuation: first allow-end;
+	text-wrap: pretty;
+	text-rendering: optimizeLegibility;
+
+	> :first-child { margin-top: 0; }
+
+	/* Book convention: paragraphs are set solid and indented, not spaced. */
+	p { margin: 0; }
+	p + p { text-indent: 1.5em; }
+
+	h2 {
+		display: block;
+		margin: 2.25em 0 .75em;
+		font-family: var(--font-text);
+		font-size: 1.125em;
+		font-style: italic;
+		font-weight: 500;
+		line-height: 1.3;
+		letter-spacing: 0;
+		text-wrap: balance;
+		scroll-margin-top: 1.5rem;
+	}
+	h2 + p, h3 + p, blockquote + p, .poetry + p { text-indent: 0; }
+
+	/* Speaker labels (Song of Songs) */
+	h3 {
+		display: block;
+		margin: 1.5em 0 .25em;
+		font-family: var(--font-text);
+		font-size: .8em;
+		font-weight: 600;
+		font-variant-caps: all-small-caps;
+		letter-spacing: .06em;
+		line-height: 1.4;
+		color: var(--muted);
+	}
+
+	/* Verse lineation: each line hangs, wrapped lines indent under it. */
+	p.poetry {
+		margin-block: .75em;
+		text-indent: 0;
+		hyphens: manual;
+		-webkit-hyphens: manual;
+	}
+	.poetry .line {
+		display: block;
+		padding-left: 2em;
+		text-indent: -2em;
+	}
+	.poetry .line + .line { padding-left: 3em; }
+
+	blockquote { margin: 1em 0 1em 1.5em; padding: 0; }
+	ul, ol { margin: 1em 0; padding-left: 1.5em; }
+	li { margin-bottom: .35em; }
+
+	/* Verse numbers: small sans superscripts that stay out of the reading
+	   line's rhythm and out of copied text. */
+	.verse-number {
+		position: relative;
+		top: -.55em;
+		margin-right: .2em;
+		padding-inline: .05em;
+		font-family: var(--font-ui);
+		font-feature-settings: var(--ui-features);
+		font-size: .58em;
+		font-weight: 600;
+		font-variant-numeric: lining-nums tabular-nums;
+		line-height: 0;
+		color: var(--faint);
+		text-decoration: none;
+		user-select: none;
+		-webkit-user-select: none;
+		scroll-margin-top: 4rem;
+	}
+	.verse-number:target {
+		color: var(--body-link-color);
+		border-radius: .2em;
+		background: color-mix(in srgb, var(--body-link-color) 18%, transparent);
+		box-shadow: 0 0 0 .35em color-mix(in srgb, var(--body-link-color) 18%, transparent);
+	}
+}
+
+/* ==========================================================================
+   Per-page pieces
+   ========================================================================== */
+
+/* Chapter footer: topics in this chapter, then previous / next. */
+.chapter-topics {
+	> div > p {
+		margin: -.625rem 0 1.25rem;
+		max-width: 36rem;
+		font-size: .875rem;
+		color: var(--muted);
+	}
+}
+.chapter-topics + .chapter-navigation { margin-top: 2.5rem; }
+
+/* Book index */
+.chapter-list h2 { color: var(--muted); font-size: .875rem; font-weight: 600; letter-spacing: .02em; }
+
+/* Home */
+.testament + .testament { margin-top: 2.5rem; }
+.testament h2 { color: var(--muted); font-size: .875rem; font-weight: 600; letter-spacing: .02em; }
+.home-topics p { margin: -.5rem 0 1rem; font-size: .875rem; color: var(--muted); }
+.home-topics a { font-size: .9375rem; padding: .5rem 1rem; }
+.home-topics .browse-topics { margin-top: 1rem; }
+
+/* Topics index */
+.letter-index {
+	margin-top: 1.5rem;
+
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .25rem;
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+	a {
+		display: grid;
+		place-items: center;
+		min-width: 2rem;
+		height: 2rem;
+		border-radius: .5rem;
+		font-size: .875rem;
+		font-weight: 600;
+		color: var(--muted);
+		text-decoration: none;
+		&:hover { background: var(--surface-hover); color: var(--body-link-color); }
+	}
+}
+.topic-list {
+	.letter-group {
+		display: grid;
+		grid-template-columns: 2.5rem minmax(0, 1fr);
+		align-items: start;
+		gap: 1rem;
+		padding-block: 1.25rem;
+		border-top: 1px solid var(--rule);
+		scroll-margin-top: 1rem;
+		&:first-child { border-top: 0; padding-top: 0; }
+	}
+	h2 {
+		margin: 0;
+		font-size: 1.5rem;
+		font-weight: 300;
+		line-height: 1.2;
+		color: var(--faint);
+	}
+	ul {
+		columns: 2 14rem;
+		column-gap: 1.5rem;
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+	li { break-inside: avoid; }
+	a {
+		display: block;
+		padding: .25rem 0;
+		color: var(--body-text-color);
+		text-decoration: none;
+		&:hover { color: var(--body-link-color); text-decoration: underline; text-underline-offset: .2em; }
+	}
+}
+
+/* Topic page */
+.topic-summary { margin-bottom: 2.5rem; }
+
+.topic-verses {
+	.verse-group + .verse-group { margin-top: 2.5rem; }
+	ul {
+		display: grid;
+		padding: 0;
+		margin: 0;
+		list-style: none;
+		border-top: 1px solid var(--rule);
+	}
+	li {
+		display: grid;
+		grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
+		gap: .25rem 1.25rem;
+		padding-block: .75rem;
+		border-bottom: 1px solid var(--rule);
+	}
+	.verse-ref {
+		font-weight: 600;
+		font-variant-numeric: tabular-nums;
+		a { text-decoration: none; &:hover { text-decoration: underline; text-underline-offset: .2em; } }
+	}
+	.verse-note {
+		grid-column: 2;
+		grid-row: 1;
+		font-family: var(--font-text);
+		font-feature-settings: normal;
+		font-size: 1.0625rem;
+		line-height: 1.45;
+		text-wrap: pretty;
+	}
+	.verse-targets {
+		grid-column: 2;
+		font-size: .875rem;
+		color: var(--muted);
+	}
+	.verse-target-label { margin-right: .25rem; }
+	.verse-unresolved { color: var(--muted); }
+}
+.verse-group-key-verses .verse-ref a { color: var(--body-link-color); }
+
+@media (max-width: 34rem) {
+	.topic-verses li { grid-template-columns: minmax(0, 1fr); }
+	.topic-verses .verse-note, .topic-verses .verse-targets { grid-column: 1; grid-row: auto; }
+	.topic-list .letter-group { grid-template-columns: 2rem minmax(0, 1fr); }
+}
+
+@media print {
+	.skip-link, .chapter-navigation, .pager, .letter-index { display: none; }
+	:root { --column: 100%; }
+}
