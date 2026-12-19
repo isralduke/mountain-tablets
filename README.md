@@ -8,7 +8,7 @@ The curated, reading experience is human-created, by me, Isral Duke. It comes fr
 
 This means if you disagree with some topic and verse or book associations, it reflects my personal study and interpretation rather than an objective or universally accepted view. It also means I didn’t use AI to produce those associations.
 
-# AI Supported
+## AI Supported
 
 I personally created the initial schema for linking books to topics. The content came from my own notes, but I used a mixture of Claude Code and VS Code Copilot to assist with repetitive tasks and code generation, consistency, and formatting. I have no interest in hand-cleaning the 1400 or so .md and .yml files. These same AI tools were used to write build scripts, nunjucks logic, JS etc. As a designer who can do some front-end development, I leveraged them to maintain consistency and reduce repetitive coding tasks. 
 
