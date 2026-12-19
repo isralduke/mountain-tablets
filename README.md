@@ -2,7 +2,7 @@
 
 A static Bible-reading and topical-study site built with Eleventy. Content is Markdown with YAML front matter. Nunjucks templates turn it into linked book, chapter, and topic pages.
 
-# Human Created
+## Human Created
 
 The curated, reading experience is human-created, by me, Isral Duke. It comes from my own years of study and reflection. The name Mountain Tablets comes from the reading and note-taking hours spent while using a tablet. Moses got the tablets from God and I read and reflected on my iPad.
 
