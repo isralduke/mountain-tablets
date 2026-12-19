@@ -182,9 +182,29 @@ editorial consequences.
 Resources intentionally form a data-only collection referenced by topic UUIDs.
 Items are not intended to have published output URLs or standalone site pages.
 Their authored `url` fields identify external resources. Validation checks record
-structure and UUID relationships; the topic layout does not currently render
-resource details. This is an intentional collection design, not an unfinished
-standalone-page feature.
+structure and UUID relationships. Topic pages resolve these UUIDs against
+Eleventy's page collection and display resource cards after the verse list,
+with videos first, preserving authored reference order within the video and
+non-video groups. Each card links to the external URL and shows
+the title, source, and optional note. Missing resource records fail the build.
+YouTube video resources include lazy-loaded, responsive embedded players using
+the privacy-enhanced `youtube-nocookie.com` host, while retaining direct links
+and metadata. Other external resources remain link cards.
+Video and non-video cards occupy separate grids with vertical spacing between
+them and matching column widths.
+The resource section appears after any topic summary and before the verse
+sections, with horizontal dividers before and after it when resources exist.
+With JavaScript, key/all verse groups with more than seven entries
+initially show seven and offer independent Show All/Hide controls, including
+focus transfer and live status announcements. Without JavaScript, every entry
+remains visible. Custom verse groups are not collapsed.
+Expanding a list preserves the current scroll position; replacement controls
+receive focus without scrolling. Polite, atomic live regions announce changes.
+Collapsed All Verses groups sample seven distinct entries on each page load,
+retaining that sample when collapsed again. Show All displays every entry in
+authored data order; Key Verses groups keep their first-seven preview.
+Topics without resources omit this section; resources still do not need
+standalone pages.
 
 ## From authored data to navigation
 

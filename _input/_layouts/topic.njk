@@ -4,6 +4,16 @@ layout: _base.njk
 
 {% set verseGroups = verses | groupVerses(page.inputPath) %}
 {% set groupTitles = site.group_titles %}
+{% set topicResources = resources | resolveResources(collections.all, page.inputPath) %}
+{% set videoResources = [] %}
+{% set otherResources = [] %}
+{% for resource in topicResources %}
+	{% if resource.url | youtubeEmbedUrl %}
+		{% set videoResources = (videoResources.push(resource), videoResources) %}
+	{% else %}
+		{% set otherResources = (otherResources.push(resource), otherResources) %}
+	{% endif %}
+{% endfor %}
 {% set metaItems = [] %}
 {% for g in verseGroups %}
 	{% if g.refs.length %}
@@ -27,7 +37,7 @@ layout: _base.njk
 
 <hr class="page-divider">
 
-{# 2. The topic's summary in the reading serif, then its verses #}
+{# 2. Summary, resources, and verses #}
 <main class="page-main" id="main-content" tabindex="-1">
 	{% if content | trim %}
 	<div class="prose topic-summary">
@@ -35,13 +45,46 @@ layout: _base.njk
 	</div>
 	{% endif %}
 
+	{% if topicResources.length %}
+	<hr class="page-divider">
+	<section class="topic-resources" aria-labelledby="resources-heading">
+		<h2 id="resources-heading">Resources</h2>
+		{% for resourceGroup in [videoResources, otherResources] %}
+		{% if resourceGroup.length %}
+		<ul class="resource-cards" role="list">
+			{% for resource in resourceGroup %}
+			{% set embedUrl = resource.url | youtubeEmbedUrl %}
+			<li{% if embedUrl %} class="resource-video"{% endif %}>
+				{% if embedUrl %}
+				<div class="resource-card">
+					<iframe class="resource-embed" src="{{ embedUrl | escape }}"
+						title="{{ resource.title | escape }}" loading="lazy"
+						referrerpolicy="strict-origin-when-cross-origin"
+						allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+				{% endif %}
+				<a class="{{ 'resource-details' if embedUrl else 'resource-card' }}" href="{{ resource.url | escape }}">
+					<span class="resource-source">{{ resource.source | escape }}</span>
+					<span class="resource-title">{{ resource.title | escape }}</span>
+					{% if resource.note %}<span class="resource-note">{{ resource.note | escape }}</span>{% endif %}
+				</a>
+				{% if embedUrl %}</div>{% endif %}
+			</li>
+			{% endfor %}
+		</ul>
+		{% endif %}
+		{% endfor %}
+	</section>
+	<hr class="page-divider">
+	{% endif %}
+
 	{% if verseGroups.length %}
 	<nav class="navigation topic-verses" aria-label="Verses for this topic">
 		{% for g in verseGroups %}
 			{% if g.refs.length %}
-				<section class="verse-group verse-group-{{ g.group | replace('_', '-') }}">
+				{% set collapsible = g.group == "key_verses" or g.group == "all_verses" %}
+				<section class="verse-group verse-group-{{ g.group | replace('_', '-') }}"{% if collapsible %} data-verse-section="{{ (groupTitles[g.group] or g.group) | escape }}"{% endif %}{% if g.group == "all_verses" %} data-randomize-verses{% endif %}>
 				<h2>{{ groupTitles[g.group] or g.group or "Verses" }} <span class="count">{{ g.refs.length }}</span></h2>
-				<ul role="list">
+				<ul role="list" id="verse-list-{{ loop.index }}" data-verse-list>
 					{% for item in g.refs %}
 						{% set entry = item | normalizeVerseEntry %}
 						{% set resolved = entry.ref | resolveVerseRef(books, collections) %}
@@ -71,11 +114,13 @@ layout: _base.njk
 						</li>
 					{% endfor %}
 				</ul>
+				{% if collapsible %}<p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-verse-status></p>{% endif %}
 				</section>
 			{% endif %}
 		{% endfor %}
 	</nav>
 	{% endif %}
+
 </main>
 
 <hr class="page-divider">
@@ -93,3 +138,5 @@ layout: _base.njk
 		</ul>
 	</nav>
 </footer>
+
+{% if verseGroups.length %}<script src="/js/book-sections.js" defer></script>{% endif %}

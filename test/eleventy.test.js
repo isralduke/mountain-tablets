@@ -2,6 +2,242 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const configureEleventy = require("../.eleventy.js");
 
+test("topic resource cards resolve UUIDs in authored order and escape their metadata", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const nunjucks = require("nunjucks");
+  const matter = require("gray-matter");
+  const template = matter(fs.readFileSync(
+    path.resolve(__dirname, "../_input/_layouts/topic.njk"), "utf8"
+  )).content;
+  const environment = new nunjucks.Environment(new nunjucks.FileSystemLoader(
+    path.resolve(__dirname, "../_input/_includes")
+  ));
+  configureEleventy({
+    addFilter(name, filter) { environment.addFilter(name, filter); },
+    addDataExtension() {},
+    addPassthroughCopy() {},
+  });
+  const data = {
+    content: "", site: { group_titles: {} },
+    books: [{ title: "Genesis", tag: "genesis" }],
+    verses: [
+      { key_verses: Array(8).fill("Genesis 1:1") },
+      { all_verses: Array(9).fill("Genesis 1:1") },
+      { custom: ["Genesis 1:1"] },
+    ],
+    page: { inputPath: "example.md", url: "/topics/example/" },
+    collections: { genesis: [{ url: "/books/01-genesis/01/", data: { title: 1 } }], all: [
+      { data: { uuid: "first", title: 'First <article>', source: "Source & publisher",
+        url: "https://example.com/?a=1&b=2", note: 'A <useful> note' } },
+      { data: { uuid: "second", title: "Second article", source: "Publisher",
+        url: "https://example.com/second", note: "" } },
+      { data: { title: "An unrelated page" } },
+    ] },
+  };
+  const html = environment.renderString(template, {
+    ...data, resources: [{ uuid: "SECOND" }, { uuid: "first" }],
+  });
+  assert.match(html, /aria-labelledby="resources-heading"/);
+  assert.match(html, /<hr class="page-divider">\s*<section class="topic-resources"/);
+  assert(html.indexOf('class="topic-resources"') < html.indexOf('class="navigation topic-verses"'));
+  assert.match(html, /<\/section>\s*<hr class="page-divider">\s*<nav class="navigation topic-verses"/);
+  assert.equal([...html.matchAll(/data-verse-section=/g)].length, 2);
+  assert.equal([...html.matchAll(/data-randomize-verses/g)].length, 1);
+  assert.match(html, /verse-group-all-verses"[^>]*data-randomize-verses/);
+  assert.deepEqual([...html.matchAll(/id="verse-list-(\d+)"/g)].map(match => match[1]), ["1", "2", "3"]);
+  assert.doesNotMatch(html, /<[^>]+\shidden(?:[=>\s])|<button/);
+  assert.match(html, /<script src="\/js\/book-sections\.js" defer><\/script>/);
+  assert.equal([...html.matchAll(/role="status" aria-live="polite" aria-atomic="true" data-verse-status/g)].length, 2);
+  assert.deepEqual([...html.matchAll(/class="resource-card" href="([^"]+)"/g)]
+    .map(match => match[1]), ["https://example.com/second", "https://example.com/?a=1&amp;b=2"]);
+  assert(html.indexOf("Second article") < html.indexOf("First &lt;article&gt;"));
+  assert.match(html, /Source &amp; publisher/);
+  assert.match(html, /A &lt;useful&gt; note/);
+  assert.equal([...html.matchAll(/class="resource-note"/g)].length, 1);
+  for (const resources of [undefined, []]) {
+    assert.doesNotMatch(environment.renderString(template, { ...data, resources }), /resource-cards|resources-heading/);
+  }
+  assert.throws(() => environment.renderString(template, {
+    ...data, resources: [{ uuid: "missing" }],
+  }), /example\.md: no resource record matches missing/);
+});
+
+test("list disclosures show seven entries, toggle independently, and preserve homepage behavior", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const vm = require("node:vm");
+  let focused;
+  const viewport = {
+    scrollX: 40,
+    scrollY: 320,
+    scrollTo({ left, top }) { this.scrollX = left; this.scrollY = top; },
+  };
+  class Element {
+    constructor() {
+      this.children = [];
+      this.dataset = {};
+      this.attributes = {};
+      this.events = {};
+      this.hidden = false;
+      this.textContent = "";
+    }
+    append(child) { child.parent = this; this.children.push(child); }
+    insertBefore(child, next) {
+      child.parent = this;
+      this.children.splice(this.children.indexOf(next), 0, child);
+    }
+    remove() { this.parent.children.splice(this.parent.children.indexOf(this), 1); }
+    querySelector() { return this.children.find(child => "listControl" in child.dataset); }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    addEventListener(name, listener) { this.events[name] = listener; }
+    focus(options) {
+      focused = this;
+      this.focusOptions = options;
+      if (!options?.preventScroll) viewport.scrollY = 999;
+    }
+  }
+  function section(count, book = false, randomize = false) {
+    const list = new Element();
+    list.id = `list-${count}`;
+    const items = Array.from({ length: count }, (_, index) => {
+      const item = new Element();
+      item.textContent = `Entry ${index + 1}`;
+      return item;
+    });
+    items.forEach(item => list.append(item));
+    const status = new Element();
+    return {
+      dataset: book ? { bookSection: "Old Testament" } : { verseSection: `Group ${count}` },
+      hasAttribute: name => name === "data-book-section" ? book : name === "data-randomize-verses" && randomize,
+      querySelector: selector => selector.includes("status") ? status : list,
+      list, items, status,
+    };
+  }
+  const sections = [section(0), section(7), section(8), section(9), section(10, true), section(12, false, true)];
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, "../_input/js/book-sections.js"), "utf8"), {
+    Math: { floor: Math.floor, random: () => 0.999 },
+    window: viewport,
+    document: {
+      querySelectorAll: () => sections,
+      createElement: () => new Element(),
+    },
+  });
+  for (const group of sections.slice(0, 2)) {
+    assert.equal(group.list.children.length, group.items.length);
+    assert(group.items.every(item => !item.hidden));
+  }
+  for (const group of sections.slice(2)) {
+    assert.equal(group.items.filter(item => !item.hidden).length, 7);
+    const preview = group.items.filter(item => !item.hidden);
+    if (group === sections[5]) {
+      assert.notDeepEqual(preview, group.items.slice(0, 7));
+      assert.equal(new Set(preview).size, 7);
+    } else {
+      assert.deepEqual(preview, group.items.slice(0, 7));
+    }
+    const button = group.list.querySelector().children[0];
+    assert.equal(button.textContent, `Show All ${group.items.length}`);
+    assert.equal(button.attributes["aria-controls"], group.list.id);
+    assert.equal(button.attributes["aria-expanded"], "false");
+    assert.equal(group.status.textContent, "");
+    button.events.click();
+    const expanded = group.list.querySelector().children[0];
+    assert.equal(group.items.filter(item => !item.hidden).length, group.items.length);
+    assert.deepEqual(group.list.children.filter(item => !("listControl" in item.dataset)), group.items);
+    assert.equal(expanded.textContent, `Hide (${group.items.length - 7})`);
+    assert.equal(expanded.attributes["aria-expanded"], "true");
+    assert.strictEqual(focused, expanded);
+    assert.equal(expanded.focusOptions.preventScroll, true);
+    assert.equal(viewport.scrollX, 40);
+    assert.equal(viewport.scrollY, 320);
+    assert.match(group.status.textContent, /^All .* shown$/);
+    expanded.events.click();
+    assert.equal(group.items.filter(item => !item.hidden).length, 7);
+    assert.strictEqual(focused, group.list.querySelector().children[0]);
+    assert.equal(focused.focusOptions.preventScroll, true);
+    assert.match(group.status.textContent, /^Showing (?:only first 7|7 random) /);
+    assert.deepEqual(group.items.filter(item => !item.hidden), preview);
+    assert.strictEqual(group.list.children.at(-1), group.list.querySelector());
+  }
+  sections[2].list.querySelector().children[0].events.click();
+  assert.equal(sections[3].items.filter(item => !item.hidden).length, 7);
+  assert.equal(sections[4].status.textContent, "Showing only first 7 Old Testament books");
+});
+
+test("YouTube resources render accessible embeds and retain direct resource links", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const nunjucks = require("nunjucks");
+  const matter = require("gray-matter");
+  const template = matter(fs.readFileSync(
+    path.resolve(__dirname, "../_input/_layouts/topic.njk"), "utf8"
+  )).content;
+  const environment = new nunjucks.Environment(new nunjucks.FileSystemLoader(
+    path.resolve(__dirname, "../_input/_includes")
+  ));
+  const filters = new Map();
+  configureEleventy({
+    addFilter(name, filter) {
+      environment.addFilter(name, filter);
+      filters.set(name, filter);
+    },
+    addDataExtension() {},
+    addPassthroughCopy() {},
+  });
+  const embed = filters.get("youtubeEmbedUrl");
+  for (const url of [
+    "https://youtu.be/sRtyTq4PORQ?si=share",
+    "https://www.youtube.com/watch?v=sRtyTq4PORQ&feature=share",
+    "https://m.youtube.com/watch?v=sRtyTq4PORQ",
+    "https://youtube.com/shorts/sRtyTq4PORQ",
+    "https://www.youtube.com/live/sRtyTq4PORQ",
+    "https://www.youtube-nocookie.com/embed/sRtyTq4PORQ",
+  ]) {
+    assert.equal(embed(url), "https://www.youtube-nocookie.com/embed/sRtyTq4PORQ");
+  }
+  for (const url of ["https://example.com/", "https://youtube.com.example.com/watch?v=sRtyTq4PORQ"]) {
+    assert.equal(embed(url), null);
+  }
+  for (const url of ["https://youtu.be/invalid", "https://youtube.com/watch"]) {
+    assert.throws(() => embed(url), /Invalid YouTube video URL/);
+  }
+  const url = "https://youtu.be/sRtyTq4PORQ?si=share";
+  const html = environment.renderString(template, {
+    content: "", site: { group_titles: {} },
+    page: { inputPath: "example.md", url: "/topics/example/" },
+    resources: [{ uuid: "article" }, { uuid: "video" }, { uuid: "article-2" }, { uuid: "video-2" }],
+    collections: { all: [{ data: {
+      uuid: "video", title: 'Video "title"', source: "Publisher", url, note: "A note",
+    } }, { data: {
+      uuid: "article", title: "First article", source: "Publisher", url: "https://example.com/first",
+    } }, { data: {
+      uuid: "article-2", title: "Second article", source: "Publisher", url: "https://example.com/second",
+    } }, { data: {
+      uuid: "video-2", title: "Second video", source: "Publisher", url: "https://youtu.be/7qDUwXzs3AI",
+    } }] },
+  });
+  assert.match(html, /src="https:\/\/www\.youtube-nocookie\.com\/embed\/sRtyTq4PORQ"/);
+  assert.match(html, /title="Video &quot;title&quot;" loading="lazy"/);
+  assert.match(html, /allowfullscreen/);
+  assert.match(html, /class="resource-details" href="https:\/\/youtu\.be\/sRtyTq4PORQ\?si=share"/);
+  assert.match(html, /Publisher/);
+  assert.match(html, /A note/);
+  assert.deepEqual([...html.matchAll(/class="resource-(?:details|card)" href="([^"]+)"/g)]
+    .map(match => match[1]), [
+      url, "https://youtu.be/7qDUwXzs3AI", "https://example.com/first", "https://example.com/second",
+    ]);
+  const groups = [...html.matchAll(/<ul class="resource-cards"[^>]*>([\s\S]*?)<\/ul>/g)]
+    .map(match => match[1]);
+  assert.equal(groups.length, 2);
+  assert.equal([...groups[0].matchAll(/<iframe/g)].length, 2);
+  assert.doesNotMatch(groups[1], /<iframe/);
+  assert.equal([...groups[1].matchAll(/<a class="resource-card"/g)].length, 2);
+  for (const [, body] of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
+    assert.doesNotMatch(body, /<iframe/);
+  }
+});
+
 test("book pages count and link only chapters, with or without a book index", () => {
   const fs = require("node:fs");
   const path = require("node:path");

@@ -61,6 +61,42 @@ module.exports = function(eleventyConfig) {
   // { ref, note, targets? } object - preserving optional directed targets.
   eleventyConfig.addFilter("normalizeVerseEntry", normalizeVerseEntry);
 
+  eleventyConfig.addFilter("resolveResources", function(references = [], collection, source) {
+    return references.map(reference => {
+      const resource = collection.find(item =>
+        typeof item.data.uuid === "string" &&
+        item.data.uuid.toLowerCase() === reference.uuid.toLowerCase()
+      );
+      if (!resource) {
+        throw new Error(`${source}: no resource record matches ${reference.uuid}`);
+      }
+      return resource.data;
+    });
+  });
+
+  eleventyConfig.addFilter("youtubeEmbedUrl", function(value) {
+    const url = new URL(value);
+    let videoId;
+    if (url.hostname === "youtu.be") {
+      videoId = url.pathname.slice(1);
+    } else if (["youtube.com", "www.youtube.com", "m.youtube.com",
+      "youtube-nocookie.com", "www.youtube-nocookie.com"].includes(url.hostname)) {
+      if (url.pathname === "/watch") {
+        videoId = url.searchParams.get("v");
+      } else {
+        const match = url.pathname.match(/^\/(?:embed|shorts|live)\/([^/]+)\/?$/);
+        if (!match) return null;
+        videoId = match[1];
+      }
+    } else {
+      return null;
+    }
+    if (!["http:", "https:"].includes(url.protocol) || !/^[A-Za-z0-9_-]{11}$/.test(videoId || "")) {
+      throw new Error(`Invalid YouTube video URL: ${value}`);
+    }
+    return `https://www.youtube-nocookie.com/embed/${videoId}`;
+  });
+
   // Pages of one layout from a collection, e.g. every chapter in "all".
   eleventyConfig.addFilter("byLayout", function(collection, layout) {
     if (!collection || !Array.isArray(collection)) return [];

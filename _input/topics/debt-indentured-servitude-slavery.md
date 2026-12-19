@@ -399,6 +399,4 @@ resources:
   - uuid: d6e3488c-7297-47b0-ab98-a092e3f2ba17
 ---
 
-Every seven years debts had to be cancelled. It was to be considered “The Lord’s cancellation of debts.” 
-
-Refer also to [Kidnapping](/topics/kidnapping) which put people into chattle slavery.
+Every seven years debts had to be cancelled. It was to be considered “The Lord’s cancellation of debts.” Refer also to [Kidnapping](/topics/kidnapping) which put people into chattle slavery.
