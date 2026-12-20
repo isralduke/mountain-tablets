@@ -3,14 +3,50 @@ uuid: 88d6c46b-234a-4b34-ad1f-36f01a140af4
 title: Debt Indentured Servitude Slavery
 verses:
   - key_verses:
-      - ref: Philemon 1:1–25
-        note: Paul’s letter implies the destruction of the idea that people could be kept by others. In Christ, all are equal and belong only to Christ
-        file: 57-philemon/01
-        fragment: '1:1'
       - ref: Genesis 31:41
         note: Jacob describes how he worked for Laban
         file: 01-genesis/31
         fragment: '31:41'
+      - ref: Philemon 1:1–25
+        note: Paul’s letter implies the destruction of the idea that people could be kept by others. In Christ, all are equal and belong only to Christ
+        file: 57-philemon/01
+        fragment: '1:1'
+      - ref: Exodus 21:2–11
+        note: Indentured servants, not slaves by western historical standards
+        file: 02-exodus/21
+        fragment: '21:2'
+      - ref: Leviticus 25:35–55
+        note: Mosaic reference to treating indentured servants with dignity
+        file: 03-leviticus/25
+        fragment: '25:35'
+      - ref: Deuteronomy 15:12–18
+        note: Debt slaves sent away with provisions and blessing
+        file: 05-deuteronomy/15
+        fragment: '15:12'
+      - ref: Deuteronomy 23:15–16
+        note: provide asylum to an escaped slave
+        file: 05-deuteronomy/23
+        fragment: '23:15'
+      - ref: Jeremiah 34:8–22
+        note: God angry at people for not releasing their slaves
+        file: 24-jeremiah/34
+        fragment: '34:8'
+      - ref: Luke 12:41–48
+        note: servant and slave terms used interchangeably
+        file: 42-luke/12
+        fragment: '12:41'
+      - ref: 2 Corinthians 11:20
+        note: Some people use their influence to make other people like slaves to them
+        file: 47-corinthians-2/11
+        fragment: '11:20'
+      - ref: Philemon 1:1–25
+        note: Paul exhorts Philemon to have a heart change and to free Onesimus
+        file: 57-philemon/01
+        fragment: '1:1'
+      - ref: Revelation 18:13
+        note: Babylon the system which sold slaves and created economic slaves via debt
+        file: 66-revelation/18
+        fragment: '18:13'
   - all_verses:
       - ref: Genesis 44:9–10
         note: Joseph’s brothers offering to make amends for the cup
@@ -41,7 +77,7 @@ verses:
         file: 01-genesis/47
         fragment: '47:25'
       - ref: Genesis 49:14
-        note: takes the easy way but gets bondage
+        note: Takes the easy way but gets bondage
         file: 01-genesis/49
         fragment: '49:14'
       - ref: Genesis 50:18
@@ -53,7 +89,7 @@ verses:
         file: 02-exodus/13
         fragment: '13:3'
       - ref: Exodus 21:2–11
-        note: indentured servants
+        note: Indentured servants, not slaves by western historical standards
         file: 02-exodus/21
         fragment: '21:2'
       - ref: Leviticus 25:35–55
