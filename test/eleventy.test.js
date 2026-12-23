@@ -19,7 +19,10 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
     addPassthroughCopy() {},
   });
   const data = {
-    content: "", site: { group_titles: {} },
+    content: "", site: { group_titles: {
+      key_verses_summary: "Key <passages> & context",
+      all_verses_summary: "All passages for study",
+    } },
     books: [{ title: "Genesis", tag: "genesis" }],
     verses: [
       { key_verses: Array(8).fill("Genesis 1:1") },
@@ -45,6 +48,12 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
   assert.equal([...html.matchAll(/data-verse-section=/g)].length, 2);
   assert.equal([...html.matchAll(/data-randomize-verses/g)].length, 1);
   assert.match(html, /verse-group-all-verses"[^>]*data-randomize-verses/);
+  assert.match(html, /<\/h2>\s*<p class="verse-group-summary">Key &lt;passages&gt; &amp; context<\/p>\s*<ul[^>]*id="verse-list-1"/);
+  assert.match(html, /<\/h2>\s*<p class="verse-group-summary">All passages for study<\/p>\s*<ul[^>]*id="verse-list-2"/);
+  assert.equal([...html.matchAll(/class="verse-group-summary"/g)].length, 2);
+  assert.doesNotMatch(environment.renderString(template, {
+    ...data, site: { group_titles: {} },
+  }), /class="verse-group-summary"/);
   assert.deepEqual([...html.matchAll(/id="verse-list-(\d+)"/g)].map(match => match[1]), ["1", "2", "3"]);
   assert.doesNotMatch(html, /<[^>]+\shidden(?:[=>\s])|<button/);
   assert.match(html, /<script src="\/js\/book-sections\.js" defer><\/script>/);

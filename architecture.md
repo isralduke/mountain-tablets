@@ -203,6 +203,8 @@ receive focus without scrolling. Polite, atomic live regions announce changes.
 Collapsed All Verses groups sample seven distinct entries on each page load,
 retaining that sample when collapsed again. Show All displays every entry in
 authored data order; Key Verses groups keep their first-seven preview.
+Verse-group summaries from global site data appear below their headings and
+above their lists when configured.
 Topics without resources omit this section; resources still do not need
 standalone pages.
 

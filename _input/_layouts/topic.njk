@@ -84,6 +84,8 @@ layout: _base.njk
 				{% set collapsible = g.group == "key_verses" or g.group == "all_verses" %}
 				<section class="verse-group verse-group-{{ g.group | replace('_', '-') }}"{% if collapsible %} data-verse-section="{{ (groupTitles[g.group] or g.group) | escape }}"{% endif %}{% if g.group == "all_verses" %} data-randomize-verses{% endif %}>
 				<h2>{{ groupTitles[g.group] or g.group or "Verses" }} <span class="count">{{ g.refs.length }}</span></h2>
+				{% set groupSummary = groupTitles[g.group ~ "_summary"] %}
+				{% if groupSummary %}<p class="verse-group-summary">{{ groupSummary | escape }}</p>{% endif %}
 				<ul role="list" id="verse-list-{{ loop.index }}" data-verse-list>
 					{% for item in g.refs %}
 						{% set entry = item | normalizeVerseEntry %}

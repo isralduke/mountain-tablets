@@ -21,7 +21,7 @@ verses:
         file: 40-matthew/26
         fragment: '26:26'
       - ref: Luke 9:23–27
-        note: ''
+        note: Losing your life now to find it later in Heaven
         file: 42-luke/09
         fragment: '9:23'
       - ref: Luke 12:13–21
@@ -29,7 +29,7 @@ verses:
         file: 42-luke/12
         fragment: '12:13'
       - ref: Luke 12:12–34
-        note: treasures in Heaven are eternal and can’t be lost or destroyed
+        note: Treasures in Heaven are eternal and can’t be lost or destroyed
         file: 42-luke/12
         fragment: '12:12'
       - ref: Luke 14:12–14
@@ -37,7 +37,7 @@ verses:
         file: 42-luke/14
         fragment: '14:12'
       - ref: Luke 16:9
-        note: use worldly wealth for the kingdom, eternal homes
+        note: Use worldly wealth for the kingdom, eternal homes
         file: 42-luke/16
         fragment: '16:9'
       - ref: 2 Corinthians 5:10
@@ -48,8 +48,12 @@ verses:
         note: Christ bringing His reward as our inheritance
         file: 51-colossians/03
         fragment: '3:23'
+      - ref: 1 Timothy 6:18
+        note: Be generous with others and get treasures on Heaven
+        file: 54-timothy-1/06
+        fragment: '6:18'
       - ref: Revelation 11:18
-        note: prophets and saints getting rewards
+        note: Prophets and saints getting rewards
         file: 66-revelation/11
         fragment: '11:18'
       - ref: Revelation 14:13

@@ -24,7 +24,7 @@ verses:
         file: 05-deuteronomy/15
         fragment: '15:12'
       - ref: Deuteronomy 23:15–16
-        note: provide asylum to an escaped slave
+        note: Provide asylum to an escaped slave
         file: 05-deuteronomy/23
         fragment: '23:15'
       - ref: Jeremiah 34:8–22
@@ -32,7 +32,7 @@ verses:
         file: 24-jeremiah/34
         fragment: '34:8'
       - ref: Luke 12:41–48
-        note: servant and slave terms used interchangeably
+        note: Servant and slave terms used interchangeably
         file: 42-luke/12
         fragment: '12:41'
       - ref: 2 Corinthians 11:20
@@ -105,15 +105,15 @@ verses:
         file: 05-deuteronomy/15
         fragment: '15:12'
       - ref: Deuteronomy 23:15–16
-        note: provide asylum to an escaped slave
+        note: Provide asylum to an escaped slave
         file: 05-deuteronomy/23
         fragment: '23:15'
       - ref: Deuteronomy 24:6
-        note: don’t take tools from indebted people
+        note: Don’t take tools from indebted people
         file: 05-deuteronomy/24
         fragment: '24:6'
       - ref: Deuteronomy 24:13
-        note: ''
+        note: Return a pledge item to whom you lend money
         file: 05-deuteronomy/24
         fragment: '24:13'
       - ref: Deuteronomy 31:10
@@ -129,7 +129,7 @@ verses:
         file: 19-psalms/037
         fragment: '37:21'
       - ref: Isaiah 3:12
-        note: ''
+        note: Creditors oppressing their debtors
         file: 23-isaiah/03
         fragment: '3:12'
       - ref: Nehemiah 5:1–13
@@ -145,7 +145,7 @@ verses:
         file: 17-esther/07
         fragment: '7:4'
       - ref: Job 3:19
-        note: death makes everyone free and at peace
+        note: Death makes everyone free and at peace
         file: 18-job/3
         fragment: '3:19'
       - ref: Psalms 86:16
@@ -153,11 +153,11 @@ verses:
         file: 19-psalms/086
         fragment: '86:16'
       - ref: Proverbs 6:1–5
-        note: avoid being in the power of another person
+        note: Avoid being in the power of another person
         file: 20-proverbs/06
         fragment: '6:1'
       - ref: Proverbs 11:15
-        note: avoid being security for another person
+        note: Avoid being security for another person
         file: 20-proverbs/11
         fragment: '11:15'
       - ref: Proverbs 12:24
@@ -245,15 +245,11 @@ verses:
         file: 40-matthew/08
         fragment: '8:9'
       - ref: Matthew 10:25
-        note: direct reports get the same negative treatment as their higher ups
+        note: Direct reports get the same negative treatment as their higher ups
         file: 40-matthew/10
         fragment: '10:25'
-      - ref: Matthew 13:24–30
-        note: ''
-        file: 40-matthew/13
-        fragment: '13:24'
       - ref: Matthew 21:33–41
-        note: tenants killing the owner’s slaves
+        note: Tenants killing the owner’s slaves
         file: 40-matthew/21
         fragment: '21:33'
       - ref: Luke 7:1–10
@@ -261,19 +257,19 @@ verses:
         file: 42-luke/07
         fragment: '7:1'
       - ref: Luke 12:35–40
-        note: be ready for deliverance
+        note: Be ready for deliverance
         file: 42-luke/12
         fragment: '12:35'
       - ref: Luke 12:41–48
-        note: servant and slave terms used interchangeably
+        note: Servant and slave terms used interchangeably
         file: 42-luke/12
         fragment: '12:41'
       - ref: Luke 12:57–59
-        note: ''
+        note: Settle obligations quickly before they get worse
         file: 42-luke/12
         fragment: '12:57'
       - ref: Luke 14:15–24
-        note: slave terms used in reference to social structure of one who invited others to their feast
+        note: Slave terms used in reference to social structure of one who invited others to their feast
         file: 42-luke/14
         fragment: '14:15'
       - ref: Luke 15:25–32
@@ -281,7 +277,7 @@ verses:
         file: 42-luke/15
         fragment: '15:25'
       - ref: Luke 17:7–10
-        note: Jesus uses the slave terms as an illustration for his audience to show the idea of obedience to God being expected
+        note: Jesus uses the slave terms as an illustration for His audience to show the idea of obedience to God being expected
         file: 42-luke/17
         fragment: '17:7'
       - ref: Luke 19:13
@@ -289,7 +285,7 @@ verses:
         file: 42-luke/19
         fragment: '19:13'
       - ref: Luke 22:56
-        note: slave girl kept by people who crucified Jesus
+        note: Slave girl kept by people who crucified Jesus
         file: 42-luke/22
         fragment: '22:56'
       - ref: John 8:31–38
@@ -305,7 +301,7 @@ verses:
         file: 43-john/15
         fragment: '15:20'
       - ref: John 18:16
-        note: slave girl recognizes Jesus’ disciples
+        note: Slave girl recognizes Jesus’ disciples
         file: 43-john/18
         fragment: '18:16'
       - ref: John 18:26
@@ -425,7 +421,7 @@ verses:
         file: 66-revelation/18
         fragment: '18:13'
       - ref: Revelation 19:18
-        note: all unbelievers who war against Christ meet a grisly end
+        note: All unbelievers who war against Christ meet a grisly end
         file: 66-revelation/19
         fragment: '19:18'
 

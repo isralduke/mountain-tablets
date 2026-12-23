@@ -536,7 +536,9 @@ nav.navigation ul { padding: 0; margin: 0; list-style: none; }
 		grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
 		gap: .25rem 1.25rem;
 		padding-block: .75rem;
-		border-bottom: 1px solid var(--rule);
+		&:not(:last-of-type) {
+			border-bottom: 1px solid var(--rule);
+		}
 	}
 	.verse-ref {
 		font-weight: 600;
