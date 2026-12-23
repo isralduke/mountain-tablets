@@ -12,5 +12,14 @@
 <body class="site-page page-{{ (layout or 'page') | replace('.njk', '') }}">
 	<a class="skip-link" href="#{{ 'chapter-text' if layout == 'chapter.njk' else 'main-content' }}">Skip to main content</a>
 	{{ content | safe }}
+	<footer class="site-footer" aria-label="Site footer">
+		<nav aria-label="Site links">
+			<ul role="list">
+				<li><a href="{{ site.repository_url | escape }}">GitHub repository</a></li>
+				<li><a href="{{ site.linkedin_url | escape }}">Isral Duke on LinkedIn</a></li>
+			</ul>
+		</nav>
+		<p>Last updated <time datetime="{{ lastUpdated.iso | escape }}">{{ lastUpdated.label | escape }}</time></p>
+	</footer>
 </body>
 </html>

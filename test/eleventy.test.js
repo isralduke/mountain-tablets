@@ -2,6 +2,27 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const configureEleventy = require("../.eleventy.js");
 
+test("the shared footer includes profile links and the latest commit date on every layout", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const nunjucks = require("nunjucks");
+  const yaml = require("js-yaml");
+  const template = fs.readFileSync(path.resolve(__dirname, "../_input/_layouts/_base.njk"), "utf8");
+  const site = yaml.load(fs.readFileSync(path.resolve(__dirname, "../_input/_data/site.yaml"), "utf8"));
+  for (const layout of ["home", "book", "chapter", "topic", "topics"]) {
+    const html = nunjucks.renderString(template, {
+      layout: `${layout}.njk`, site, content: "<main>Page content</main>",
+      lastUpdated: { iso: "2026-12-23T17:43:37-06:00", label: "December 23, 2026" },
+    });
+    const footer = html.match(/<footer class="site-footer"[\s\S]*?<\/footer>/)[0];
+    assert(html.indexOf("</main>") < html.indexOf(footer));
+    assert.match(footer, /href="https:\/\/github\.com\/isralduke\/mountain-tablets">GitHub repository<\/a>/);
+    assert.match(footer, /href="https:\/\/www\.linkedin\.com\/in\/isralduke\/">Isral Duke on LinkedIn<\/a>/);
+    assert.match(footer, /Last updated <time datetime="2026-12-23T17:43:37-06:00">December 23, 2026<\/time>/);
+    assert.doesNotMatch(footer, />https?:\/\//);
+  }
+});
+
 test("topic resource cards resolve UUIDs in authored order and escape their metadata", () => {
   const fs = require("node:fs");
   const path = require("node:path");
@@ -146,7 +167,7 @@ test("list disclosures show seven entries, toggle independently, and preserve ho
       assert.deepEqual(preview, group.items.slice(0, 7));
     }
     const button = group.list.querySelector().children[0];
-    assert.equal(button.textContent, `Show All ${group.items.length}`);
+    assert.equal(button.textContent, `Show all ${group.items.length}`);
     assert.equal(button.attributes["aria-controls"], group.list.id);
     assert.equal(button.attributes["aria-expanded"], "false");
     assert.equal(group.status.textContent, "");
@@ -154,7 +175,7 @@ test("list disclosures show seven entries, toggle independently, and preserve ho
     const expanded = group.list.querySelector().children[0];
     assert.equal(group.items.filter(item => !item.hidden).length, group.items.length);
     assert.deepEqual(group.list.children.filter(item => !("listControl" in item.dataset)), group.items);
-    assert.equal(expanded.textContent, `Hide (${group.items.length - 7})`);
+    assert.equal(expanded.textContent, group === sections[4] ? "Show first 7" : `Hide (${group.items.length - 7})`);
     assert.equal(expanded.attributes["aria-expanded"], "true");
     assert.strictEqual(focused, expanded);
     assert.equal(expanded.focusOptions.preventScroll, true);

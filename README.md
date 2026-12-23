@@ -17,7 +17,8 @@ I personally created the initial schema for linking books to topics. The content
 - Node.js and npm. Eleventy 3 requires Node.js 18 or newer; use a currently
   supported Node.js LTS release. Build and development-server checks were run
   with Node.js 22.15.1 and npm 10.9.2.
-- Git, if cloning the repository.
+- Git and a checkout containing commit history are required when building
+  or serving the site, to calculate the footer's last-update date.
 
 No database, API keys, or environment variables are required.
 
@@ -56,3 +57,8 @@ Eleventy reads [_input/](./_input/) and writes the generated site to
 [_output/](./_output/). Publish that directory with a static web server.
 The templates use root-relative links, so serve it at the domain root unless
 you first adapt the URL handling for subdirectory hosting.
+
+Every page includes a shared footer linking to the GitHub repository and
+LinkedIn profile configured in [_input/_data/site.yaml](./_input/_data/site.yaml).
+Its last-update date comes from the latest Git commit, displayed in UTC; it
+does not use the build date or reflect uncommitted edits.

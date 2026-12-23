@@ -113,6 +113,24 @@ a:focus-visible, button:focus-visible {
 
 nav.navigation ul { padding: 0; margin: 0; list-style: none; }
 
+.site-footer {
+	margin-top: 2.5rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid var(--rule);
+	font-size: .875rem;
+	color: var(--muted);
+	ul {
+		display: flex;
+		flex-wrap: wrap;
+		gap: .5rem 1.5rem;
+		padding: 0;
+		margin: 0;
+		list-style: none;
+	}
+	p { margin: .75rem 0 0; }
+	a { color: var(--body-text-color); }
+}
+
 /* --- Band 1: header ------------------------------------------------------ */
 
 .page-header {
@@ -295,6 +313,13 @@ nav.navigation ul { padding: 0; margin: 0; list-style: none; }
 		text-align: left;
 		cursor: pointer;
 		&:hover { background: var(--surface-hover); }
+}
+
+.book-grid button {
+	border: 0;
+	color: var(--body-text-color);
+	background: transparent;
+	&:hover { background: transparent; }
 }
 
 /* Previous / next cards. */

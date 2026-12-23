@@ -65,8 +65,8 @@ The home page uses `order <= 39` for the Old Testament and `order >= 40`
 for the New Testament. Testament membership is therefore a presentation rule
 over ordering, not a separate globally modeled entity.
 
-With JavaScript, each testament initially shows seven books. Native Show All
-and Hide buttons include counts, transfer focus to the replacement control,
+With JavaScript, each testament initially shows seven books. Native Show all
+buttons include totals; Show first 7 buttons collapse the lists. Both transfer focus to the replacement control,
 and update independent polite live regions. Without JavaScript, all books remain
 available. Seven distinct topics are randomly selected on each page load,
 displayed alphabetically, and followed by a link to browse all topics. Without
@@ -195,13 +195,13 @@ them and matching column widths.
 The resource section appears after any topic summary and before the verse
 sections, with horizontal dividers before and after it when resources exist.
 With JavaScript, key/all verse groups with more than seven entries
-initially show seven and offer independent Show All/Hide controls, including
+initially show seven and offer independent Show all/Hide controls, including
 focus transfer and live status announcements. Without JavaScript, every entry
 remains visible. Custom verse groups are not collapsed.
 Expanding a list preserves the current scroll position; replacement controls
 receive focus without scrolling. Polite, atomic live regions announce changes.
 Collapsed All Verses groups sample seven distinct entries on each page load,
-retaining that sample when collapsed again. Show All displays every entry in
+retaining that sample when collapsed again. Show all displays every entry in
 authored data order; Key Verses groups keep their first-seven preview.
 Verse-group summaries from global site data appear below their headings and
 above their lists when configured.

@@ -32,8 +32,8 @@ for (const section of document.querySelectorAll("[data-book-section], [data-vers
     const button = document.createElement("button");
     button.type = "button";
     button.textContent = expanded
-      ? `Hide (${items.length - 7})`
-      : `Show All ${items.length}`;
+      ? isBookSection ? "Show first 7" : `Hide (${items.length - 7})`
+      : `Show all ${items.length}`;
     button.setAttribute("aria-controls", list.id);
     button.setAttribute("aria-expanded", String(expanded));
     button.addEventListener("click", () => setExpanded(!expanded, true));
