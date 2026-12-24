@@ -169,7 +169,7 @@ test("topic verses are grouped by book in canonical order, with later books coll
   assert.match(key, /aria-controls="verses-1" data-toggle data-less="Show fewer key verses">Show all key verses</);
   assert.match(all, /data-less="Hide all verses">Show all verses</);
   assert.deepEqual([...all.matchAll(/verse-testament"[^>]*>([^<]+)/g)].map(match => match[1]),
-    ["Old Testament", "New Testament"]);
+    ["Tanakh (Old Testament)", "New Testament"]);
 });
 
 test("a topic page charts its own verses between key verses and all verses", () => {
@@ -448,7 +448,7 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   });
   assert.match(html, /<script src="\/js\/disclosure\.js\?v=[a-f0-9]{12}" defer><\/script>/);
   assert.deepEqual([...html.matchAll(/<h2 [^>]*>([^<]+)<\/h2>/g)].map(match => match[1]),
-    ["Old Testament", "New Testament"]);
+    ["Tanakh (Old Testament)", "New Testament"]);
   assert.deepEqual([...html.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)]
     .map(([, href, title]) => ({ href, title })), [
     { href: "/books/genesis/", title: "Genesis" },

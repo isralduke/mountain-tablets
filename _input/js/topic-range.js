@@ -9,7 +9,7 @@ const count = root.querySelector("[data-range-count]");
 const chart = root.querySelector("[data-range-chart]");
 
 const testaments = [
-  { name: "Old Testament", books: books.filter(book => book.order <= 39) },
+  { name: "Tanakh (Old Testament)", books: books.filter(book => book.order <= 39) },
   { name: "New Testament", books: books.filter(book => book.order > 39) },
 ];
 const shortNames = { Judges: "Jdg", Philippians: "Php", Philemon: "Phm" };

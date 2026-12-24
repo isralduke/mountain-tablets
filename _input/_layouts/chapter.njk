@@ -18,7 +18,7 @@ layout: _base.njk
 	{% include "breadcrumbs.njk" %}
 
 	{% if chapterBook and chapterBook.order %}
-	<p class="page-eyebrow">{{ "Old Testament" if chapterBook.order <= 39 else "New Testament" }}{% if books %} · Book {{ chapterBook.order }} of {{ books.length }}{% endif %}</p>
+	<p class="page-eyebrow">{{ "Tanakh (Old Testament)" if chapterBook.order <= 39 else "New Testament" }}{% if books %} · Book {{ chapterBook.order }} of {{ books.length }}{% endif %}</p>
 	{% endif %}
 	<h1 class="page-title">
 		{%- if chapterBook -%}
