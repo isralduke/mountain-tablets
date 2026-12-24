@@ -165,11 +165,23 @@ test("topic verses are grouped by book in canonical order, with later books coll
   ]);
   assert(groups(all).every(([, extra]) => extra));
   assert(key.indexOf("</span>1:2</span>") < key.indexOf("</span>1:5–6</span>"));
-  assert.match(key, /href="\/books\/exodus\/01\/#1:5"/);
+  assert.match(key, /href="\/books\/exodus\/01\/#1:5-6"/);
   assert.match(key, /aria-controls="verses-1" data-toggle data-less="Show fewer key verses">Show all key verses</);
   assert.match(all, /data-less="Hide all verses">Show all verses</);
   assert.deepEqual([...all.matchAll(/verse-testament"[^>]*>([^<]+)/g)].map(match => match[1]),
     ["Old Testament", "New Testament"]);
+});
+
+test("a topic page charts its own verses between key verses and all verses", () => {
+  const html = topicPage([{ key_verses: ["Exodus 1:5–6"] },
+    { all_verses: ["Exodus 1:2", "Exodus 1:5-6", "Matthew 1:1"] }]);
+  const chart = html.indexOf('class="topic-chart"');
+  assert(html.indexOf('id="verses-1-heading"') < chart && chart < html.indexOf('id="verses-2-heading"'));
+  const data = JSON.parse(html.match(/data-range-data>([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(data.topics, [{ title: "Example", url: "/topics/example/",
+    books: [[2, 2, "01/#1:5-6", "1:5-6"], [40, 1, "01/#1:1", "1:1"]] }]);
+  assert.match(html, /<script src="\/js\/topic-range\.js\?v=[a-f0-9]{12}" defer>/);
+  assert.doesNotMatch(topicPage([{ all_verses: ["Unknown 1:1"] }]), /topic-chart|topic-range/);
 });
 
 test("a topic without key verses shows its first books, and short lists have no button", () => {

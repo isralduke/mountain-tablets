@@ -6,11 +6,11 @@ layout: _base.njk
 {% set headings = chapter.headings %}
 {% set chapterNumber = title | int %}
 {% set chapterTopics = chapterTopicsByUrl[page.url] if chapterTopicsByUrl else [] %}
-{% set markedRanges = [] %}
+{% set topicRanges = [] %}
 {% for topic in chapterTopics %}
-	{% set markedRanges = markedRanges.concat(topic.verses) %}
+	{% set topicRanges = topicRanges.concat(topic.verses) %}
 {% endfor %}
-{% set prose = chapter.content | typesetChapter(chapterNumber, markedRanges) %}
+{% set prose = chapter.content | typesetChapter(chapterNumber, topicRanges) %}
 {% set bookTag = chapterBook.tag if chapterBook else (tags[0] if tags and tags.length else "") %}
 {% set bookChapters = collections[bookTag] | onlyChapters | sortByChapter %}
 
@@ -34,7 +34,8 @@ layout: _base.njk
 		{% if chapterTopics and chapterTopics.length %}<a href="#chapter-topics">{{ chapterTopics.length | plural("topic") }}</a>.{% endif %}
 	</p>
 
-	{# Scripture text. Verses that a topic refers to are marked. #}
+	{# Scripture text. verse-highlight.js highlights the verses
+	   a reader came to from a topic. #}
 	<article class="page-section prose" id="chapter-text" tabindex="-1">
 		{{ prose.content | safe }}
 	</article>
@@ -42,3 +43,5 @@ layout: _base.njk
 	{% include "chapter-topics.njk" %}
 	{% include "chapter-navigation.njk" %}
 </main>
+
+{% if topicRanges.length %}<script src="{{ '/js/verse-highlight.js' | versionedAsset }}" defer></script>{% endif %}

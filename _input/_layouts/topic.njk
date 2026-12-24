@@ -16,6 +16,7 @@ layout: _base.njk
 {% endfor %}
 {% set verseGroups = [] %}
 {% set hasKeyVerses = false %}
+{% set hasChart = false %}
 {% for g in verses | groupVerses(page.inputPath) %}
 	{% if g.refs.length %}
 		{% set verseGroups = (verseGroups.push({ name: g.group, verses: g.refs | versesByBook(books, collections) }), verseGroups) %}
@@ -68,6 +69,19 @@ layout: _base.njk
 	{% for g in verseGroups %}
 	{% set isAll = g.name == "all_verses" %}
 	{% set shown = 0 if isAll and hasKeyVerses else 3 %}
+	{% if isAll and g.verses.bookCount %}
+	{# Drawn by topic-range.js, so it stays hidden without scripts. #}
+	<section class="topic-chart" aria-labelledby="chart-heading" data-topic-range>
+		<div data-range-view hidden>
+			<h2 id="chart-heading">Verses by Book</h2>
+			<p class="topic-chart-count" data-range-count></p>
+			<div class="range-chart" data-range-chart></div>
+			<p class="range-note">Books without a reference to this topic show as short lines. Each segment is one reference. Select a bar to open the first verse the topic lists from that book.</p>
+		</div>
+		<script type="application/json" data-range-data>{{ [{ url: page.url, inputPath: page.inputPath, data: { title: title, verses: verses } }] | topicRange(books, collections) | scriptJson | safe }}</script>
+	</section>
+	{% set hasChart = true %}
+	{% endif %}
 	{% set label = "key verses" if g.name == "key_verses" else ("all verses" if isAll else "verses") %}
 	<section class="verse-group" aria-labelledby="verses-{{ loop.index }}-heading">
 		<h2 id="verses-{{ loop.index }}-heading">{{ groupTitles[g.name] or g.name or "Verses" }} <span class="count">{{ g.verses.count }}</span></h2>
@@ -117,3 +131,4 @@ layout: _base.njk
 </main>
 
 {% if verseGroups.length %}<script src="{{ '/js/disclosure.js' | versionedAsset }}" defer></script>{% endif %}
+{% if hasChart %}<script src="{{ '/js/topic-range.js' | versionedAsset }}" defer></script>{% endif %}

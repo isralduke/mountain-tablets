@@ -174,7 +174,7 @@ ul[role="list"], ol[role="list"] { margin: 0; padding: 0; list-style: none; }
 /* A band of the page, ruled off from the one above. */
 .page-section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--rule); }
 
-.chapter-list h2, .chapter-topics h2, .topic-resources h2, .verse-group > h2, .range-summary h2 {
+.chapter-list h2, .chapter-topics h2, .topic-resources h2, .topic-chart h2, .verse-group > h2, .range-summary h2 {
 	margin: 0;
 	font-size: 1.875rem;
 	font-weight: 700;
@@ -291,7 +291,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 }
 
 /* ==========================================================================
-   Home
+   Home, and the chart it shares with topic pages
    ========================================================================== */
 
 .home-hero {
@@ -304,6 +304,8 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 }
 
 .range-topics { display: flex; flex-wrap: wrap; gap: 10px; }
+/* Keep the no-script links from flashing before the random topics replace them. */
+.js .range-topics:not([data-ready]) { visibility: hidden; }
 .chip {
 	display: inline-flex;
 	align-items: center;
@@ -459,7 +461,8 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
    Topic page
    ========================================================================== */
 
-.topic-resources, .verse-group { margin-top: 3rem; }
+.topic-resources, .topic-chart, .verse-group { margin-top: 3rem; }
+.topic-chart-count { margin: 4px 0 0; }
 .verse-group-summary { max-width: 40rem; margin: 1rem 0 0; }
 .verse-group > [data-collapsible] { margin-top: 1rem; }
 .verse-testament { margin: 1.75rem 0 .75rem; font-size: 1.375rem; font-weight: 700; }
@@ -554,13 +557,13 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	blockquote { margin: 0 0 1.25rem 1.5em; }
 	ul, ol { margin: 0 0 1.25rem; padding-left: 1.5em; }
 
-	/* Verses that a topic refers to */
-	mark {
+	/* Verses a reader followed a topic link to; see js/verse-highlight.js */
+	.verse.is-linked {
 		background: var(--mark);
-		color: inherit;
 		-webkit-box-decoration-break: clone;
 		box-decoration-break: clone;
 	}
+	.verse-range { scroll-margin-top: 4rem; }
 
 	.verse-number {
 		padding: 4px 5px 4px 1px;
@@ -579,6 +582,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 		border-radius: 4px;
 		outline: 2px solid var(--accent);
 	}
+	.verse.is-linked .verse-number:target { outline: 0; }
 }
 
 @media print {

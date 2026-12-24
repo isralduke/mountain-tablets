@@ -10,8 +10,8 @@ description: This Bible project adds topics and resources which help to connect 
 section_title: Topics in this chapter
 section_message: Some readers may find these topics helpful for understanding the larger view of what the Bible says about this topic.
 home_heading: Follow one subject across all 66 books
-# Topics offered first on the home page chart, by file name in _input/topics/.
-# The first one is selected.
+# Topics linked on the home page when JavaScript is off, by file name in
+# _input/topics/. With JavaScript, each load shows seven random topics.
 home_topics:
   - stars-constellations
   - god-as-logistical-concept

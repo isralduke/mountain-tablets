@@ -70,8 +70,9 @@ The home page opens with a chart of how often one topic refers to each book.
 [`topic-range.js`](./_input/js/topic-range.js) draws it: columns on wide screens,
 rows on narrow ones. Each distinct passage counts once, including the targets of
 directed references. A bar links to the first passage the topic lists in that
-book. The topics offered first come from `home_topics` in site data; a button
-swaps in seven random ones. Without JavaScript, those topics are plain links.
+book. Each page load offers seven random topics, and a button swaps in seven more.
+Without JavaScript, the topics in `home_topics` in site data are plain links.
+Topic pages show the same chart, for their own verses, above All Verses.
 
 With JavaScript, each testament initially shows seven books, with a Show all
 button that includes the total. Without JavaScript, all books are visible.
@@ -226,7 +227,7 @@ Chapter body H2 headings and verse anchors
 
 The [topic template](./_input/_layouts/topic.njk) resolves each authored `ref`
 against real chapter page objects instead of guessing padded filenames.
-A range displays its full label but links only to its starting verse; it
+A range displays its full label but links to its starting verse, with the range in the address; it
 does not create a separate range page or validate every verse in the range.
 
 [Computed `chapterTopicsByUrl` data](./_input/_data/eleventyComputed.js) uses the
@@ -236,7 +237,9 @@ collections object and refreshes it on rebuilds. It is not an Eleventy collectio
 The
 [chapter topic include](./_input/_includes/chapter-topics.njk) uses that index
 to display one link per topic with its verses, deduplicated by topic URL. The
-same verses are marked in the chapter text by [`typesetChapter`](./lib/typeset.js). Multiple references
+same verses are wrapped in the chapter text by [`typesetChapter`](./lib/typeset.js),
+and [`verse-highlight.js`](./_input/js/verse-highlight.js) highlights the linked
+ones only when the reader came from a topic page or the home page chart. Multiple references
 within the chapter do not create repeated topic rows, and other chapters
 sharing the topic are not listed in this block.
 

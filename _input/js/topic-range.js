@@ -1,4 +1,5 @@
-// Home page chart: how often one topic refers to each book of the Bible.
+// Chart of how often one topic refers to each book of the Bible. The home page
+// offers a choice of topics; a topic page charts only its own.
 // The data is embedded in the page; see topicRange in lib/topicVerses.js.
 const root = document.querySelector("[data-topic-range]");
 const { books, topics } = JSON.parse(root.querySelector("[data-range-data]").textContent);
@@ -64,8 +65,10 @@ function select(topic) {
   const totals = topic.books.map(row => row[1]);
   const largest = Math.max(1, ...totals);
 
-  title.textContent = topic.title;
-  title.href = topic.url;
+  if (title) {
+    title.textContent = topic.title;
+    title.href = topic.url;
+  }
   count.textContent = `${plural(totals.reduce((sum, total) => sum + total, 0), "reference")} in ${plural(rows.size, "book")}.`;
 
   // Bars share the width that the empty books leave, within limits.
@@ -78,7 +81,7 @@ function select(topic) {
     buildChart("range-rows", rows, largest),
   );
 
-  for (const button of topicList.children) {
+  for (const button of topicList ? topicList.children : []) {
     button.setAttribute("aria-pressed", String(button.topic === topic));
   }
 }
@@ -105,9 +108,12 @@ function randomTopics() {
   return pool.slice(0, 7);
 }
 
-const first = [...topicList.children]
-  .map(link => topics.find(topic => topic.url === link.getAttribute("href")))
-  .filter(Boolean);
-offer(first.length ? first : randomTopics());
-root.querySelector("[data-range-shuffle]").addEventListener("click", () => offer(randomTopics()));
+if (topicList) {
+  // Every load starts with seven random topics in place of the page's own links.
+  offer(randomTopics());
+  topicList.dataset.ready = "";
+  root.querySelector("[data-range-shuffle]").addEventListener("click", () => offer(randomTopics()));
+} else {
+  select(topics[0]);
+}
 root.querySelector("[data-range-view]").hidden = false;
