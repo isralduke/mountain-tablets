@@ -65,12 +65,17 @@ The home page uses `order <= 39` for the Old Testament and `order >= 40`
 for the New Testament. Testament membership is therefore a presentation rule
 over ordering, not a separate globally modeled entity.
 
-With JavaScript, each testament initially shows seven books. Native Show all
-buttons include totals; Show first 7 buttons collapse the lists. Both transfer focus to the replacement control,
-and update independent polite live regions. Without JavaScript, all books remain
-available. Seven distinct topics are randomly selected on each page load,
-displayed alphabetically, and followed by a link to browse all topics. Without
-JavaScript, the first seven alphabetical topics are shown. The topics index
+The home page opens with a chart of how often one topic refers to each book.
+[`topicRange`](./lib/topicVerses.js) embeds its data in the page and
+[`topic-range.js`](./_input/js/topic-range.js) draws it: columns on wide screens,
+rows on narrow ones. Each distinct passage counts once, including the targets of
+directed references. A bar links to the first passage the topic lists in that
+book. The topics offered first come from `home_topics` in site data; a button
+swaps in seven random ones. Without JavaScript, those topics are plain links.
+
+With JavaScript, each testament initially shows seven books, with a Show all
+button that includes the total. Without JavaScript, all books are visible.
+The topics index
 places its numbered-topic group after A-Z, including in its jump navigation.
 
 Chapter navigation stops at book boundaries. The first chapter links back to
@@ -183,26 +188,20 @@ Resources intentionally form a data-only collection referenced by topic UUIDs.
 Items are not intended to have published output URLs or standalone site pages.
 Their authored `url` fields identify external resources. Validation checks record
 structure and UUID relationships. Topic pages resolve these UUIDs against
-Eleventy's page collection and display resource cards after the verse list,
-with videos first, preserving authored reference order within the video and
-non-video groups. Each card links to the external URL and shows
-the title, source, and optional note. Missing resource records fail the build.
-YouTube video resources include lazy-loaded, responsive embedded players using
-the privacy-enhanced `youtube-nocookie.com` host, while retaining direct links
-and metadata. Other external resources remain link cards.
-Video and non-video cards occupy separate grids with vertical spacing between
-them and matching column widths.
-The resource section appears after any topic summary and before the verse
-sections, with horizontal dividers before and after it when resources exist.
-With JavaScript, key/all verse groups with more than seven entries
-initially show seven and offer independent Show all/Hide controls, including
-focus transfer and live status announcements. Without JavaScript, every entry
-remains visible. Custom verse groups are not collapsed.
-Expanding a list preserves the current scroll position; replacement controls
-receive focus without scrolling. Polite, atomic live regions announce changes.
-Collapsed All Verses groups sample seven distinct entries on each page load,
-retaining that sample when collapsed again. Show all displays every entry in
-authored data order; Key Verses groups keep their first-seven preview.
+Eleventy's page collection and display resource cards before the verse sections,
+in one grid with videos first, preserving authored order within the video and
+non-video resources. Each card links to the external URL and shows the title,
+source, site, and optional note and `image`. An `image` is a file in
+`_input/images/resources/`. Videos link to YouTube rather than embedding a player
+and show a play button, with or without an image. Missing resource records fail
+the build.
+
+Verses are grouped by book in canonical order, and entries repeated word for word
+are listed once; see [`versesByBook`](./lib/topicVerses.js). With JavaScript, Key
+Verses shows its first three books and All Verses starts closed. A topic without
+key verses shows the first three books of All Verses instead. Buttons run by
+[`disclosure.js`](./_input/js/disclosure.js) open and close each list. Without
+JavaScript, every entry is visible.
 Verse-group summaries from global site data appear below their headings and
 above their lists when configured.
 Topics without resources omit this section; resources still do not need
@@ -236,7 +235,8 @@ references and index them by chapter URL. A WeakMap caches one lookup per
 collections object and refreshes it on rebuilds. It is not an Eleventy collection.
 The
 [chapter topic include](./_input/_includes/chapter-topics.njk) uses that index
-to display one link per topic, deduplicated by topic URL. Multiple references
+to display one link per topic with its verses, deduplicated by topic URL. The
+same verses are marked in the chapter text by [`typesetChapter`](./lib/typeset.js). Multiple references
 within the chapter do not create repeated topic rows, and other chapters
 sharing the topic are not listed in this block.
 

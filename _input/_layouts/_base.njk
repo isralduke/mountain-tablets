@@ -5,12 +5,24 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="description" content="{{ (description or site.description) | escape }}">
 	<title>{% if chapterBook and title %}{{ chapterBook.title }} {{ title | int }} | {{ site.title }}{% elif title and title != site.title %}{{ title }} | {{ site.title }}{% else %}{{ site.title }}{% endif %}</title>
+	<meta name="color-scheme" content="light dark">
+	{# Lists collapse only when scripts can expand them again. #}
+	<script>document.documentElement.classList.add("js")</script>
 	<link rel="stylesheet" href="{{ '/css/styles.css' | versionedAsset }}">
 </head>
-{# Every layout draws its own header, main and footer bands; see
-   chapter.njk. The body class names the layout, e.g. page-chapter. #}
+{# Every layout draws its own main element. The body class names the layout,
+   e.g. page-chapter. #}
 <body class="site-page page-{{ (layout or 'page') | replace('.njk', '') }}">
 	<a class="skip-link" href="#{{ 'chapter-text' if layout == 'chapter.njk' else 'main-content' }}">Skip to main content</a>
+	<header class="site-header">
+		<a class="site-name" href="/">{{ site.title }}</a>
+		<nav aria-label="Main">
+			<ul role="list">
+				<li><a href="/#books">Books</a></li>
+				<li><a href="/topics/">Topics</a></li>
+			</ul>
+		</nav>
+	</header>
 	{{ content | safe }}
 	<footer class="site-footer" aria-label="Site footer">
 		<nav aria-label="Site links">

@@ -1,23 +1,48 @@
+/* ==========================================================================
+   Color
+   ========================================================================== */
+
 :root {
-	/* https://colorhunt.co/palette/22283130475ec1a57bececec */
-	--body-text-color    : #30475E;
-	--body-bg-color      : hsl(0, 0%, 96%);
-	--body-link-color    : #025a93;
+	color-scheme: light dark;
+	--bg        : #F5F6F8;
+	--surface   : #FFFFFF;
+	--text      : #697182;	/* interface text and headings */
+	--reading   : #374358;	/* running text */
+	--rule      : #CBD2DE;
+	--axis      : #6B7892;
+	--accent    : #7A4A00;	/* card edges, chart bars */
+	--action    : #895F1F;	/* buttons, steps, verse numbers */
+	--focus     : #1F4AA8;
+	--mark      : rgba(242, 184, 75, .18);
+	--chip      : #FFFFFF;
+	--chip-text : #14213A;
+	--chip-on   : #F2B84B;
+	--chip-on-text: #14213A;
 }
 
 @media (prefers-color-scheme: dark) {
-/* https://colorhunt.co/palette/222831393e4600adb5eeeeee */
 	:root {
-		--body-text-color: #d1d1d1;
-		--body-bg-color  : #393E46;
-		--body-link-color: #78e1e6;
+		--bg        : #14213A;
+		--surface   : #1E2C49;
+		--text      : #8C93A1;
+		--reading   : #D3D8DF;
+		--rule      : #38476A;
+		--axis      : #8593B3;
+		--accent    : #F2B84B;
+		--action    : #C79B48;
+		--focus     : #D98E04;
+		--mark      : rgba(242, 184, 75, .16);
+		--chip      : transparent;
+		--chip-text : #8C93A1;
 	}
 }
 
 /* ==========================================================================
-   Fonts: the platform's system UI font for interface text, and Source
-   Serif 4 (with optical sizes) for reading text, self-hosted under /fonts/
-   and licensed under the SIL Open Font License 1.1.
+   Fonts
+   Interface text uses the system UI font. Running text uses Source Sans 3
+   and Scripture uses the system serif (New York on Apple devices), falling
+   back to Source Serif 4, self-hosted under /fonts/ and licensed under the
+   SIL Open Font License 1.1.
    ========================================================================== */
 
 @font-face {
@@ -38,67 +63,54 @@
 	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* ==========================================================================
-   Page shell
-   Every page is three bands on one column, split by hairline dividers:
-   a header that identifies the page, the page's main content, and a footer
-   for what comes next. Header and footer use the UI sans; reading text
-   (chapters, topic summaries) uses the book serif via .prose.
-   ========================================================================== */
-
 :root {
-	--font-ui   : system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	--font-ui   : system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	--font-text : "Source Sans 3", var(--font-ui);
+	--font-serif: ui-serif, "New York", "Gentium Plus", "Source Serif 4", serif;
 	/* San Francisco's high-legibility set (ss06) tells apart look-alike
 	   characters such as capital I and lowercase l. Fonts without an ss06
-	   ignore it. Applied to UI text only; .prose resets it. */
+	   ignore it. Applied to UI text only; reading text resets it. */
 	--ui-features: "ss06";
-	--font-text : "Source Serif 4", "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-	--column    : min(42rem, 100% - 3rem);
-	--muted     : color-mix(in srgb, var(--body-text-color) 88%, var(--body-bg-color));
-	--faint     : color-mix(in srgb, var(--body-text-color) 78%, var(--body-bg-color));
-	--rule      : color-mix(in srgb, var(--body-text-color) 18%, var(--body-bg-color));
-	--surface   : color-mix(in srgb, var(--body-text-color) 5%, var(--body-bg-color));
-	--surface-hover: color-mix(in srgb, var(--body-text-color) 10%, var(--body-bg-color));
 }
+
+/* ==========================================================================
+   Page shell
+   ========================================================================== */
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 body {
-	margin: 0;
-	padding-block: clamp(1.5rem, 4vw, 3.5rem) 4rem;
+	max-width: 70rem;
+	margin: 0 auto;
+	padding: 1.5rem 1.5rem 3.5rem;
 	font-family: var(--font-ui);
 	font-feature-settings: var(--ui-features);
-	font-size: 1rem;
+	font-size: 1.0625rem;
 	line-height: 1.5;
-	color: var(--body-text-color);
-	background-color: var(--body-bg-color);
-	-webkit-font-smoothing: antialiased;
+	color: var(--text);
 	-webkit-text-size-adjust: 100%;
 }
+html { background: var(--bg); }
 
-body > header, body > main, body > footer, body > hr {
-	width: var(--column);
-	margin-inline: auto;
-}
-
-a { color: var(--body-link-color); }
-img, svg, video { max-width: 100%; display: block; }
-
-a:focus-visible, button:focus-visible {
-	outline: 2px solid var(--body-link-color);
-	outline-offset: 2px;
-}
+a { color: inherit; text-underline-offset: 4px; }
+a:hover { text-decoration-thickness: 2px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+main:focus, article:focus { outline: none; }
+button { font: inherit; font-feature-settings: inherit; cursor: pointer; }
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, h4 { overflow-wrap: break-word; }
+ul[role="list"], ol[role="list"] { margin: 0; padding: 0; list-style: none; }
 
 .skip-link {
 	position: fixed;
 	top: 1rem;
 	left: 1rem;
 	z-index: 1;
-	max-width: calc(100% - 2rem);
 	padding: .75rem 1rem;
 	border: 1px solid currentColor;
-	border-radius: .25rem;
-	background: var(--body-bg-color);
+	border-radius: .5rem;
+	background: var(--bg);
 	transform: translateY(calc(-100% - 2rem));
 }
 .skip-link:focus { transform: translateY(0); }
@@ -111,552 +123,466 @@ a:focus-visible, button:focus-visible {
 	white-space: nowrap;
 }
 
-nav.navigation ul { padding: 0; margin: 0; list-style: none; }
+.site-header, .site-header ul, .site-footer, .site-footer ul {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0 1.75rem;
+}
+.site-header { justify-content: space-between; gap: 1rem; }
+.site-header a, .site-footer a { display: flex; align-items: center; min-height: 2.75rem; }
+.site-header .site-name { font-size: 1.375rem; font-weight: 700; text-decoration: none; }
 
 .site-footer {
-	margin-top: 2.5rem;
-	padding-top: 1.25rem;
+	margin-top: 2rem;
+	padding-top: 1.5rem;
 	border-top: 1px solid var(--rule);
-	font-size: .875rem;
-	color: var(--muted);
-	ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: .5rem 1.5rem;
-		padding: 0;
-		margin: 0;
-		list-style: none;
-	}
-	p { margin: .75rem 0 0; }
-	a { color: var(--body-text-color); }
-}
-
-/* --- Band 1: header ------------------------------------------------------ */
-
-.page-header {
-	.breadcrumbs {
-		margin-bottom: 2rem;
-
-		ul {
-			display: flex;
-			flex-wrap: wrap;
-			align-items: center;
-			gap: .375rem;
-			font-size: .875rem;
-			color: var(--muted);
-		}
-		li:not(:last-of-type)::after {
-			content: "›";
-			margin-left: .375rem;
-			color: var(--faint);
-		}
-		a {
-			color: inherit;
-			text-decoration: none;
-			&:hover { color: var(--body-link-color); text-decoration: underline; text-underline-offset: .2em; }
-		}
-		[aria-current="page"] { color: var(--body-text-color); font-weight: 500; }
-	}
-}
-
-.page-eyebrow {
-	margin: 0 0 .5rem;
-	font-size: .75rem;
-	font-weight: 600;
-	letter-spacing: .08em;
-	text-transform: uppercase;
-	color: var(--muted);
-}
-
-.page-title {
-	margin: 0;
-	font-size: clamp(2.25rem, 1.5rem + 3vw, 3.25rem);
-	font-weight: 700;
-	line-height: 1.05;
-	letter-spacing: -.025em;
-	text-wrap: balance;
-
-}
-
-.page-lede {
-	max-width: 36rem;
-	margin: 1rem 0 0;
-	font-size: 1.125rem;
-	line-height: 1.5;
-	color: var(--muted);
-	text-wrap: pretty;
+	gap: 1.75rem;
 	p { margin: 0; }
 }
 
-.page-meta {
-	display: flex;
-	flex-wrap: wrap;
-	gap: .25rem 0;
-	margin: .875rem 0 0;
-	padding: 0;
-	list-style: none;
-	font-size: .875rem;
-	color: var(--muted);
-	font-variant-numeric: tabular-nums;
+/* --- Page heading -------------------------------------------------------- */
 
-	li:not(:last-child)::after {
-		content: "·";
-		margin-inline: .5rem;
-		color: var(--faint);
-	}
-	a { color: inherit; text-underline-offset: .2em; }
-	a:hover { color: var(--body-link-color); }
+.breadcrumbs {
+	margin-top: 2.5rem;
+	font-size: .9375rem;
+	ul { display: flex; flex-wrap: wrap; }
+	li:not(:last-of-type)::after { content: "/"; margin-right: .3em; }
 }
-
-/* --- Dividers ------------------------------------------------------------ */
-
-.page-divider {
-	height: 0;
-	margin-block: clamp(2rem, 5vw, 3rem);
-	border: 0;
-	border-top: 1px solid var(--rule);
+.page-eyebrow { margin: 1.25rem 0 0; font-size: .9375rem; }
+.page-title {
+	margin: .25rem 0 0;
+	font-size: clamp(2.25rem, 12.5vw, 3rem);
+	font-weight: 700;
+	line-height: 1.15;
 }
+.page-title-alone { margin-top: 1.25rem; }
+.page-meta { margin: .5rem 0 0; font-size: 1.1875rem; }
 
-/* --- Shared pieces for main and footer ----------------------------------- */
-
-/* Section heading in UI type, with an optional count badge. */
-.page-main h2, .page-footer h2, .page-main h3, .page-footer h3 {
-	display: flex;
-	align-items: center;
-	gap: .5rem;
-	margin: 0 0 1rem;
-	font-size: 1.125rem;
-	font-weight: 650;
-	line-height: 1.3;
-	letter-spacing: -.01em;
-}
-
-.count {
-	padding: .1rem .5rem;
-	border-radius: 999px;
-	background: var(--surface-hover);
-	font-size: .75rem;
-	font-weight: 600;
-	color: var(--muted);
-	font-variant-numeric: tabular-nums;
-}
-
-/* Tag-like links: chapter topics, topics on the home page. */
-.chip-list, .chapter-topics ul, .home-topics ul {
-	display: flex;
-	flex-wrap: wrap;
-	gap: .5rem;
-	padding: 0;
-	margin: 0;
-	list-style: none;
-}
-.chip-list a, .chapter-topics a, .home-topics a {
-	display: inline-block;
-	padding: .4rem .85rem;
-	border: 1px solid var(--rule);
-	border-radius: 999px;
-	background: var(--surface);
-	font-size: .875rem;
-	font-weight: 500;
-	color: var(--body-text-color);
-	text-decoration: none;
-	transition: border-color .15s ease, color .15s ease;
-	&:hover { border-color: var(--body-link-color); color: var(--body-link-color); }
-}
-
-/* Grid of small link tiles: chapter numbers, books. */
-.tile-grid, .book-grid {
-	display: grid;
-	gap: .5rem;
-	padding: 0;
-	margin: 0;
-	list-style: none;
-
-	a {
-		display: flex;
-		align-items: center;
-		min-height: 2.75rem;
-		padding: .5rem .875rem;
-		border: 1px solid var(--rule);
-		border-radius: .625rem;
-		background: var(--surface);
-		font-weight: 500;
-		color: var(--body-text-color);
-		text-decoration: none;
-		transition: border-color .15s ease, color .15s ease, background-color .15s ease;
-		&:hover { border-color: var(--body-link-color); color: var(--body-link-color); background: var(--body-bg-color); }
-	}
-}
-.tile-grid {
-	grid-template-columns: repeat(auto-fill, minmax(3.25rem, 1fr));
-	a {
-		justify-content: center;
-		padding-inline: .25rem;
-		font-variant-numeric: tabular-nums;
-	}
-}
-.book-grid {
-	grid-template-columns: repeat(auto-fill, minmax(min(9.5rem, 100%), 1fr));
-	a { font-size: .9375rem; }
-}
-.book-grid button, .topic-verses button {
-		width: 100%;
-		min-height: 2.75rem;
-		padding: .5rem .875rem;
-		border: 1px solid var(--body-link-color);
-		border-radius: .625rem;
-		background: var(--surface);
-		color: var(--body-link-color);
-		font: inherit;
-		font-size: .9375rem;
-		font-weight: 600;
-		text-align: left;
-		cursor: pointer;
-		&:hover { background: var(--surface-hover); }
-}
-
-.book-grid button {
-	border: 0;
-	color: var(--body-text-color);
-	background: transparent;
-	&:hover { background: transparent; }
-}
-
-/* Previous / next cards. */
-.chapter-navigation, .pager {
-	ul {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: .75rem;
-		padding: 0;
-		margin: 0;
-		list-style: none;
-	}
-	li.next { grid-column: 2; text-align: right; }
-	a {
-		display: block;
-		padding: .875rem 1rem;
-		border: 1px solid var(--rule);
-		border-radius: .75rem;
-		color: var(--body-text-color);
-		text-decoration: none;
-		&:hover { border-color: var(--body-link-color); background: var(--surface); }
-	}
-	.nav-label {
-		display: block;
-		font-size: .75rem;
-		font-weight: 600;
-		letter-spacing: .06em;
-		text-transform: uppercase;
-		color: var(--muted);
-	}
-	.nav-title {
-		display: block;
-		margin-top: .125rem;
-		font-weight: 600;
-		color: var(--body-link-color);
-	}
-}
-
-/* ==========================================================================
-   Reading text (serif)
-   ========================================================================== */
-
-.prose {
+.page-lede, .page-summary, .verse-group-summary, .chapter-topics > p, .range-note {
 	font-family: var(--font-text);
 	font-feature-settings: normal;
-	font-size: clamp(1.125rem, 1rem + .4vw, 1.25rem);
-	font-weight: 400;
-	line-height: 1.65;
-	font-optical-sizing: auto;
-	font-kerning: normal;
-	font-variant-ligatures: common-ligatures;
-	font-variant-numeric: oldstyle-nums proportional-nums;
-	hyphens: auto;
-	-webkit-hyphens: auto;
-	hanging-punctuation: first allow-end;
-	text-wrap: pretty;
-	text-rendering: optimizeLegibility;
-
+	color: var(--reading);
+}
+.page-summary {
+	max-width: 40rem;
+	margin-top: 1rem;
 	> :first-child { margin-top: 0; }
+	> :last-child { margin-bottom: 0; }
+}
 
-	/* Book convention: paragraphs are set solid and indented, not spaced. */
-	p { margin: 0; }
-	p + p { text-indent: 1.5em; }
+/* A band of the page, ruled off from the one above. */
+.page-section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid var(--rule); }
 
-	h2 {
-		display: block;
-		margin: 2.25em 0 .75em;
-		font-family: var(--font-text);
-		font-size: 1.125em;
-		font-style: italic;
-		font-weight: 500;
-		line-height: 1.3;
-		letter-spacing: 0;
-		text-wrap: balance;
-		scroll-margin-top: 1.5rem;
-	}
-	h2 + p, h3 + p, blockquote + p, .poetry + p { text-indent: 0; }
+.chapter-list h2, .chapter-topics h2, .topic-resources h2, .verse-group > h2, .range-summary h2 {
+	margin: 0;
+	font-size: 1.875rem;
+	font-weight: 700;
+	line-height: 1.25;
+}
+.count { font-size: 1.125rem; font-weight: 400; }
 
-	/* Speaker labels (Song of Songs) */
-	h3 {
-		display: block;
-		margin: 1.5em 0 .25em;
-		font-family: var(--font-text);
-		font-size: .8em;
-		font-weight: 600;
-		font-variant-caps: all-small-caps;
-		letter-spacing: .06em;
-		line-height: 1.4;
-		color: var(--muted);
-	}
+/* ==========================================================================
+   Cards
+   ========================================================================== */
 
-	/* Verse lineation: each line hangs, wrapped lines indent under it. */
-	p.poetry {
-		margin-block: .75em;
-		text-indent: 0;
-		hyphens: manual;
-		-webkit-hyphens: manual;
-	}
-	.poetry .line {
-		display: block;
-		padding-left: 2em;
-		text-indent: -2em;
-	}
-	.poetry .line + .line { padding-left: 3em; }
+/* Links with a gold edge: verses, topics, books, chapters. */
+.ref, .book-grid a, .chapter-grid a {
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	background: var(--surface);
+	border: 1px solid var(--rule);
+	border-left: 3px solid var(--accent);
+	border-radius: 8px;
+	text-decoration: none;
+	overflow-wrap: anywhere;
+}
+a.ref:hover, .book-grid a:hover, .chapter-grid a:hover, .step:hover, .resource-card:hover,
+.letter-index a:hover { border-color: var(--accent); }
 
-	blockquote { margin: 1em 0 1em 1.5em; padding: 0; }
-	ul, ol { margin: 1em 0; padding-left: 1.5em; }
-	li { margin-bottom: .35em; }
+.ref { flex-direction: column; gap: 4px; min-height: 4rem; padding: .75rem 1.125rem; }
+.ref-title { font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.ref-note { font-size: .9375rem; line-height: 1.35; }
 
-	/* Verse numbers: small sans superscripts that stay out of the reading
-	   line's rhythm and out of copied text. */
-	.verse-number {
-		position: relative;
-		top: -.55em;
-		margin-right: .2em;
-		padding-inline: .05em;
-		font-family: var(--font-ui);
-		font-feature-settings: var(--ui-features);
-		font-size: .58em;
-		font-weight: 600;
-		font-variant-numeric: lining-nums tabular-nums;
-		line-height: 0;
-		color: var(--faint);
-		text-decoration: none;
-		user-select: none;
-		-webkit-user-select: none;
-		scroll-margin-top: 4rem;
+.ref-grid, .book-grid, .chapter-grid { display: grid; gap: 10px; li { display: flex; } }
+/* At most four columns. */
+.ref-grid { grid-template-columns: repeat(auto-fill, minmax(max(min(190px, 100%), calc((100% - 30px) / 4)), 1fr)); }
+.book-grid { grid-template-columns: repeat(auto-fill, minmax(max(150px, 22%), 1fr)); }
+.chapter-grid {
+	grid-template-columns: repeat(auto-fill, minmax(max(72px, calc((100% - 70px) / 8)), 1fr));
+	margin-top: 1rem !important;
+	a { align-items: center; min-height: 4rem; padding: .75rem 1.125rem; font-size: 1.3125rem; font-weight: 700; }
+}
+.book-grid a, .book-toggle button {
+	align-items: center;
+	min-height: 3.25rem;
+	padding: 0 1.125rem;
+	font-size: 1rem;
+	font-weight: 600;
+}
+
+/* A heading beside its cards; above them on narrow screens. */
+.ref-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .75rem 1.5rem;
+	padding-block: 1.25rem;
+	border-top: 1px solid var(--rule);
+	.ref-group-title { flex: 0 0 180px; }
+	h2, h3, h4 { margin: 0; font-size: 1.3125rem; font-weight: 700; }
+	p { margin: 2px 0 0; font-size: .9375rem; }
+	.ref-grid { flex: 1 1 280px; }
+}
+
+/* Previous / next */
+.steps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; }
+.step {
+	display: flex;
+	align-items: center;
+	min-height: 4rem;
+	padding: .75rem 1.125rem;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: var(--surface);
+	font-weight: 700;
+	color: var(--action);
+	text-decoration: none;
+}
+.step-next { margin-left: auto; }
+
+/* --- Collapsible lists; see js/disclosure.js ----------------------------- */
+
+.js [data-collapsible]:not([data-open]) [data-extra] { display: none; }
+html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
+
+.toggle-button {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 3.25rem;
+	margin-top: 1rem;
+	padding: 0 1.375rem;
+	border: 1px solid var(--accent);
+	border-radius: 8px;
+	background: transparent;
+	font-weight: 700;
+	color: var(--action);
+	&:hover { background: var(--surface); }
+	&::after {
+		content: "";
+		width: 8px;
+		height: 8px;
+		border-right: 2px solid;
+		border-bottom: 2px solid;
+		transform: translateY(-2px) rotate(45deg);
 	}
-	.verse-number:target {
-		color: var(--body-link-color);
-		border-radius: .2em;
-		background: color-mix(in srgb, var(--body-link-color) 18%, transparent);
-		box-shadow: 0 0 0 .35em color-mix(in srgb, var(--body-link-color) 18%, transparent);
-	}
+	&[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+}
+.book-toggle button {
+	flex: 1;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	background: transparent;
+	font-weight: 700;
+	text-align: left;
+	color: var(--action);
+	&:hover { text-decoration: underline; }
 }
 
 /* ==========================================================================
-   Per-page pieces
+   Home
    ========================================================================== */
 
-/* Chapter footer: topics in this chapter, then previous / next. */
-.chapter-topics {
-	> div > p {
-		margin: -.625rem 0 1.25rem;
-		max-width: 36rem;
-		font-size: .875rem;
-		color: var(--muted);
+.home-hero {
+	display: flex;
+	flex-direction: column;
+	gap: 1.25rem;
+	padding: 4rem 0 3rem;
+	.page-title { max-width: 17ch; margin: 0; }
+	.page-lede { max-width: 62ch; margin: 0; font-size: 1.1875rem; }
+}
+
+.range-topics { display: flex; flex-wrap: wrap; gap: 10px; }
+.chip {
+	display: inline-flex;
+	align-items: center;
+	min-height: 2.75rem;
+	padding: .5rem 1.125rem;
+	border: 1px solid var(--axis);
+	border-radius: 22px;
+	background: var(--chip);
+	font-size: 1rem;
+	font-weight: 600;
+	text-align: left;
+	color: var(--chip-text);
+	text-decoration: none;
+	&:hover { border-color: var(--accent); }
+	&[aria-pressed="true"] { border-color: var(--accent); background: var(--chip-on); color: var(--chip-on-text); }
+}
+.shuffle {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	min-height: 2.75rem;
+	margin-top: 1rem;
+	padding: .5rem 1.125rem;
+	border: 1px dashed var(--accent);
+	border-radius: 8px;
+	background: transparent;
+	font-size: 1rem;
+	font-weight: 600;
+	color: var(--action);
+	&:hover { background: var(--surface); }
+}
+.range-summary { margin-top: 1.75rem; p { margin: 4px 0 0; } }
+.range-note { margin: 1rem 0 0; font-size: .9375rem; }
+
+.range-chart { container-type: inline-size; margin-top: 1rem; }
+.range-columns, .range-rows { padding: 1rem; border: 1px solid var(--rule); border-radius: 8px; }
+.range-bar { text-decoration: none; }
+.range-bar:hover .range-segments { filter: brightness(1.3); }
+.range-bar:focus-visible { outline-offset: -3px; }
+.range-segments { display: flex; overflow: hidden; span { flex: 1 1 0; min-width: 0; min-height: 0; background: var(--accent); } }
+.range-name { font-size: .75rem; font-weight: 600; line-height: 1.1; }
+.range-total { font-size: .875rem; font-weight: 700; line-height: 1; }
+.range-label { margin: 0; font-size: .9375rem; white-space: nowrap; }
+
+/* Wide: one column per book. */
+.range-columns {
+	display: flex;
+	gap: 1rem;
+	height: 500px;
+	overflow: auto hidden;
+
+	/* The testament with more empty books takes more of the spare width. */
+	.range-testament { flex: var(--empty) 1 auto; display: flex; flex-direction: column-reverse; gap: 6px; }
+	.range-bars { flex: 1; min-height: 0; display: flex; gap: 2px; }
+	.range-bar { flex: none; width: var(--bar-width); display: flex; flex-direction: column-reverse; }
+	.range-name { display: grid; place-items: center; height: 36px; text-align: center; }
+	.range-track {
+		flex: 1;
+		min-height: 0;
+		display: flex;
+		flex-direction: column-reverse;
+		align-items: center;
+		gap: 6px;
+		border-bottom: 2px solid var(--axis);
+	}
+	.range-segments {
+		flex: none;
+		flex-direction: column;
+		gap: var(--column-gap);
+		width: 100%;
+		height: calc((100% - 20px) * var(--share));
+		border-radius: 4px 4px 0 0;
+	}
+	.range-empty {
+		flex: 1 1 0;
+		min-width: 3px;
+		margin-bottom: 36px;
+		border-bottom: 2px solid var(--axis);
+		background: linear-gradient(var(--axis), var(--axis)) bottom / 2px 12px no-repeat;
 	}
 }
-.chapter-topics + .chapter-navigation { margin-top: 2.5rem; }
 
-/* Book index */
-.chapter-list h2 { color: var(--muted); font-size: .875rem; font-weight: 600; letter-spacing: .02em; }
+/* Narrow: one row per book. */
+.range-rows {
+	display: none;
+	.range-label { margin-bottom: 8px; font-weight: 600; }
+	.range-testament + .range-testament { margin-top: 20px; }
+	.range-bars { display: flex; flex-direction: column; }
+	.range-bar { display: flex; align-items: center; gap: 8px; min-height: 32px; }
+	.range-name { flex: none; width: 46px; }
+	.range-track {
+		flex: 1;
+		min-width: 0;
+		align-self: stretch;
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		border-left: 2px solid var(--axis);
+	}
+	.range-segments {
+		flex: none;
+		gap: var(--row-gap);
+		width: calc((100% - 34px) * var(--share));
+		height: 24px;
+		border-radius: 0 4px 4px 0;
+	}
+	.range-empty {
+		height: 6px;
+		margin-left: 54px;
+		border-left: 2px solid var(--axis);
+		background: linear-gradient(var(--axis), var(--axis)) left / 12px 2px no-repeat;
+	}
+}
+@container (max-width: 600px) {
+	.range-columns { display: none; }
+	.range-rows { display: block; }
+}
 
-/* Home */
-.testament + .testament { margin-top: 2.5rem; }
-.testament h2 { color: var(--muted); font-size: .875rem; font-weight: 600; letter-spacing: .02em; }
-.home-topics p { margin: -.5rem 0 1rem; font-size: .875rem; color: var(--muted); }
-.home-topics a { font-size: .9375rem; padding: .5rem 1rem; }
-.home-topics .browse-topics { margin-top: 1rem; }
+.home-books {
+	margin-top: 3.5rem;
+	padding-top: 3rem;
+	border-top: 1px solid var(--rule);
+	h2 { margin: 0 0 1rem; font-size: 1.375rem; font-weight: 700; }
+	.testament + .testament { margin-top: 2.5rem; }
+}
 
-/* Topics index */
+/* ==========================================================================
+   Topics index
+   ========================================================================== */
+
 .letter-index {
 	margin-top: 1.5rem;
-
-	ul {
-		display: flex;
-		flex-wrap: wrap;
-		gap: .25rem;
-		padding: 0;
-		margin: 0;
-		list-style: none;
-	}
+	ul { display: flex; flex-wrap: wrap; gap: 8px; }
 	a {
 		display: grid;
 		place-items: center;
-		min-width: 2rem;
-		height: 2rem;
-		border-radius: .5rem;
-		font-size: .875rem;
-		font-weight: 600;
-		color: var(--muted);
+		min-width: 2.75rem;
+		min-height: 2.75rem;
+		border: 1px solid var(--rule);
+		border-radius: 8px;
+		background: var(--surface);
+		font-weight: 700;
 		text-decoration: none;
-		&:hover { background: var(--surface-hover); color: var(--body-link-color); }
 	}
 }
 .topic-list {
-	.letter-group {
-		display: grid;
-		grid-template-columns: 2.5rem minmax(0, 1fr);
-		align-items: start;
-		gap: 1rem;
-		padding-block: 1.25rem;
-		border-top: 1px solid var(--rule);
-		scroll-margin-top: 1rem;
-		&:first-child { border-top: 0; padding-top: 0; }
-	}
-	h2 {
-		margin: 0;
-		font-size: 1.5rem;
-		font-weight: 300;
-		line-height: 1.2;
-		color: var(--faint);
-	}
-	ul {
-		columns: 2 14rem;
-		column-gap: 1.5rem;
-		padding: 0;
-		margin: 0;
-		list-style: none;
-	}
-	li { break-inside: avoid; }
-	a {
-		display: block;
-		padding: .25rem 0;
-		color: var(--body-text-color);
-		text-decoration: none;
-		&:hover { color: var(--body-link-color); text-decoration: underline; text-underline-offset: .2em; }
-	}
+	margin-top: 2rem;
+	.ref-group { padding-block: 1.5rem; }
+	h2 { font-size: 1.875rem; line-height: 1.15; }
 }
 
-/* Topic page */
-.topic-summary { margin-bottom: 2.5rem; }
+/* ==========================================================================
+   Topic page
+   ========================================================================== */
 
-.topic-verses {
-	li[hidden] { display: none; }
-	[data-list-control] { display: block; }
-	button { width: auto; }
-	.verse-group + .verse-group { margin-top: 2.5rem; }
-	ul {
-		display: grid;
-		padding: 0;
-		margin: 0;
-		list-style: none;
-		border-top: 1px solid var(--rule);
-	}
-	li {
-		display: grid;
-		grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);
-		gap: .25rem 1.25rem;
-		padding-block: .75rem;
-		&:not(:last-of-type) {
-			border-bottom: 1px solid var(--rule);
-		}
-	}
-	.verse-ref {
-		font-weight: 600;
-		font-variant-numeric: tabular-nums;
-		a { text-decoration: none; &:hover { text-decoration: underline; text-underline-offset: .2em; } }
-	}
-	.verse-note {
-		grid-column: 2;
-		grid-row: 1;
-		font-family: var(--font-text);
-		font-feature-settings: normal;
-		font-size: 1.0625rem;
-		line-height: 1.45;
-		text-wrap: pretty;
-	}
-	.verse-targets {
-		grid-column: 2;
-		font-size: .875rem;
-		color: var(--muted);
-	}
-	.verse-target-label { margin-right: .25rem; }
-	.verse-unresolved { color: var(--muted); }
-}
-.verse-group-key-verses .verse-ref a { color: var(--body-link-color); }
-
-.topic-resources { margin-bottom: 2.5rem; }
+.topic-resources, .verse-group { margin-top: 3rem; }
+.verse-group-summary { max-width: 40rem; margin: 1rem 0 0; }
+.verse-group > [data-collapsible] { margin-top: 1rem; }
+.verse-testament { margin: 1.75rem 0 .75rem; font-size: 1.375rem; font-weight: 700; }
+.back-link { margin: 2rem 0 0; a { display: inline-flex; align-items: center; min-height: 2.75rem; } }
 
 .resource-cards {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
-	gap: .75rem;
-	padding: 0;
-	margin: 0;
-	list-style: none;
+	/* At most three columns. */
+	grid-template-columns: repeat(auto-fill, minmax(max(min(280px, 100%), calc((100% - 32px) / 3)), 1fr));
+	gap: 1rem;
+	margin-top: 1rem !important;
+	li { display: flex; }
 }
-
-.resource-cards + .resource-cards { margin-top: 1.5rem; }
-
 .resource-card {
-	display: block;
-	height: 100%;
-	padding: 1rem;
+	flex: 1;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
 	border: 1px solid var(--rule);
-	border-radius: .75rem;
-	color: var(--body-text-color);
+	border-radius: 8px;
+	background: var(--surface);
 	text-decoration: none;
 	overflow-wrap: anywhere;
-	&:hover { border-color: var(--body-link-color); background: var(--surface); }
-	.resource-source {
-		display: block;
-		font-size: .75rem;
-		font-weight: 600;
-		color: var(--muted);
-	}
-	.resource-title {
-		display: block;
-		margin-top: .25rem;
-		font-weight: 600;
-		color: var(--body-link-color);
-	}
-	.resource-note {
-		display: block;
-		margin-top: .5rem;
-		font-family: var(--font-text);
-		font-feature-settings: normal;
-		line-height: 1.45;
-	}
 }
-
-.resource-embed {
+.resource-image {
+	position: relative;
 	display: block;
-	width: 100%;
 	aspect-ratio: 16 / 9;
-	border: 0;
-	border-radius: .5rem;
-	margin-bottom: .75rem;
+	background: var(--rule);
+	img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+}
+/* Play button */
+.resource-video::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	margin: auto;
+	width: 56px;
+	height: 40px;
+	border-radius: 8px;
+	background: #CC0000 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='%23fff'%3E%3Cpath d='M6 3l13 8-13 8z'/%3E%3C/svg%3E") center / 22px no-repeat;
+}
+.resource-body { display: flex; flex-direction: column; gap: 4px; padding: .875rem 1rem 1rem; }
+.resource-source { font-size: .875rem; }
+.resource-title { font-size: 1.1875rem; font-weight: 700; line-height: 1.3; }
+.resource-note {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	overflow: hidden;
+	font-size: .9375rem;
+	line-height: 1.4;
 }
 
-.resource-details {
-	display: block;
-	color: inherit;
-	text-decoration: none;
-}
+/* ==========================================================================
+   Chapter
+   ========================================================================== */
 
-@media (max-width: 34rem) {
-	.topic-verses li { grid-template-columns: minmax(0, 1fr); }
-	.topic-verses .verse-note, .topic-verses .verse-targets { grid-column: 1; grid-row: auto; }
-	.topic-list .letter-group { grid-template-columns: 2rem minmax(0, 1fr); }
+.chapter-topics > p { margin: .75rem 0 1rem; }
+
+.prose {
+	font-family: var(--font-serif);
+	font-feature-settings: normal;
+	font-size: 1.3125rem;
+	line-height: 1.75;
+	color: var(--reading);
+	overflow-wrap: break-word;
+
+	> :first-child { margin-top: 0; }
+	p { margin: 0 0 1.25rem; }
+
+	h2 {
+		margin: 0 0 1rem;
+		font-size: 1.625rem;
+		font-weight: 700;
+		line-height: 1.75;
+		color: var(--text);
+	}
+	/* Speaker labels (Song of Songs) */
+	h3 {
+		margin: 1.5rem 0 .25rem;
+		font-size: 1.0625rem;
+		font-weight: 700;
+		color: var(--text);
+	}
+
+	/* Verse lineation: each line hangs, wrapped lines indent under it. */
+	.poetry .line { display: block; padding-left: 2em; text-indent: -2em; }
+	.poetry .line + .line { padding-left: 3em; }
+
+	blockquote { margin: 0 0 1.25rem 1.5em; }
+	ul, ol { margin: 0 0 1.25rem; padding-left: 1.5em; }
+
+	/* Verses that a topic refers to */
+	mark {
+		background: var(--mark);
+		color: inherit;
+		-webkit-box-decoration-break: clone;
+		box-decoration-break: clone;
+	}
+
+	.verse-number {
+		padding: 4px 5px 4px 1px;
+		font: 700 .8125rem var(--font-ui);
+		font-feature-settings: var(--ui-features);
+		line-height: 0;
+		vertical-align: super;
+		text-decoration: none;
+		color: var(--action);
+		user-select: none;
+		-webkit-user-select: none;
+		scroll-margin-top: 4rem;
+		&:hover { text-decoration: underline; }
+	}
+	.verse-number:target {
+		border-radius: 4px;
+		outline: 2px solid var(--accent);
+	}
 }
 
 @media print {
-	.skip-link, .chapter-navigation, .pager, .letter-index { display: none; }
-	.topic-verses li[hidden] { display: grid; }
-	.topic-verses [data-list-control] { display: none; }
-	:root { --column: 100%; }
+	.skip-link, .site-header nav, .steps, .letter-index, .shuffle, [data-toggle] { display: none; }
+	.js [data-collapsible]:not([data-open]) [data-extra] { display: revert; }
+	.js [data-collapsible]:not([data-open]) .ref-group[data-extra] { display: flex; }
 }

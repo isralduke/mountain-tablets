@@ -13,27 +13,11 @@
 		{% set currentIndex = bookPages | findIndex(page.url) %}
 
 		{% if currentIndex > 0 %}
-		<nav class="navigation chapter-navigation" aria-label="Chapter Navigation">
-			<ul role="list">
-				<li role="listitem" class="prev">
-					{% set prevChapter = bookPages[currentIndex - 1] %}
-						<a href="{{ prevChapter.url }}" class="" rel="prev">
-							<span class="nav-label">Previous</span>
-							<span class="nav-title">← {% if currentIndex == 1 %}{{ prevChapter.data.title }} index{% else %}Chapter {{ prevChapter.fileSlug | int }}{% endif %}</span>
-						</a>
-				</li>
-
-				{# Next chapter link #}
-				{% if currentIndex < bookPages.length - 1 %}
-				<li role="listitem" class="next">
-					{% set nextChapter = bookPages[currentIndex + 1] %}
-					<a href="{{ nextChapter.url }}" class="" rel="next">
-						<span class="nav-label">Next</span>
-						<span class="nav-title">Chapter {{ nextChapter.fileSlug | int }} →</span>
-					</a>
-				</li>
-				{% endif %}
-			</ul>
+		{% set prevChapter = bookPages[currentIndex - 1] %}
+		{% set nextChapter = bookPages[currentIndex + 1] %}
+		<nav class="steps chapter-navigation" aria-label="Chapter navigation">
+			<a class="step" href="{{ prevChapter.url }}" rel="prev">← {% if currentIndex == 1 %}{{ prevChapter.data.title }} index{% else %}Chapter {{ prevChapter.fileSlug | int }}{% endif %}</a>
+			{% if nextChapter %}<a class="step step-next" href="{{ nextChapter.url }}" rel="next">Chapter {{ nextChapter.fileSlug | int }} →</a>{% endif %}
 		</nav>
 		{% endif %}
 	{% endif %}

@@ -2,82 +2,67 @@
 layout: _base.njk
 ---
 
-{% set bookIndexes = [] %}
-{% for book in collections.all %}
-  {% set isBookIndex = book.data.layout == "book.njk" %}
-  {% if isBookIndex %}
-    {% set bookIndexes = (bookIndexes.push(book), bookIndexes) %}
-  {% endif %}
-{% endfor %}
+{% set sortedBooks = collections.all | byLayout("book.njk") | sort(false, false, 'data.order') %}
+{% set allTopics = collections.topic | onlyTopics %}
 
-{% set sortedBooks = bookIndexes | sort(false, false, 'data.order') %}
-{% set chapterCount = collections.all | byLayout("chapter.njk") | length %}
-{% set topicCount = collections.topic | onlyTopics | length %}
-{% set homeTopics = collections.topic | onlyTopics %}
+<main id="main-content" tabindex="-1">
+	<div class="home-hero">
+		<h1 class="page-title">{{ site.home_heading or title }}</h1>
+		{% if site.description %}<p class="page-lede">{{ site.description }}</p>{% endif %}
+	</div>
 
-{# 1. Identifying information - UI typeface #}
-<header class="page-header">
-	<p class="page-eyebrow">Bible reading and topical study</p>
-	<h1 class="page-title">{{ title }}</h1>
-	{% if site.description %}<p class="page-lede">{{ site.description }}</p>{% endif %}
-
-	<ul class="page-meta" role="list">
-		<li>{{ sortedBooks.length }} books</li>
-		{% if chapterCount %}<li>{{ chapterCount | thousands }} chapters</li>{% endif %}
-		{% if topicCount %}<li><a href="/topics/">{{ topicCount }} topics</a></li>{% endif %}
-	</ul>
-</header>
-
-<hr class="page-divider">
-
-{# 2. Books #}
-<main class="page-main" id="main-content" tabindex="-1">
-	{% for testament in [
-		{ name: "Old Testament", cls: "old-testament", from: 1, to: 39 },
-		{ name: "New Testament", cls: "new-testament", from: 40, to: 999 }
-	] %}
-	<section class="testament {{ testament.cls }}" data-book-section="{{ testament.name }}">
-		<h2>{{ testament.name }}</h2>
-		<nav aria-label="{{ testament.name }} books">
-			<ul class="book-grid" id="{{ testament.cls }}-books" role="list">
-				{% for book in sortedBooks %}
-					{% if book.data.order and book.data.order >= testament.from and book.data.order <= testament.to %}
-					<li><a href="{{ book.url }}">{{ book.data.title }}</a></li>
+	{# 1. Topic range chart. Without scripts, the topics are plain links;
+	   topic-range.js turns them into buttons and draws the chart. #}
+	{% if allTopics.length %}
+	<section class="topic-range" aria-label="Topics across the books" data-topic-range>
+		<div class="range-topics" role="group" aria-label="Show a topic on the range" data-range-topics>
+			{% for slug in site.home_topics %}
+				{% for topic in allTopics %}
+					{% if topic.fileSlug == slug %}
+			<a class="chip" href="{{ topic.url | escape }}">{{ topic.data.title | escape }}</a>
 					{% endif %}
 				{% endfor %}
-			</ul>
-		</nav>
-		<p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-book-status></p>
+			{% endfor %}
+		</div>
+		<div data-range-view hidden>
+			<button type="button" class="shuffle" data-range-shuffle><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Show seven random topics</button>
+			<div class="range-summary" aria-live="polite">
+				<h2><a href="/topics/" data-range-title></a></h2>
+				<p data-range-count></p>
+			</div>
+			<div class="range-chart" data-range-chart></div>
+			<p class="range-note">Books without a reference to the selected topic show as short lines. Each segment is one reference. Select a bar to open the first verse the topic lists from that book. There are {{ allTopics.length }} topics in all.</p>
+		</div>
+		<script type="application/json" data-range-data>{{ allTopics | topicRange(books, collections) | scriptJson | safe }}</script>
 	</section>
-	{% endfor %}
+	{% endif %}
+
+	{# 2. Books #}
+	<div class="home-books" id="books">
+		{% for testament in [
+			{ name: "Old Testament", id: "old-testament", from: 1, to: 39 },
+			{ name: "New Testament", id: "new-testament", from: 40, to: 999 }
+		] %}
+		{% set testamentBooks = [] %}
+		{% for book in sortedBooks %}
+			{% if book.data.order >= testament.from and book.data.order <= testament.to %}
+				{% set testamentBooks = (testamentBooks.push(book), testamentBooks) %}
+			{% endif %}
+		{% endfor %}
+		<section class="testament" aria-labelledby="{{ testament.id }}">
+			<h2 id="{{ testament.id }}">{{ testament.name }}</h2>
+			<ul class="book-grid" id="{{ testament.id }}-books" role="list" data-collapsible>
+				{% for book in testamentBooks %}
+				<li{% if loop.index > 7 %} data-extra{% endif %}><a href="{{ book.url }}">{{ book.data.title }}</a></li>
+				{% endfor %}
+				{% if testamentBooks.length > 7 %}
+				<li class="book-toggle"><button type="button" aria-expanded="false" aria-controls="{{ testament.id }}-books" data-toggle data-less="Show fewer">Show all {{ testamentBooks.length }}</button></li>
+				{% endif %}
+			</ul>
+		</section>
+		{% endfor %}
+	</div>
 </main>
 
-<hr class="page-divider">
-
-{# 3. Topics - UI typeface #}
-<footer class="page-footer">
-	<section class="testament topics home-topics">
-		<h2>Topics</h2>
-		<p>Follow a subject across the books of the Bible, with key verses and notes for each topic.</p>
-		<nav aria-label="Selected topics">
-			<ul role="list" data-selected-topics>
-				{% for topic in homeTopics %}
-					{% if loop.index <= 7 %}
-				<li><a href="{{ topic.url | escape }}">{{ topic.data.title | escape }}</a></li>
-					{% endif %}
-				{% endfor %}
-			</ul>
-			<ul role="list" class="browse-topics">
-				<li><a href="/topics/">Browse all {{ topicCount }} topics</a></li>
-			</ul>
-		</nav>
-		<template id="home-topic-options">
-			{% for topic in homeTopics %}
-			<li><a href="{{ topic.url | escape }}">{{ topic.data.title | escape }}</a></li>
-			{% endfor %}
-		</template>
-	</section>
-</footer>
-
-<script src="{{ '/js/book-sections.js' | versionedAsset }}" defer></script>
-<script src="{{ '/js/home-topics.js' | versionedAsset }}" defer></script>
+<script src="{{ '/js/disclosure.js' | versionedAsset }}" defer></script>
+{% if allTopics.length %}<script src="{{ '/js/topic-range.js' | versionedAsset }}" defer></script>{% endif %}

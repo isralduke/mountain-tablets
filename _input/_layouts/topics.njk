@@ -5,17 +5,13 @@ layout: _base.njk
 {% set topics = collections.topic | onlyTopics %}
 {% set groups = topics | groupByInitial %}
 
-{# 1. Identifying information - UI typeface #}
-<header class="page-header">
+<main id="main-content" tabindex="-1">
 	{% include "breadcrumbs.njk" %}
 
 	<p class="page-eyebrow">Topical study</p>
 	<h1 class="page-title">{{ title }}</h1>
-	{% if content | trim %}<div class="page-lede">{{ content | safe }}</div>{% endif %}
-
-	<ul class="page-meta" role="list">
-		<li>{{ topics.length }} topics</li>
-	</ul>
+	<p class="page-meta">{{ topics.length | plural("topic") }}.</p>
+	{% if content | trim %}<div class="page-summary">{{ content | safe }}</div>{% endif %}
 
 	{% if groups.length > 1 %}
 	<nav class="letter-index" aria-label="Jump to letter">
@@ -26,39 +22,20 @@ layout: _base.njk
 		</ul>
 	</nav>
 	{% endif %}
-</header>
 
-<hr class="page-divider">
-
-{# 2. Topics A-Z #}
-<main class="page-main" id="main-content" tabindex="-1">
-	<nav class="topic-list" aria-label="Topics">
+	<div class="topic-list">
 		{% for group in groups %}
-		<section class="letter-group" id="letter-{{ 'num' if group.letter == '#' else group.letter | lower }}">
-			<h2>{{ group.letter }}</h2>
-			<ul role="list">
+		<section class="ref-group" id="letter-{{ 'num' if group.letter == '#' else group.letter | lower }}">
+			<div class="ref-group-title">
+				<h2>{{ group.letter }}</h2>
+				<p>{{ group.items.length | plural("topic") }}</p>
+			</div>
+			<ul class="ref-grid" role="list">
 				{% for topic in group.items %}
-				<li>
-					<a href="{{ topic.url }}">{{ topic.data.title }}</a>
-				</li>
+				<li><a class="ref" href="{{ topic.url }}"><span class="ref-title">{{ topic.data.title }}</span><span class="ref-note">{{ topic.data.verses | referenceCount(topic.inputPath) | plural("reference") }}</span></a></li>
 				{% endfor %}
 			</ul>
 		</section>
 		{% endfor %}
-	</nav>
+	</div>
 </main>
-
-<hr class="page-divider">
-
-<footer class="page-footer">
-	<nav class="navigation pager" aria-label="Site">
-		<ul role="list">
-			<li class="prev">
-				<a href="/" rel="home">
-					<span class="nav-label">Back to</span>
-					<span class="nav-title">← Books of the Bible</span>
-				</a>
-			</li>
-		</ul>
-	</nav>
-</footer>

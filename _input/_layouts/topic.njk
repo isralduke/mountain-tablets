@@ -2,9 +2,9 @@
 layout: _base.njk
 ---
 
-{% set verseGroups = verses | groupVerses(page.inputPath) %}
 {% set groupTitles = site.group_titles %}
 {% set topicResources = resources | resolveResources(collections.all, page.inputPath) %}
+{# Videos first, each kind in authored order. #}
 {% set videoResources = [] %}
 {% set otherResources = [] %}
 {% for resource in topicResources %}
@@ -14,131 +14,106 @@ layout: _base.njk
 		{% set otherResources = (otherResources.push(resource), otherResources) %}
 	{% endif %}
 {% endfor %}
-{% set metaItems = [] %}
-{% for g in verseGroups %}
+{% set verseGroups = [] %}
+{% set hasKeyVerses = false %}
+{% for g in verses | groupVerses(page.inputPath) %}
 	{% if g.refs.length %}
-		{% set metaItems = (metaItems.push(g.refs.length ~ " in " ~ (groupTitles[g.group] or g.group or "Verses")), metaItems) %}
+		{% set verseGroups = (verseGroups.push({ name: g.group, verses: g.refs | versesByBook(books, collections) }), verseGroups) %}
+		{% if g.group == "key_verses" %}{% set hasKeyVerses = true %}{% endif %}
 	{% endif %}
 {% endfor %}
 
-{# 1. Identifying information - UI typeface #}
-<header class="page-header">
+<main id="main-content" tabindex="-1">
 	{% include "breadcrumbs.njk" %}
 
-	<p class="page-eyebrow">Topic</p>
-	<h1 class="page-title">{{ title }}</h1>
-
-	{% if metaItems.length %}
-	<ul class="page-meta" role="list">
-		{% for item in metaItems %}<li>{{ item }}</li>{% endfor %}
-	</ul>
+	<h1 class="page-title page-title-alone">{{ title }}</h1>
+	{% if verseGroups.length %}
+	<p class="page-meta">
+		{% for g in verseGroups %}
+			{% if g.name == "key_verses" %}{{ g.verses.count | plural("key verse") }}.
+			{% elif g.name == "all_verses" %}{{ g.verses.count | plural("verse") }} in {{ g.verses.bookCount | plural("book") }}.
+			{% endif %}
+		{% endfor %}
+	</p>
 	{% endif %}
-</header>
-
-<hr class="page-divider">
-
-{# 2. Summary, resources, and verses #}
-<main class="page-main" id="main-content" tabindex="-1">
-	{% if content | trim %}
-	<div class="prose topic-summary">
-		{{ content | safe }}
-	</div>
-	{% endif %}
+	{% if content | trim %}<div class="page-summary">{{ content | safe }}</div>{% endif %}
 
 	{% if topicResources.length %}
-	<hr class="page-divider">
 	<section class="topic-resources" aria-labelledby="resources-heading">
 		<h2 id="resources-heading">Resources</h2>
-		{% for resourceGroup in [videoResources, otherResources] %}
-		{% if resourceGroup.length %}
 		<ul class="resource-cards" role="list">
-			{% for resource in resourceGroup %}
-			{% set embedUrl = resource.url | youtubeEmbedUrl %}
-			<li{% if embedUrl %} class="resource-video"{% endif %}>
-				{% if embedUrl %}
-				<div class="resource-card">
-					<iframe class="resource-embed" src="{{ embedUrl | escape }}"
-						title="{{ resource.title | escape }}" loading="lazy"
-						referrerpolicy="strict-origin-when-cross-origin"
-						allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-				{% endif %}
-				<a class="{{ 'resource-details' if embedUrl else 'resource-card' }}" href="{{ resource.url | escape }}">
-					<span class="resource-source">{{ resource.source | escape }}</span>
-					<span class="resource-title">{{ resource.title | escape }}</span>
-					{% if resource.note %}<span class="resource-note">{{ resource.note | escape }}</span>{% endif %}
+			{% for resource in videoResources.concat(otherResources) %}
+			{% set isVideo = resource.url | youtubeEmbedUrl %}
+			{% set site_name = "YouTube" if isVideo else resource.url | hostname %}
+			<li>
+				<a class="resource-card" href="{{ resource.url | escape }}">
+					{% if isVideo or resource.image %}
+					<span class="resource-image{% if isVideo %} resource-video{% endif %}">{% if resource.image %}<img src="{{ resource.image | escape }}" alt="" loading="lazy">{% endif %}</span>
+					{% endif %}
+					<span class="resource-body">
+						<span class="resource-source">{{ resource.source | escape }}{% if resource.source != site_name %} · {{ site_name | escape }}{% endif %}</span>
+						<span class="resource-title">{% if isVideo %}<span class="visually-hidden">Video: </span>{% endif %}{{ resource.title | escape }}</span>
+						{% if resource.note %}<span class="resource-note">{{ resource.note | escape }}</span>{% endif %}
+					</span>
 				</a>
-				{% if embedUrl %}</div>{% endif %}
 			</li>
 			{% endfor %}
 		</ul>
-		{% endif %}
-		{% endfor %}
 	</section>
-	<hr class="page-divider">
 	{% endif %}
 
-	{% if verseGroups.length %}
-	<nav class="navigation topic-verses" aria-label="Verses for this topic">
-		{% for g in verseGroups %}
-			{% if g.refs.length %}
-				{% set collapsible = g.group == "key_verses" or g.group == "all_verses" %}
-				<section class="verse-group verse-group-{{ g.group | replace('_', '-') }}"{% if collapsible %} data-verse-section="{{ (groupTitles[g.group] or g.group) | escape }}"{% endif %}{% if g.group == "all_verses" %} data-randomize-verses{% endif %}>
-				<h2>{{ groupTitles[g.group] or g.group or "Verses" }} <span class="count">{{ g.refs.length }}</span></h2>
-				{% set groupSummary = groupTitles[g.group ~ "_summary"] %}
-				{% if groupSummary %}<p class="verse-group-summary">{{ groupSummary | escape }}</p>{% endif %}
-				<ul role="list" id="verse-list-{{ loop.index }}" data-verse-list>
-					{% for item in g.refs %}
-						{% set entry = item | normalizeVerseEntry %}
-						{% set resolved = entry.ref | resolveVerseRef(books, collections) %}
-						<li role="listitem">
-							<span class="verse-ref">
-							{% if resolved %}
-								<a href="{{ resolved.url }}">{{ resolved.verseLabel | replace("-", "–") }}</a>
-							{% else %}
-								<span class="verse-unresolved">{{ entry.ref }}</span>
+	{# Key verses show their first three books. The full list starts closed
+	   below them, or shows its own first three books when a topic has no key
+	   verses. #}
+	{% for g in verseGroups %}
+	{% set isAll = g.name == "all_verses" %}
+	{% set shown = 0 if isAll and hasKeyVerses else 3 %}
+	{% set label = "key verses" if g.name == "key_verses" else ("all verses" if isAll else "verses") %}
+	<section class="verse-group" aria-labelledby="verses-{{ loop.index }}-heading">
+		<h2 id="verses-{{ loop.index }}-heading">{{ groupTitles[g.name] or g.name or "Verses" }} <span class="count">{{ g.verses.count }}</span></h2>
+		{% set groupSummary = groupTitles[g.name ~ "_summary"] %}
+		{% if groupSummary %}<p class="verse-group-summary">{{ groupSummary | escape }}</p>{% endif %}
+		<div id="verses-{{ loop.index }}" data-collapsible>
+			{% set testament = "" %}
+			{% for book in g.verses.books %}
+			{% set extra = loop.index > shown %}
+			{% if isAll and book.testament and book.testament != testament %}
+			{% set testament = book.testament %}
+			<h3 class="verse-testament"{% if extra %} data-extra{% endif %}>{{ testament }}</h3>
+			{% endif %}
+			<div class="ref-group"{% if extra %} data-extra{% endif %}>
+				<div class="ref-group-title">
+					{% if isAll %}<h4>{{ book.title }}</h4>{% else %}<h3>{{ book.title }}</h3>{% endif %}
+					<p>{{ book.items.length | plural("reference") }}</p>
+				</div>
+				<ul class="ref-grid" role="list">
+					{% for item in book.items %}
+					<li>
+						{# Links cannot nest, so an entry with its own targets is a plain card. #}
+						{% if item.url and not item.targets.length %}
+						<a class="ref" href="{{ item.url }}"><span class="ref-title"><span class="visually-hidden">{{ book.title }} </span>{{ item.label }}</span>{% if item.note %}<span class="ref-note">{{ item.note }}</span>{% endif %}</a>
+						{% else %}
+						<div class="ref">
+							<span class="ref-title">{% if item.url %}<a href="{{ item.url }}"><span class="visually-hidden">{{ book.title }} </span>{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}</span>
+							{% if item.note %}<span class="ref-note">{{ item.note }}</span>{% endif %}
+							{% if item.targets.length %}
+							<span class="ref-note">references {% for target in item.targets %}{% if target.url %}<a href="{{ target.url }}">{{ target.label }}</a>{% else %}{{ target.label }}{% endif %}{% if not loop.last %}, {% endif %}{% endfor %}</span>
 							{% endif %}
-							</span>
-							{% if entry.targets and entry.targets.length %}
-								<span class="verse-targets">
-								<span class="verse-target-label">references</span>
-								{% for target in entry.targets %}
-									{% set resolvedTarget = target.ref | resolveVerseRef(books, collections) %}
-									{% if resolvedTarget %}
-										<a href="{{ resolvedTarget.url }}">{{ resolvedTarget.verseLabel | replace("-", "–") }}</a>
-									{% else %}
-										<span class="verse-unresolved">{{ target.ref }}</span>
-									{% endif %}
-									{% if not loop.last %}, {% endif %}
-								{% endfor %}
-								</span>
-							{% endif %}
-							{% if entry.note %}<span class="verse-note">{{ entry.note }}</span>{% endif %}
-						</li>
+						</div>
+						{% endif %}
+					</li>
 					{% endfor %}
 				</ul>
-				{% if collapsible %}<p class="visually-hidden" role="status" aria-live="polite" aria-atomic="true" data-verse-status></p>{% endif %}
-				</section>
-			{% endif %}
-		{% endfor %}
-	</nav>
-	{% endif %}
+			</div>
+			{% endfor %}
+		</div>
+		{% if g.verses.books.length > shown %}
+		<button type="button" class="toggle-button" aria-expanded="false" aria-controls="verses-{{ loop.index }}" data-toggle data-less="{{ 'Hide' if shown == 0 else 'Show fewer' }} {{ 'verses' if isAll and shown else label }}">Show all {{ label | replace("all ", "") }}</button>
+		{% endif %}
+	</section>
+	{% endfor %}
 
+	<p class="back-link"><a href="/topics/">← All topics</a></p>
 </main>
 
-<hr class="page-divider">
-
-{# 3. Back to the index - UI typeface #}
-<footer class="page-footer">
-	<nav class="navigation pager breadcrumbs-back" aria-label="Back to topics">
-		<ul role="list">
-			<li class="prev">
-				<a href="/topics/">
-					<span class="nav-label">Back to</span>
-					<span class="nav-title">← All topics</span>
-				</a>
-			</li>
-		</ul>
-	</nav>
-</footer>
-
-{% if verseGroups.length %}<script src="{{ '/js/book-sections.js' | versionedAsset }}" defer></script>{% endif %}
+{% if verseGroups.length %}<script src="{{ '/js/disclosure.js' | versionedAsset }}" defer></script>{% endif %}

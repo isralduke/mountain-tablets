@@ -9,6 +9,12 @@ const {
   groupVerses,
   normalizeVerseEntry,
 } = require("./lib/verseRefs.js");
+const {
+  uniqueReferences,
+  versesByBook,
+  topicRange,
+  verseListLabel,
+} = require("./lib/topicVerses.js");
 
 module.exports = function(eleventyConfig) {
   eleventyConfig.addDataExtension("yaml,yml", contents => yaml.load(contents));
@@ -69,6 +75,21 @@ module.exports = function(eleventyConfig) {
   // Normalizes one verses: list item - a plain reference string, or an
   // { ref, note, targets? } object - preserving optional directed targets.
   eleventyConfig.addFilter("normalizeVerseEntry", normalizeVerseEntry);
+
+  // Topic verses grouped by book, counted, and charted; see lib/topicVerses.js.
+  eleventyConfig.addFilter("versesByBook", versesByBook);
+  eleventyConfig.addFilter("topicRange", topicRange);
+  eleventyConfig.addFilter("verseListLabel", verseListLabel);
+  eleventyConfig.addFilter("referenceCount", (verses, source) => uniqueReferences(verses, source).length);
+
+  // "1 verse", "2 verses"
+  eleventyConfig.addFilter("plural", (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`);
+
+  // JSON that is safe inside a <script type="application/json"> element.
+  eleventyConfig.addFilter("scriptJson", value => JSON.stringify(value).replace(/</g, "\\u003c"));
+
+  // "https://www.example.com/page" -> "example.com"
+  eleventyConfig.addFilter("hostname", value => new URL(value).hostname.replace(/^www\./, ""));
 
   eleventyConfig.addFilter("resolveResources", function(references = [], collection, source) {
     return references.map(reference => {
@@ -146,6 +167,7 @@ module.exports = function(eleventyConfig) {
 
   eleventyConfig.addPassthroughCopy("./_input/css/");
   eleventyConfig.addPassthroughCopy("./_input/fonts/");
+  eleventyConfig.addPassthroughCopy("./_input/images/");
   eleventyConfig.addPassthroughCopy("./_input/js/");
 
   return {
