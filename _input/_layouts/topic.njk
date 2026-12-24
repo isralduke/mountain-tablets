@@ -141,4 +141,4 @@ layout: _base.njk
 	</nav>
 </footer>
 
-{% if verseGroups.length %}<script src="/js/book-sections.js" defer></script>{% endif %}
+{% if verseGroups.length %}<script src="{{ '/js/book-sections.js' | versionedAsset }}" defer></script>{% endif %}

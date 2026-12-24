@@ -58,6 +58,12 @@ Eleventy reads [_input/](./_input/) and writes the generated site to
 The templates use root-relative links, so serve it at the domain root unless
 you first adapt the URL handling for subdirectory hosting.
 
+Stylesheet and script URLs include a content hash calculated during rendering.
+After a deployment, normal browser reloads fetch changed assets under new URLs
+instead of reusing outdated cached versions; unchanged assets remain cacheable.
+This does not clear the browser's cache or stored site data, and freshness still
+depends on receiving the latest deployed HTML from GitHub Pages.
+
 Every page includes a shared footer linking to the GitHub repository and
 LinkedIn profile configured in [_input/_data/site.yaml](./_input/_data/site.yaml).
 Its last-update date comes from the latest Git commit, displayed in UTC; it

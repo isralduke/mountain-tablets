@@ -2,6 +2,39 @@ const assert = require("node:assert/strict");
 const test = require("node:test");
 const configureEleventy = require("../.eleventy.js");
 
+test("asset URLs change when their content changes and stay stable otherwise", t => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const filters = new Map();
+  configureEleventy({
+    addFilter(name, filter) { filters.set(name, filter); },
+    addDataExtension() {},
+    addPassthroughCopy() {},
+  });
+  const versionedAsset = filters.get("versionedAsset");
+  const assets = ["/css/styles.css", "/js/book-sections.js", "/js/home-topics.js"];
+  const originalUrls = assets.map(asset => versionedAsset(asset));
+  for (const [index, asset] of assets.entries()) {
+    const url = new URL(originalUrls[index], "https://mountaintablets.com");
+    assert.equal(url.pathname, asset);
+    assert.match(url.searchParams.get("v"), /^[a-f0-9]{12}$/);
+    assert.equal(versionedAsset(asset), originalUrls[index]);
+
+    const filename = path.join(__dirname, "../_input", asset);
+    const originalRead = fs.readFileSync;
+    t.mock.method(fs, "readFileSync", function(file, ...args) {
+      const contents = originalRead.call(fs, file, ...args);
+      return file === filename ? Buffer.concat([contents, Buffer.from("\n/* changed */")]) : contents;
+    });
+    assert.notEqual(versionedAsset(asset), originalUrls[index]);
+    for (const [otherIndex, otherAsset] of assets.entries()) {
+      if (otherIndex !== index) assert.equal(versionedAsset(otherAsset), originalUrls[otherIndex]);
+    }
+    t.mock.restoreAll();
+  }
+  assert.throws(() => versionedAsset("/css/missing.css"), { code: "ENOENT" });
+});
+
 test("the shared footer includes profile links and the latest commit date on every layout", () => {
   const fs = require("node:fs");
   const path = require("node:path");
@@ -9,11 +42,18 @@ test("the shared footer includes profile links and the latest commit date on eve
   const yaml = require("js-yaml");
   const template = fs.readFileSync(path.resolve(__dirname, "../_input/_layouts/_base.njk"), "utf8");
   const site = yaml.load(fs.readFileSync(path.resolve(__dirname, "../_input/_data/site.yaml"), "utf8"));
+  const environment = new nunjucks.Environment();
+  configureEleventy({
+    addFilter(name, filter) { environment.addFilter(name, filter); },
+    addDataExtension() {},
+    addPassthroughCopy() {},
+  });
   for (const layout of ["home", "book", "chapter", "topic", "topics"]) {
-    const html = nunjucks.renderString(template, {
+    const html = environment.renderString(template, {
       layout: `${layout}.njk`, site, content: "<main>Page content</main>",
       lastUpdated: { iso: "2026-12-23T17:43:37-06:00", label: "December 23, 2026" },
     });
+    assert.match(html, /<link rel="stylesheet" href="\/css\/styles\.css\?v=[a-f0-9]{12}">/);
     const footer = html.match(/<footer class="site-footer"[\s\S]*?<\/footer>/)[0];
     assert(html.indexOf("</main>") < html.indexOf(footer));
     assert.match(footer, /href="https:\/\/github\.com\/isralduke\/mountain-tablets">GitHub repository<\/a>/);
@@ -77,7 +117,7 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
   }), /class="verse-group-summary"/);
   assert.deepEqual([...html.matchAll(/id="verse-list-(\d+)"/g)].map(match => match[1]), ["1", "2", "3"]);
   assert.doesNotMatch(html, /<[^>]+\shidden(?:[=>\s])|<button/);
-  assert.match(html, /<script src="\/js\/book-sections\.js" defer><\/script>/);
+  assert.match(html, /<script src="\/js\/book-sections\.js\?v=[a-f0-9]{12}" defer><\/script>/);
   assert.equal([...html.matchAll(/role="status" aria-live="polite" aria-atomic="true" data-verse-status/g)].length, 2);
   assert.deepEqual([...html.matchAll(/class="resource-card" href="([^"]+)"/g)]
     .map(match => match[1]), ["https://example.com/second", "https://example.com/?a=1&amp;b=2"]);
@@ -416,6 +456,8 @@ test("the homepage identifies book indexes by layout rather than filename or pat
       },
     ] },
   });
+  assert.match(html, /<script src="\/js\/book-sections\.js\?v=[a-f0-9]{12}" defer><\/script>/);
+  assert.match(html, /<script src="\/js\/home-topics\.js\?v=[a-f0-9]{12}" defer><\/script>/);
   assert.deepEqual([...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]),
     ["Old Testament", "New Testament", "Topics"]);
   assert.doesNotMatch(html, /<h3\b|<h2 class="visually-hidden">/);

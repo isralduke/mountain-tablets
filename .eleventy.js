@@ -1,4 +1,7 @@
 const yaml = require("js-yaml");
+const fs = require("node:fs");
+const path = require("node:path");
+const { createHash } = require("node:crypto");
 const { processHeadings } = require("./lib/headings.js");
 const { typesetChapter } = require("./lib/typeset.js");
 const {
@@ -9,6 +12,12 @@ const {
 
 module.exports = function(eleventyConfig) {
   eleventyConfig.addDataExtension("yaml,yml", contents => yaml.load(contents));
+
+  eleventyConfig.addFilter("versionedAsset", function(assetPath) {
+    const contents = fs.readFileSync(path.join(__dirname, "_input", assetPath));
+    const version = createHash("sha256").update(contents).digest("hex").slice(0, 12);
+    return `${assetPath}?v=${version}`;
+  });
 
   // Add sortByChapter filter - sorts chapters numerically by title
   eleventyConfig.addFilter("sortByChapter", function(collection) {
