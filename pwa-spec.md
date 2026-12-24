@@ -57,7 +57,7 @@ The app can be implemented as progressive enhancement of the existing site:
 | [`_input/_layouts/chapter.njk`](./_input/_layouts/chapter.njk) | Reading content and navigation; preserve existing main-content target. |
 | [`_input/_includes/breadcrumbs.njk`](./_input/_includes/breadcrumbs.njk) | Existing Home links on non-home pages. |
 | [`_input/_includes/chapter-navigation.njk`](./_input/_includes/chapter-navigation.njk) | Previous/next navigation that must work for downloaded chapters. |
-| [`_input/js/book-sections.js`](./_input/js/book-sections.js) | Existing disclosure, focus, live-region, and scroll behavior. Do not interfere with it. |
+| [`_input/js/disclosure.js`](./_input/js/disclosure.js) | Existing disclosure behavior. Do not interfere with it. |
 | [`_input/css/styles.css`](./_input/css/styles.css) | Existing colors, responsive layout, focus styles, and local font references. |
 | [`_input/_data/site.yaml`](./_input/_data/site.yaml) | Site identity and configurable interface wording. |
 | [`_input/_data/lastUpdated.js`](./_input/_data/lastUpdated.js) | Footer date from the latest Git commit. This is not a reliable cache version by itself. |
@@ -375,8 +375,8 @@ an extra history entry.
   than fail to open the page.
 
 Remembering expanded lists is not part of the confirmed scope. Restoration should
-work with the existing initial list state and must not change the random-seven
-preview behavior.
+work with the existing initial list state and must not change the home page's
+topic selection.
 
 ## 8. Storage, privacy, and limits
 
@@ -492,7 +492,7 @@ where real service worker/storage behavior cannot be simulated reliably:
   refresh, or browser history.
 - Unavailable storage and malformed stored state produce a usable website and
   explicit diagnostics.
-- Existing disclosure, random preview, focus, and scroll behavior stays intact.
+- Existing disclosure, random topics, focus, and scroll behavior stays intact.
 
 Run the smallest relevant tests first, then source validation and the production
 build. The complete deliverable must pass the existing workflow checks.

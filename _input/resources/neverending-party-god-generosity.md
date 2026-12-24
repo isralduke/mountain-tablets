@@ -4,4 +4,5 @@ title: 'The Neverending Party: God and Generosity'
 url: https://youtu.be/uSZUXRyDePA?si=xKjSbbrGGMrq7UbX
 source: The Bible Project
 note: ''
+image: /images/resources/neverending-party-god-generosity.jpg
 ---

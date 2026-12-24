@@ -19,59 +19,29 @@ layout: _base.njk
 	{% endfor %}
 {% endif %}
 
-{# 1. Identifying information - UI typeface #}
-<header class="page-header">
+<main id="main-content" tabindex="-1">
 	{% include "breadcrumbs.njk" %}
 
 	{% if order %}
-	<p class="page-eyebrow">{{ "Old Testament" if order <= 39 else "New Testament" }}{% if books %} · Book {{ order }} of {{ books.length }}{% endif %}</p>
+	<p class="page-eyebrow">{{ "Tanakh (Old Testament)" if order <= 39 else "New Testament" }}{% if books %} · Book {{ order }} of {{ books.length }}{% endif %}</p>
 	{% endif %}
-
 	<h1 class="page-title">{{ title }}</h1>
-</header>
 
-<hr class="page-divider">
-
-{# 2. Chapters #}
-<main class="page-main" id="main-content" tabindex="-1">
 	{% if chapters and chapters.length > 0 %}
-	<nav class="chapter-list" aria-label="Chapters">
-		<h2>{{ chapters.length }} Chapters</h2>
-		<ol class="chapters tile-grid" role="list">
+	<nav class="chapter-list page-section" aria-label="Chapters">
+		<h2>{{ chapters.length | plural("Chapter") }}</h2>
+		<ol class="chapter-grid" role="list">
 			{% for chapter in chapters %}
-			<li>
-				<a href="{{ chapter.url }}">{{ chapter.data.title | int }}</a>
-			</li>
+			<li><a href="{{ chapter.url }}" aria-label="Chapter {{ chapter.data.title | int }}">{{ chapter.data.title | int }}</a></li>
 			{% endfor %}
 		</ol>
 	</nav>
 	{% endif %}
-</main>
 
-<hr class="page-divider">
-
-{# 3. Neighbouring books - UI typeface #}
-<footer class="page-footer">
 	{% if prevBook or nextBook %}
-	<nav class="navigation pager book-navigation" aria-label="Book navigation">
-		<ul role="list">
-			{% if prevBook %}
-			<li class="prev">
-				<a href="/books/{{ prevBook.folder }}/" rel="prev">
-					<span class="nav-label">Previous book</span>
-					<span class="nav-title">← {{ prevBook.title }}</span>
-				</a>
-			</li>
-			{% endif %}
-			{% if nextBook %}
-			<li class="next">
-				<a href="/books/{{ nextBook.folder }}/" rel="next">
-					<span class="nav-label">Next book</span>
-					<span class="nav-title">{{ nextBook.title }} →</span>
-				</a>
-			</li>
-			{% endif %}
-		</ul>
+	<nav class="steps" aria-label="Book navigation">
+		{% if prevBook %}<a class="step" href="/books/{{ prevBook.folder }}/" rel="prev">← {{ prevBook.title }}</a>{% endif %}
+		{% if nextBook %}<a class="step step-next" href="/books/{{ nextBook.folder }}/" rel="next">{{ nextBook.title }} →</a>{% endif %}
 	</nav>
 	{% endif %}
-</footer>
+</main>

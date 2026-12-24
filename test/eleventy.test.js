@@ -12,7 +12,7 @@ test("asset URLs change when their content changes and stay stable otherwise", t
     addPassthroughCopy() {},
   });
   const versionedAsset = filters.get("versionedAsset");
-  const assets = ["/css/styles.css", "/js/book-sections.js", "/js/home-topics.js"];
+  const assets = ["/css/styles.css", "/js/disclosure.js", "/js/topic-range.js"];
   const originalUrls = assets.map(asset => versionedAsset(asset));
   for (const [index, asset] of assets.entries()) {
     const url = new URL(originalUrls[index], "https://mountaintablets.com");
@@ -103,26 +103,19 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
     ...data, resources: [{ uuid: "SECOND" }, { uuid: "first" }],
   });
   assert.match(html, /aria-labelledby="resources-heading"/);
-  assert.match(html, /<hr class="page-divider">\s*<section class="topic-resources"/);
-  assert(html.indexOf('class="topic-resources"') < html.indexOf('class="navigation topic-verses"'));
-  assert.match(html, /<\/section>\s*<hr class="page-divider">\s*<nav class="navigation topic-verses"/);
-  assert.equal([...html.matchAll(/data-verse-section=/g)].length, 2);
-  assert.equal([...html.matchAll(/data-randomize-verses/g)].length, 1);
-  assert.match(html, /verse-group-all-verses"[^>]*data-randomize-verses/);
-  assert.match(html, /<\/h2>\s*<p class="verse-group-summary">Key &lt;passages&gt; &amp; context<\/p>\s*<ul[^>]*id="verse-list-1"/);
-  assert.match(html, /<\/h2>\s*<p class="verse-group-summary">All passages for study<\/p>\s*<ul[^>]*id="verse-list-2"/);
-  assert.equal([...html.matchAll(/class="verse-group-summary"/g)].length, 2);
+  assert(html.indexOf('class="topic-resources"') < html.indexOf('class="verse-group"'));
+  assert.match(html, /<p class="verse-group-summary">Key &lt;passages&gt; &amp; context<\/p>/);
+  assert.match(html, /<p class="verse-group-summary">All passages for study<\/p>/);
   assert.doesNotMatch(environment.renderString(template, {
     ...data, site: { group_titles: {} },
   }), /class="verse-group-summary"/);
-  assert.deepEqual([...html.matchAll(/id="verse-list-(\d+)"/g)].map(match => match[1]), ["1", "2", "3"]);
-  assert.doesNotMatch(html, /<[^>]+\shidden(?:[=>\s])|<button/);
-  assert.match(html, /<script src="\/js\/book-sections\.js\?v=[a-f0-9]{12}" defer><\/script>/);
-  assert.equal([...html.matchAll(/role="status" aria-live="polite" aria-atomic="true" data-verse-status/g)].length, 2);
+  assert.equal([...html.matchAll(/<section class="verse-group"/g)].length, 3);
+  // Repeated entries are listed and counted once.
+  assert.match(html, /1 key verse\.\s*1 verse in 1 book\./);
   assert.deepEqual([...html.matchAll(/class="resource-card" href="([^"]+)"/g)]
     .map(match => match[1]), ["https://example.com/second", "https://example.com/?a=1&amp;b=2"]);
   assert(html.indexOf("Second article") < html.indexOf("First &lt;article&gt;"));
-  assert.match(html, /Source &amp; publisher/);
+  assert.match(html, /Source &amp; publisher · example\.com/);
   assert.match(html, /A &lt;useful&gt; note/);
   assert.equal([...html.matchAll(/class="resource-note"/g)].length, 1);
   for (const resources of [undefined, []]) {
@@ -133,109 +126,112 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
   }), /example\.md: no resource record matches missing/);
 });
 
-test("list disclosures show seven entries, toggle independently, and preserve homepage behavior", () => {
+function topicPage(verses) {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const nunjucks = require("nunjucks");
+  const matter = require("gray-matter");
+  const environment = new nunjucks.Environment(new nunjucks.FileSystemLoader(
+    path.resolve(__dirname, "../_input/_includes")
+  ));
+  configureEleventy({
+    addFilter(name, filter) { environment.addFilter(name, filter); },
+    addDataExtension() {},
+    addPassthroughCopy() {},
+  });
+  const titles = ["Genesis", "Exodus", "Leviticus", "Numbers", "Matthew"];
+  const books = titles.map((title, index) => ({
+    title, tag: title.toLowerCase(), folder: title.toLowerCase(), order: title === "Matthew" ? 40 : index + 1,
+  }));
+  const template = matter(fs.readFileSync(
+    path.resolve(__dirname, "../_input/_layouts/topic.njk"), "utf8"
+  )).content;
+  return environment.renderString(template, {
+    content: "", title: "Example", site: { group_titles: {} }, books, verses,
+    page: { inputPath: "example.md", url: "/topics/example/" },
+    collections: Object.fromEntries([["all", []], ...books.map(book =>
+      [book.tag, [{ url: `/books/${book.folder}/01/`, data: { title: 1 } }]])]),
+  });
+}
+
+test("topic verses are grouped by book in canonical order, with later books collapsed", () => {
+  const refs = ["Matthew 1:1", "Numbers 1:1", "Leviticus 1:1", "Exodus 1:5–6", "Exodus 1:2", "Genesis 1:1"];
+  const html = topicPage([{ key_verses: refs }, { all_verses: refs }]);
+  const [key, all] = html.split('<section class="verse-group"').slice(1);
+  const groups = section => [...section.matchAll(/<div class="ref-group"( data-extra)?>[\s\S]*?<h[34]>([^<]+)</g)]
+    .map(([, extra, title]) => [title, Boolean(extra)]);
+  assert.deepEqual(groups(key), [
+    ["Genesis", false], ["Exodus", false], ["Leviticus", false], ["Numbers", true], ["Matthew", true],
+  ]);
+  assert(groups(all).every(([, extra]) => extra));
+  assert(key.indexOf("</span>1:2</span>") < key.indexOf("</span>1:5–6</span>"));
+  assert.match(key, /href="\/books\/exodus\/01\/#1:5-6"/);
+  assert.match(key, /aria-controls="verses-1" data-toggle data-less="Show fewer key verses">Show all key verses</);
+  assert.match(all, /data-less="Hide all verses">Show all verses</);
+  assert.deepEqual([...all.matchAll(/verse-testament"[^>]*>([^<]+)/g)].map(match => match[1]),
+    ["Tanakh (Old Testament)", "New Testament"]);
+});
+
+test("a topic page charts its own verses between key verses and all verses", () => {
+  const html = topicPage([{ key_verses: ["Exodus 1:5–6"] },
+    { all_verses: ["Exodus 1:2", "Exodus 1:5-6", "Matthew 1:1"] }]);
+  const chart = html.indexOf('class="topic-chart"');
+  assert(html.indexOf('id="verses-1-heading"') < chart && chart < html.indexOf('id="verses-2-heading"'));
+  const data = JSON.parse(html.match(/data-range-data>([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(data.topics, [{ title: "Example", url: "/topics/example/",
+    books: [[2, 2, "01/#1:5-6", "1:5-6"], [40, 1, "01/#1:1", "1:1"]] }]);
+  assert.match(html, /<script src="\/js\/topic-range\.js\?v=[a-f0-9]{12}" defer>/);
+  assert.doesNotMatch(topicPage([{ all_verses: ["Unknown 1:1"] }]), /topic-chart|topic-range/);
+});
+
+test("a topic without key verses shows its first books, and short lists have no button", () => {
+  const html = topicPage([{ key_verses: [] },
+    { all_verses: ["Genesis 1:1", "Exodus 1:1", "Leviticus 1:1", "Matthew 1:1"] }]);
+  assert.equal([...html.matchAll(/<div class="ref-group">/g)].length, 3);
+  assert.match(html, /data-less="Show fewer verses">Show all verses</);
+  assert.doesNotMatch(html, /key verse/);
+  assert.doesNotMatch(topicPage([{ all_verses: ["Genesis 1:1"] }]), /<button|data-extra/);
+});
+
+test("verse cards keep unresolved references and directed targets without nesting links", () => {
+  const html = topicPage([{ all_verses: [
+    { ref: "Matthew 1:1", note: "Quotes", targets: [{ ref: "Genesis 1:1" }] }, "Unknown 1:1",
+  ] }]);
+  assert.match(html, /<div class="ref">[\s\S]*?1:1<\/a>[\s\S]*?references <a href="\/books\/genesis\/01\/#1:1">Genesis 1:1<\/a>/);
+  assert.match(html, /Other references[\s\S]*Unknown 1:1/);
+  for (const [, body] of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) assert.doesNotMatch(body, /<a\b/);
+});
+
+test("disclosure buttons open and close only the list they control", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const vm = require("node:vm");
-  let focused;
-  const viewport = {
-    scrollX: 40,
-    scrollY: 320,
-    scrollTo({ left, top }) { this.scrollX = left; this.scrollY = top; },
-  };
-  class Element {
-    constructor() {
-      this.children = [];
-      this.dataset = {};
-      this.attributes = {};
-      this.events = {};
-      this.hidden = false;
-      this.textContent = "";
-    }
-    append(child) { child.parent = this; this.children.push(child); }
-    insertBefore(child, next) {
-      child.parent = this;
-      this.children.splice(this.children.indexOf(next), 0, child);
-    }
-    remove() { this.parent.children.splice(this.parent.children.indexOf(this), 1); }
-    querySelector() { return this.children.find(child => "listControl" in child.dataset); }
-    setAttribute(name, value) { this.attributes[name] = value; }
-    addEventListener(name, listener) { this.events[name] = listener; }
-    focus(options) {
-      focused = this;
-      this.focusOptions = options;
-      if (!options?.preventScroll) viewport.scrollY = 999;
-    }
-  }
-  function section(count, book = false, randomize = false) {
-    const list = new Element();
-    list.id = `list-${count}`;
-    const items = Array.from({ length: count }, (_, index) => {
-      const item = new Element();
-      item.textContent = `Entry ${index + 1}`;
-      return item;
-    });
-    items.forEach(item => list.append(item));
-    const status = new Element();
+  const lists = {};
+  const buttons = ["one", "two"].map(id => {
+    const list = lists[id] = { open: false, toggleAttribute() { return this.open = !this.open; } };
+    const attributes = { "aria-controls": id, "aria-expanded": "false" };
     return {
-      dataset: book ? { bookSection: "Old Testament" } : { verseSection: `Group ${count}` },
-      hasAttribute: name => name === "data-book-section" ? book : name === "data-randomize-verses" && randomize,
-      querySelector: selector => selector.includes("status") ? status : list,
-      list, items, status,
+      list, attributes, textContent: "Show all", dataset: { less: "Show fewer" }, scrolled: 0,
+      getAttribute: name => attributes[name],
+      setAttribute(name, value) { attributes[name] = value; },
+      addEventListener(name, listener) { this[name] = listener; },
+      scrollIntoView() { this.scrolled += 1; },
     };
-  }
-  const sections = [section(0), section(7), section(8), section(9), section(10, true), section(12, false, true)];
-  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, "../_input/js/book-sections.js"), "utf8"), {
-    Math: { floor: Math.floor, random: () => 0.999 },
-    window: viewport,
-    document: {
-      querySelectorAll: () => sections,
-      createElement: () => new Element(),
-    },
   });
-  for (const group of sections.slice(0, 2)) {
-    assert.equal(group.list.children.length, group.items.length);
-    assert(group.items.every(item => !item.hidden));
-  }
-  for (const group of sections.slice(2)) {
-    assert.equal(group.items.filter(item => !item.hidden).length, 7);
-    const preview = group.items.filter(item => !item.hidden);
-    if (group === sections[5]) {
-      assert.notDeepEqual(preview, group.items.slice(0, 7));
-      assert.equal(new Set(preview).size, 7);
-    } else {
-      assert.deepEqual(preview, group.items.slice(0, 7));
-    }
-    const button = group.list.querySelector().children[0];
-    assert.equal(button.textContent, `Show all ${group.items.length}`);
-    assert.equal(button.attributes["aria-controls"], group.list.id);
-    assert.equal(button.attributes["aria-expanded"], "false");
-    assert.equal(group.status.textContent, "");
-    button.events.click();
-    const expanded = group.list.querySelector().children[0];
-    assert.equal(group.items.filter(item => !item.hidden).length, group.items.length);
-    assert.deepEqual(group.list.children.filter(item => !("listControl" in item.dataset)), group.items);
-    assert.equal(expanded.textContent, group === sections[4] ? "Show first 7" : `Hide (${group.items.length - 7})`);
-    assert.equal(expanded.attributes["aria-expanded"], "true");
-    assert.strictEqual(focused, expanded);
-    assert.equal(expanded.focusOptions.preventScroll, true);
-    assert.equal(viewport.scrollX, 40);
-    assert.equal(viewport.scrollY, 320);
-    assert.match(group.status.textContent, /^All .* shown$/);
-    expanded.events.click();
-    assert.equal(group.items.filter(item => !item.hidden).length, 7);
-    assert.strictEqual(focused, group.list.querySelector().children[0]);
-    assert.equal(focused.focusOptions.preventScroll, true);
-    assert.match(group.status.textContent, /^Showing (?:only first 7|7 random) /);
-    assert.deepEqual(group.items.filter(item => !item.hidden), preview);
-    assert.strictEqual(group.list.children.at(-1), group.list.querySelector());
-  }
-  sections[2].list.querySelector().children[0].events.click();
-  assert.equal(sections[3].items.filter(item => !item.hidden).length, 7);
-  assert.equal(sections[4].status.textContent, "Showing only first 7 Old Testament books");
+  vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, "../_input/js/disclosure.js"), "utf8"), {
+    document: { querySelectorAll: () => buttons, getElementById: id => lists[id] },
+  });
+  const [first, second] = buttons;
+  first.click();
+  assert.deepEqual([first.list.open, first.attributes["aria-expanded"], first.textContent, first.scrolled],
+    [true, "true", "Show fewer", 0]);
+  assert.deepEqual([second.list.open, second.textContent], [false, "Show all"]);
+  first.click();
+  assert.deepEqual([first.list.open, first.attributes["aria-expanded"], first.textContent, first.scrolled],
+    [false, "false", "Show all", 1]);
 });
 
-test("YouTube resources render accessible embeds and retain direct resource links", () => {
+test("YouTube resources come first and link to the video with its thumbnail", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const nunjucks = require("nunjucks");
@@ -278,7 +274,7 @@ test("YouTube resources render accessible embeds and retain direct resource link
     page: { inputPath: "example.md", url: "/topics/example/" },
     resources: [{ uuid: "article" }, { uuid: "video" }, { uuid: "article-2" }, { uuid: "video-2" }],
     collections: { all: [{ data: {
-      uuid: "video", title: 'Video "title"', source: "Publisher", url, note: "A note",
+      uuid: "video", title: 'Video "title"', source: "Publisher", url, note: "A note", image: "/images/resources/video.jpg",
     } }, { data: {
       uuid: "article", title: "First article", source: "Publisher", url: "https://example.com/first",
     } }, { data: {
@@ -287,25 +283,17 @@ test("YouTube resources render accessible embeds and retain direct resource link
       uuid: "video-2", title: "Second video", source: "Publisher", url: "https://youtu.be/7qDUwXzs3AI",
     } }] },
   });
-  assert.match(html, /src="https:\/\/www\.youtube-nocookie\.com\/embed\/sRtyTq4PORQ"/);
-  assert.match(html, /title="Video &quot;title&quot;" loading="lazy"/);
-  assert.match(html, /allowfullscreen/);
-  assert.match(html, /class="resource-details" href="https:\/\/youtu\.be\/sRtyTq4PORQ\?si=share"/);
-  assert.match(html, /Publisher/);
+  assert.match(html, /<img src="\/images\/resources\/video\.jpg" alt="" loading="lazy">/);
+  assert.match(html, /Publisher · YouTube/);
+  assert.match(html, /Video "title"|Video &quot;title&quot;/);
   assert.match(html, /A note/);
-  assert.deepEqual([...html.matchAll(/class="resource-(?:details|card)" href="([^"]+)"/g)]
-    .map(match => match[1]), [
-      url, "https://youtu.be/7qDUwXzs3AI", "https://example.com/first", "https://example.com/second",
-    ]);
-  const groups = [...html.matchAll(/<ul class="resource-cards"[^>]*>([\s\S]*?)<\/ul>/g)]
-    .map(match => match[1]);
-  assert.equal(groups.length, 2);
-  assert.equal([...groups[0].matchAll(/<iframe/g)].length, 2);
-  assert.doesNotMatch(groups[1], /<iframe/);
-  assert.equal([...groups[1].matchAll(/<a class="resource-card"/g)].length, 2);
-  for (const [, body] of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) {
-    assert.doesNotMatch(body, /<iframe/);
-  }
+  assert.deepEqual([...html.matchAll(/class="resource-card" href="([^"]+)"/g)].map(match => match[1]), [
+    url, "https://youtu.be/7qDUwXzs3AI", "https://example.com/first", "https://example.com/second",
+  ]);
+  // Videos without a thumbnail still get a play panel; articles do not.
+  assert.equal([...html.matchAll(/resource-video/g)].length, 2);
+  assert.equal([...html.matchAll(/<img/g)].length, 1);
+  assert.doesNotMatch(html, /<iframe/);
 });
 
 test("book pages count and link only chapters, with or without a book index", () => {
@@ -332,8 +320,8 @@ test("book pages count and link only chapters, with or without a book index", ()
       tags: ["book"], collections: { book: pages },
     });
     assert.match(html, /<h2>2 Chapters<\/h2>/);
-    const chapterList = html.match(/<nav class="chapter-list"[\s\S]*?<\/nav>/)[0];
-    assert.deepEqual([...chapterList.matchAll(/<a href="([^"]+)">\s*([^<]+?)\s*<\/a>/g)]
+    const chapterList = html.match(/<nav class="chapter-list[\s\S]*?<\/nav>/)[0];
+    assert.deepEqual([...chapterList.matchAll(/<a href="([^"]+)"[^>]*>\s*([^<]+?)\s*<\/a>/g)]
       .map(([, href, title]) => ({ href, title })), [
       { href: "/book/01/", title: "1" },
       { href: "/book/02/", title: "2" },
@@ -387,7 +375,9 @@ test("the topics index lists alphabetical groups before numbered topics", () => 
     ["a", "z", "num"]);
   assert.deepEqual([...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]),
     ["A", "Z", "#"]);
-  assert(html.indexOf(">2 Examples</a>") < html.indexOf(">10 Examples</a>"));
+  assert(html.indexOf(">2 Examples<") < html.indexOf(">10 Examples<"));
+  assert.match(html, /<h2>#<\/h2>\s*<p>2 topics<\/p>/);
+  assert.match(html, /0 references/);
 });
 
 test("book and chapter layouts retain navigation without a chapter picker", () => {
@@ -422,8 +412,8 @@ test("book and chapter layouts retain navigation without a chapter picker", () =
       });
       assert.doesNotMatch(html, /chapter-picker|Choose a chapter|page-tools/);
       assert.match(html, layout === "book"
-        ? /<nav class="chapter-list"/
-        : /<nav class="navigation chapter-navigation"/);
+        ? /<nav class="chapter-list/
+        : /<nav class="steps chapter-navigation"/);
     }
   }
 });
@@ -456,59 +446,41 @@ test("the homepage identifies book indexes by layout rather than filename or pat
       },
     ] },
   });
-  assert.match(html, /<script src="\/js\/book-sections\.js\?v=[a-f0-9]{12}" defer><\/script>/);
-  assert.match(html, /<script src="\/js\/home-topics\.js\?v=[a-f0-9]{12}" defer><\/script>/);
-  assert.deepEqual([...html.matchAll(/<h2>([^<]+)<\/h2>/g)].map(match => match[1]),
-    ["Old Testament", "New Testament", "Topics"]);
-  assert.doesNotMatch(html, /<h3\b|<h2 class="visually-hidden">/);
+  assert.match(html, /<script src="\/js\/disclosure\.js\?v=[a-f0-9]{12}" defer><\/script>/);
+  assert.deepEqual([...html.matchAll(/<h2 [^>]*>([^<]+)<\/h2>/g)].map(match => match[1]),
+    ["Tanakh (Old Testament)", "New Testament"]);
   assert.deepEqual([...html.matchAll(/<a href="([^"]+)">([^<]+)<\/a>/g)]
     .map(([, href, title]) => ({ href, title })), [
     { href: "/books/genesis/", title: "Genesis" },
     { href: "/books/matthew/", title: "Matthew" },
-    { href: "/topics/", title: "Browse all 0 topics" },
   ]);
+  assert.doesNotMatch(html, /topic-range|<button/);
+
   const topicsHtml = environment.renderString(layout, {
+    site: { home_topics: ["beta", "missing"] },
+    books: [{ order: 1, title: "Genesis", tag: "genesis", folder: "01-genesis" }],
     collections: {
-      all: [],
+      all: Array.from({ length: 9 }, (_, index) => ({
+        url: `/books/${index + 1}/`, data: { layout: "book.njk", title: `Book ${index + 1}`, order: index + 1 },
+      })),
+      genesis: [{ url: "/books/01-genesis/01/", data: { title: 1 } }],
       topic: [
-        { url: "/topics/", data: { layout: "topics.njk", title: "Topics" } },
-        { url: "/topics/alpha/", data: { layout: "topic.njk", title: "Alpha" } },
-        { url: "/topics/beta/", data: { layout: "topic.njk", title: "Beta" } },
+        { url: "/topics/", fileSlug: "topics", data: { layout: "topics.njk", title: "Topics" } },
+        { url: "/topics/alpha/", fileSlug: "alpha", data: { layout: "topic.njk", title: "</script>" } },
+        { url: "/topics/beta/", fileSlug: "beta", data: { layout: "topic.njk", title: "Beta", verses: [
+          { key_verses: ["Genesis 1:5"] }, { all_verses: ["Genesis 1:1", "Genesis 1:5"] },
+        ] } },
       ],
     },
   });
-  assert.match(topicsHtml, /<a href="\/topics\/">Browse all 2 topics<\/a>/);
-});
-
-test("homepage topic sampling selects seven distinct topics and sorts them alphabetically", () => {
-  const fs = require("node:fs");
-  const path = require("node:path");
-  const vm = require("node:vm");
-  const script = fs.readFileSync(path.resolve(__dirname, "../_input/js/home-topics.js"), "utf8");
-  const options = ["Zulu", "Echo", "Delta", "Bravo", "Charlie", "Alpha", "Hotel", "Golf", "Foxtrot"]
-    .map(textContent => ({ textContent }));
-  function sample(items, random) {
-    let selected;
-    vm.runInNewContext(script, {
-      Math: { ...Math, min: Math.min, floor: Math.floor, random: () => random },
-      document: {
-        querySelector(selector) {
-          return selector === "#home-topic-options"
-            ? { content: { children: items } }
-            : { replaceChildren(...children) { selected = children.map(item => item.textContent); } };
-        },
-      },
-    });
-    return selected;
-  }
-  const first = sample(options, 0);
-  const second = sample(options, 0.999);
-  assert.equal(first.length, 7);
-  assert.equal(new Set(first).size, 7);
-  assert.deepEqual(first, [...first].sort((a, b) => a.localeCompare(b, "en", { numeric: true })));
-  assert.notDeepEqual(second, first);
-  assert.deepEqual(sample(options.slice(0, 2), 0), ["Echo", "Zulu"]);
-  assert.deepEqual(sample([], 0), []);
+  assert.deepEqual([...topicsHtml.matchAll(/class="chip" href="([^"]+)"/g)].map(match => match[1]), ["/topics/beta/"]);
+  assert.match(topicsHtml, /There are 2 topics in all/);
+  const data = JSON.parse(topicsHtml.match(/data-range-data>([\s\S]*?)<\/script>/)[1]);
+  // Each passage counts once, and the bar opens the first one listed.
+  assert.deepEqual(data.topics.find(topic => topic.title === "Beta").books, [[1, 2, "01/#1:5", "1:5"]]);
+  assert(data.topics.some(topic => topic.title === "</script>"));
+  assert.equal([...topicsHtml.matchAll(/<li data-extra>/g)].length, 2);
+  assert.match(topicsHtml, /aria-controls="old-testament-books"[^>]*>Show all 9<\/button>/);
 });
 
 test("page titles include the site name without duplicating the homepage title", () => {
@@ -560,7 +532,7 @@ test("each page layout starts with a skip link to its focusable main content", (
     const html = environment.render("_layouts/_base.njk", { ...data, content });
     const id = name === "chapter" ? "chapter-text" : "main-content";
     assert.match(html, new RegExp(`<body[^>]*>\\s*<a class="skip-link" href="#${id}">Skip to main content</a>`));
-    assert.match(html, new RegExp(`<main[^>]* id="${id}" tabindex="-1">`));
+    assert.match(html, new RegExp(`<(?:main|article)[^>]* id="${id}" tabindex="-1">`));
   }
 });
 

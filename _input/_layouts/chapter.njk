@@ -5,21 +5,21 @@ layout: _base.njk
 {% set chapter = content | processHeadings %}
 {% set headings = chapter.headings %}
 {% set chapterNumber = title | int %}
-{% set prose = chapter.content | typesetChapter(chapterNumber) %}
 {% set chapterTopics = chapterTopicsByUrl[page.url] if chapterTopicsByUrl else [] %}
+{% set topicRanges = [] %}
+{% for topic in chapterTopics %}
+	{% set topicRanges = topicRanges.concat(topic.verses) %}
+{% endfor %}
+{% set prose = chapter.content | typesetChapter(chapterNumber, topicRanges) %}
 {% set bookTag = chapterBook.tag if chapterBook else (tags[0] if tags and tags.length else "") %}
 {% set bookChapters = collections[bookTag] | onlyChapters | sortByChapter %}
 
-{# 1. Identifying information - UI typeface #}
-<header class="page-header">
+<main id="main-content">
 	{% include "breadcrumbs.njk" %}
 
-	{% if chapterBook %}
-	<p class="page-eyebrow">
-		{% if chapterBook.order %}{{ "Old Testament" if chapterBook.order <= 39 else "New Testament" }}{% if books %} · Book {{ chapterBook.order }} of {{ books.length }}{% endif %}{% endif %}
-	</p>
+	{% if chapterBook and chapterBook.order %}
+	<p class="page-eyebrow">{{ "Tanakh (Old Testament)" if chapterBook.order <= 39 else "New Testament" }}{% if books %} · Book {{ chapterBook.order }} of {{ books.length }}{% endif %}</p>
 	{% endif %}
-
 	<h1 class="page-title">
 		{%- if chapterBook -%}
 		{{ chapterBook.title }} {{ chapterNumber }}
@@ -27,27 +27,21 @@ layout: _base.njk
 		{{ title }}
 		{%- endif -%}
 	</h1>
+	<p class="page-meta">
+		{% if bookChapters.length %}Chapter {{ chapterNumber }} of {{ bookChapters.length }}.{% endif %}
+		{% if prose.verseCount %}{{ prose.verseCount | plural("verse") }}.{% endif %}
+		{% if headings.length %}{{ headings.length | plural("section") }}.{% endif %}
+		{% if chapterTopics and chapterTopics.length %}<a href="#chapter-topics">{{ chapterTopics.length | plural("topic") }}</a>.{% endif %}
+	</p>
 
-	<ul class="page-meta" role="list">
-		{% if bookChapters.length %}<li>Chapter {{ chapterNumber }} of {{ bookChapters.length }}</li>{% endif %}
-		{% if prose.verseCount %}<li>{{ prose.verseCount }} {{ "verse" if prose.verseCount == 1 else "verses" }}</li>{% endif %}
-		{% if headings.length %}<li>{{ headings.length }} {{ "section" if headings.length == 1 else "sections" }}</li>{% endif %}
-		{% if chapterTopics and chapterTopics.length %}<li><a href="#chapter-topics">{{ chapterTopics.length }} {{ "topic" if chapterTopics.length == 1 else "topics" }}</a></li>{% endif %}
-	</ul>
+	{# Scripture text. verse-highlight.js highlights the verses
+	   a reader came to from a topic. #}
+	<article class="page-section prose" id="chapter-text" tabindex="-1">
+		{{ prose.content | safe }}
+	</article>
 
-</header>
-
-<hr class="page-divider">
-
-{# 2. Scripture text - serif typeface #}
-<main class="page-main prose chapter-prose" id="chapter-text" tabindex="-1">
-	{{ prose.content | safe }}
-</main>
-
-<hr class="page-divider">
-
-{# 3. Topics and chapter navigation - UI typeface #}
-<footer class="page-footer">
 	{% include "chapter-topics.njk" %}
 	{% include "chapter-navigation.njk" %}
-</footer>
+</main>
+
+{% if topicRanges.length %}<script src="{{ '/js/verse-highlight.js' | versionedAsset }}" defer></script>{% endif %}

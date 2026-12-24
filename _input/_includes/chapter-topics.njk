@@ -4,17 +4,13 @@
    pages never hand-maintain this list themselves. #}
 {% set chapterTopics = chapterTopicsByUrl[page.url] %}
 {% if chapterTopics and chapterTopics.length %}
-<nav class="navigation chapter-topics" id="chapter-topics" aria-labelledby="chapter-topics-title">
-	<div class="chapter-topics-intro">
-		<h2 id="chapter-topics-title">{{ site.section_title }} <span class="count">{{ chapterTopics.length }}</span></h2>
-		<p>{{ site.section_message }}</p>
-	</div>
-	<ul role="list">
+<section class="chapter-topics page-section" id="chapter-topics" aria-labelledby="chapter-topics-title">
+	<h2 id="chapter-topics-title">{{ site.section_title }} <span class="count">{{ chapterTopics.length }}</span></h2>
+	<p>{{ site.section_message }}</p>
+	<ul class="ref-grid" role="list">
 		{% for item in chapterTopics %}
-			<li role="listitem">
-				<a href="{{ item.topicUrl }}">{{ item.topicTitle }}</a>
-			</li>
+		<li><a class="ref" href="{{ item.topicUrl }}"><span class="ref-title">{{ item.topicTitle }}</span><span class="ref-note">{{ item.verses | verseListLabel }}</span></a></li>
 		{% endfor %}
 	</ul>
-</nav>
+</section>
 {% endif %}

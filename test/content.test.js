@@ -47,6 +47,9 @@ test("source files follow the canonical schema and resource references resolve",
     }
   }
   validateSourceRecords(records);
+  for (const { source, data } of records) {
+    if (data.image) assert(fs.existsSync(path.join(input, data.image)), `${source}: missing ${data.image}`);
+  }
 });
 
 test("book metadata has consistent canonical order, tags, and layouts", () => {

@@ -1,6 +1,6 @@
 ---
 uuid: 076755b8-f2fd-496e-9417-6ba6a8853531
-title: Jesus References the Old Testament
+title: Jesus References the Tanakh (Old Testament)
 verses:
   - key_verses: []
   - all_verses:
