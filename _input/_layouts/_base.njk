@@ -8,6 +8,12 @@
 	<meta name="color-scheme" content="light dark">
 	{# Lists collapse only when scripts can expand them again. #}
 	<script>document.documentElement.classList.add("js")</script>
+	{% if layout == 'chapter.njk' %}
+	{# Reading font for Scripture; only chapter pages use it. #}
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gentium+Plus:ital,wght@0,400;0,700;1,400;1,700&amp;display=swap">
+	{% endif %}
 	<link rel="stylesheet" href="{{ '/css/styles.css' | versionedAsset }}">
 </head>
 {# Every layout draws its own main element. The body class names the layout,

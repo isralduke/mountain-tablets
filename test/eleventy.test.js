@@ -172,11 +172,11 @@ test("topic verses are grouped by book in canonical order, with later books coll
     ["Tanakh (Old Testament)", "New Testament"]);
 });
 
-test("a topic page charts its own verses between key verses and all verses", () => {
+test("a topic page charts its own verses above key verses and all verses", () => {
   const html = topicPage([{ key_verses: ["Exodus 1:5–6"] },
     { all_verses: ["Exodus 1:2", "Exodus 1:5-6", "Matthew 1:1"] }]);
   const chart = html.indexOf('class="topic-chart"');
-  assert(html.indexOf('id="verses-1-heading"') < chart && chart < html.indexOf('id="verses-2-heading"'));
+  assert(chart > 0 && chart < html.indexOf('id="verses-1-heading"'));
   const data = JSON.parse(html.match(/data-range-data>([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(data.topics, [{ title: "Example", url: "/topics/example/",
     books: [[2, 2, "01/#1:5-6", "1:5-6"], [40, 1, "01/#1:1", "1:1"]] }]);
@@ -480,6 +480,7 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   assert.deepEqual(data.topics.find(topic => topic.title === "Beta").books, [[1, 2, "01/#1:5", "1:5"]]);
   assert(data.topics.some(topic => topic.title === "</script>"));
   assert.equal([...topicsHtml.matchAll(/<li data-extra>/g)].length, 2);
+  assert.match(topicsHtml, /Show seven random topics<\/button>\s*<a class="all-topics" href="\/topics\/">Go to all Topics<\/a>/);
   assert.match(topicsHtml, /aria-controls="old-testament-books"[^>]*>Show all 9<\/button>/);
 });
 

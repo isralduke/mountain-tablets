@@ -25,7 +25,10 @@ layout: _base.njk
 			{% endfor %}
 		</div>
 		<div data-range-view hidden>
-			<button type="button" class="shuffle" data-range-shuffle><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Show seven random topics</button>
+			<div class="range-actions">
+				<button type="button" class="shuffle" data-range-shuffle><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>Show seven random topics</button>
+				<a class="all-topics" href="/topics/">Go to all Topics</a>
+			</div>
 			<div class="range-summary" aria-live="polite">
 				<h2><a href="/topics/" data-range-title></a></h2>
 				<p data-range-count></p>

@@ -72,7 +72,8 @@ rows on narrow ones. Each distinct passage counts once, including the targets of
 directed references. A bar links to the first passage the topic lists in that
 book. Each page load offers seven random topics, and a button swaps in seven more.
 Without JavaScript, the topics in `home_topics` in site data are plain links.
-Topic pages show the same chart, for their own verses, above All Verses.
+Topic pages show the same chart, for their own verses, above Key Verses and
+All Verses.
 
 With JavaScript, each testament initially shows seven books, with a Show all
 button that includes the total. Without JavaScript, all books are visible.
