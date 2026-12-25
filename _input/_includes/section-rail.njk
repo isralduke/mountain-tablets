@@ -1,0 +1,12 @@
+{# Sections left of the text on wide screens. On narrow ones section-list.njk
+   shows them instead. Needs hasSections, headings and sectionsTitle. #}
+{% if hasSections %}
+<nav class="chapter-rail section-rail" aria-labelledby="section-rail-title" data-section-rail>
+	<h2 id="section-rail-title">{{ sectionsTitle }}</h2>
+	<ol role="list">
+		{% for heading in headings %}
+		<li><a href="#{{ heading.id | escape }}">{{ heading.title | escape }}</a></li>
+		{% endfor %}
+	</ol>
+</nav>
+{% endif %}

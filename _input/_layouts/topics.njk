@@ -6,11 +6,16 @@ layout: _base.njk
 {% set groups = topics | groupByInitial %}
 
 <main id="main-content" tabindex="-1">
-	{% include "breadcrumbs.njk" %}
+	<div class="masthead">
+		<div>
+			<h1 class="page-title">{{ title }}</h1>
+			{% include "breadcrumbs.njk" %}
+		</div>
+		<p class="page-meta">{{ topics.length | plural("topic") }}.</p>
+	</div>
+	{% include "scroll-progress.njk" %}
 
-	<p class="page-eyebrow">Topical study</p>
-	<h1 class="page-title">{{ title }}</h1>
-	<p class="page-meta">{{ topics.length | plural("topic") }}.</p>
+	<div class="page-body">
 	{% if content | trim %}<div class="page-summary">{{ content | safe }}</div>{% endif %}
 
 	{% if groups.length > 1 %}
@@ -37,5 +42,6 @@ layout: _base.njk
 			</ul>
 		</section>
 		{% endfor %}
+	</div>
 	</div>
 </main>

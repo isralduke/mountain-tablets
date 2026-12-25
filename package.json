@@ -2,12 +2,15 @@
   "name": "geistbuch",
   "version": "1.0.0",
   "scripts": {
+    "prestart": "npm run resources:favicons",
     "start": "eleventy --serve",
-    "prebuild": "npm run topics:check-links",
+    "prebuild": "npm run topics:check-links && npm run resources:favicons",
     "build": "eleventy",
+    "predev": "npm run resources:favicons",
     "dev": "eleventy --serve",
     "topics:sync-links": "node scripts/sync-topic-source-links.js",
     "topics:check-links": "node scripts/sync-topic-source-links.js --check",
+    "resources:favicons": "node scripts/fetch-favicons.js",
     "test": "node --test",
     "validate:source": "node --test test/content.test.js"
   },

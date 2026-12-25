@@ -25,7 +25,7 @@ function element(name, className, ...children) {
 
 // One layout of the chart: vertical bars on wide screens, rows on narrow ones.
 // Both are built and CSS shows the one that fits.
-function buildChart(className, rows, largest) {
+function buildChart(className, topic, rows, largest) {
   const view = element("div", className);
   for (const testament of testaments) {
     const bars = element("div", "range-bars");
@@ -43,14 +43,16 @@ function buildChart(className, rows, largest) {
       const [, total, path, reference] = row;
       const bar = element("span", "range-segments");
       for (let index = 0; index < total; index++) bar.append(element("span"));
-      const link = element("a", "range-bar",
-        element("span", "range-name", shortName(book.title)),
-        element("span", "range-track", bar, element("span", "range-total", String(total))));
+      const name = element("span", "range-name", shortName(book.title));
+      const track = element("span", "range-track", bar, element("span", "range-total", String(total)));
+      // Screen readers get the full sentence in place of the short name and count.
+      name.setAttribute("aria-hidden", "true");
+      track.setAttribute("aria-hidden", "true");
+      const link = element("a", "range-bar", name, track,
+        element("span", "visually-hidden", `Go to first reference of ${topic.title} in ${book.title}`));
       link.href = `/books/${book.folder}/${path}`;
       link.style.setProperty("--share", total / largest);
-      link.setAttribute("aria-label",
-        `${book.title}, ${plural(total, "reference")}. Opens ${book.title} ${reference}`);
-      link.title = link.getAttribute("aria-label");
+      link.title = `${book.title}, ${plural(total, "reference")}. Opens ${book.title} ${reference}`;
       bars.append(link);
     }
     const group = element("div", "range-testament", element("p", "range-label", testament.name), bars);
@@ -77,8 +79,8 @@ function select(topic) {
   chart.style.setProperty("--column-gap", largest > 24 ? "1px" : "2px");
   chart.style.setProperty("--row-gap", largest > 60 ? "0px" : largest > 24 ? "1px" : "2px");
   chart.replaceChildren(
-    buildChart("range-columns", rows, largest),
-    buildChart("range-rows", rows, largest),
+    buildChart("range-columns", topic, rows, largest),
+    buildChart("range-rows", topic, rows, largest),
   );
 
   for (const button of topicList ? topicList.children : []) {

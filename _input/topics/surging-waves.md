@@ -4,6 +4,10 @@ title: Surging Waves
 verses:
   - key_verses: []
   - all_verses:
+      - ref: Psalms 77:19
+        note: ''
+        file: 19-psalms/077
+        fragment: '77:19'
       - ref: Psalms 93:4
         note: The Lord sits above the sound of the surging waves
         file: 19-psalms/093

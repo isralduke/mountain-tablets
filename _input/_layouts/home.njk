@@ -6,10 +6,13 @@ layout: _base.njk
 {% set allTopics = collections.topic | onlyTopics %}
 
 <main id="main-content" tabindex="-1">
-	<div class="home-hero">
+	<div class="masthead masthead-home">
 		<h1 class="page-title">{{ site.home_heading or title }}</h1>
 		{% if site.description %}<p class="page-lede">{{ site.description }}</p>{% endif %}
 	</div>
+	{% include "scroll-progress.njk" %}
+
+	<div class="page-body">
 
 	{# 1. Topic range chart. Without scripts, the topics are plain links;
 	   topic-range.js turns them into buttons and draws the chart. #}
@@ -64,6 +67,7 @@ layout: _base.njk
 			</ul>
 		</section>
 		{% endfor %}
+	</div>
 	</div>
 </main>
 

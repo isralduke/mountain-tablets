@@ -47,6 +47,16 @@ To choose a different port:
 npm run dev -- --port=8097
 ```
 
+## Website icons
+
+`npm run dev` and `npm run build` first save the favicon of any new website in
+[_input/resources/](./_input/resources/). If you add one while the dev server is
+running, restart it or run `npm run resources:favicons`. Commit the new icons.
+
+Icons go in [_input/images/favicons/](./_input/images/favicons/), one per site.
+Sites that refuse are listed, and their cards show a globe. To use your own icon,
+save it there under the site's name, such as `example.com.png`.
+
 ## Build
 
 ```sh

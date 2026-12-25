@@ -1,0 +1,11 @@
+{# Sections in a closed box at the start of the text, on narrow screens. #}
+{% if hasSections %}
+<details class="section-list">
+	<summary>{{ sectionsTitle }}</summary>
+	<ol role="list">
+		{% for heading in headings %}
+		<li><a href="#{{ heading.id | escape }}">{{ heading.title | escape }}</a></li>
+		{% endfor %}
+	</ol>
+</details>
+{% endif %}

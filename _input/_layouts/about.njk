@@ -1,0 +1,29 @@
+---
+layout: _base.njk
+---
+
+{# Laid out like a chapter page: the same masthead, columns and reading type. #}
+{% set text = content | processHeadings %}
+{% set headings = text.headings %}
+{% set hasSections = headings.length > 1 %}
+{% set sectionsTitle = "Sections on this page" %}
+
+<main id="main-content" tabindex="-1">
+	<div class="masthead">
+		<div>
+			<h1 class="page-title">{{ title }}</h1>
+			{% include "breadcrumbs.njk" %}
+		</div>
+	</div>
+	{% include "scroll-progress.njk" %}
+
+	<div class="page-body chapter-body{% if hasSections %} has-sections{% endif %}">
+	{% include "section-rail.njk" %}
+	<article class="prose">
+		{% include "section-list.njk" %}
+		{{ text.content | safe }}
+	</article>
+	</div>
+</main>
+
+{% if hasSections %}<script src="{{ '/js/section-rail.js' | versionedAsset }}" defer></script>{% endif %}

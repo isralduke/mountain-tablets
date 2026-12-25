@@ -15,6 +15,7 @@ const {
   topicRange,
   verseListLabel,
 } = require("./lib/topicVerses.js");
+const { siteName, faviconPath } = require("./lib/favicons.js");
 
 module.exports = function(eleventyConfig) {
   eleventyConfig.addDataExtension("yaml,yml", contents => yaml.load(contents));
@@ -89,7 +90,8 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addFilter("scriptJson", value => JSON.stringify(value).replace(/</g, "\\u003c"));
 
   // "https://www.example.com/page" -> "example.com"
-  eleventyConfig.addFilter("hostname", value => new URL(value).hostname.replace(/^www\./, ""));
+  eleventyConfig.addFilter("hostname", siteName);
+  eleventyConfig.addFilter("favicon", url => faviconPath(url));
 
   eleventyConfig.addFilter("resolveResources", function(references = [], collection, source) {
     return references.map(reference => {

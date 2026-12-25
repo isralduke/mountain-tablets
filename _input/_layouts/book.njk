@@ -20,15 +20,19 @@ layout: _base.njk
 {% endif %}
 
 <main id="main-content" tabindex="-1">
-	{% include "breadcrumbs.njk" %}
+	<div class="masthead">
+		<div>
+			<h1 class="page-title">{{ title }}</h1>
+			{% include "breadcrumbs.njk" %}
+		</div>
+		{% if order %}<p class="page-meta">{{ "Tanakh (Old Testament)" if order <= 39 else "New Testament" }}.{% if books %} Book {{ order }} of {{ books.length }}.{% endif %}</p>{% endif %}
+	</div>
+	{% include "scroll-progress.njk" %}
 
-	{% if order %}
-	<p class="page-eyebrow">{{ "Tanakh (Old Testament)" if order <= 39 else "New Testament" }}{% if books %} · Book {{ order }} of {{ books.length }}{% endif %}</p>
-	{% endif %}
-	<h1 class="page-title">{{ title }}</h1>
+	<div class="page-body">
 
 	{% if chapters and chapters.length > 0 %}
-	<nav class="chapter-list page-section" aria-label="Chapters">
+	<nav class="chapter-list" aria-label="Chapters">
 		<h2>{{ chapters.length | plural("Chapter") }}</h2>
 		<ol class="chapter-grid" role="list">
 			{% for chapter in chapters %}
@@ -44,4 +48,5 @@ layout: _base.njk
 		{% if nextBook %}<a class="step step-next" href="/books/{{ nextBook.folder }}/" rel="next">{{ nextBook.title }} →</a>{% endif %}
 	</nav>
 	{% endif %}
+	</div>
 </main>

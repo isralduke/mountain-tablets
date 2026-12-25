@@ -185,4 +185,5 @@ verses:
             fragment: '7:11'
 resources:
   - uuid: ffa31e3e-cdc7-46e8-ada6-7bb80e3f82c0
+  - uuid: 2561bba3-a057-4e6f-b5d7-253c53fa7fde
 ---

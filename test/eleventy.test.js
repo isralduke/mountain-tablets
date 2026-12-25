@@ -48,7 +48,7 @@ test("the shared footer includes profile links and the latest commit date on eve
     addDataExtension() {},
     addPassthroughCopy() {},
   });
-  for (const layout of ["home", "book", "chapter", "topic", "topics"]) {
+  for (const layout of ["home", "book", "chapter", "topic", "topics", "about"]) {
     const html = environment.renderString(template, {
       layout: `${layout}.njk`, site, content: "<main>Page content</main>",
       lastUpdated: { iso: "2026-12-23T17:43:37-06:00", label: "December 23, 2026" },
@@ -116,8 +116,7 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
     .map(match => match[1]), ["https://example.com/second", "https://example.com/?a=1&amp;b=2"]);
   assert(html.indexOf("Second article") < html.indexOf("First &lt;article&gt;"));
   assert.match(html, /Source &amp; publisher · example\.com/);
-  assert.match(html, /A &lt;useful&gt; note/);
-  assert.equal([...html.matchAll(/class="resource-note"/g)].length, 1);
+  assert.doesNotMatch(html, /useful/);
   for (const resources of [undefined, []]) {
     assert.doesNotMatch(environment.renderString(template, { ...data, resources }), /resource-cards|resources-heading/);
   }
@@ -283,16 +282,16 @@ test("YouTube resources come first and link to the video with its thumbnail", ()
       uuid: "video-2", title: "Second video", source: "Publisher", url: "https://youtu.be/7qDUwXzs3AI",
     } }] },
   });
-  assert.match(html, /<img src="\/images\/resources\/video\.jpg" alt="" loading="lazy">/);
-  assert.match(html, /Publisher · YouTube/);
+  assert.match(html, /Publisher · example\.com/);
   assert.match(html, /Video "title"|Video &quot;title&quot;/);
-  assert.match(html, /A note/);
+  assert.doesNotMatch(html, /A note/);
   assert.deepEqual([...html.matchAll(/class="resource-card" href="([^"]+)"/g)].map(match => match[1]), [
     url, "https://youtu.be/7qDUwXzs3AI", "https://example.com/first", "https://example.com/second",
   ]);
-  // Videos without a thumbnail still get a play panel; articles do not.
-  assert.equal([...html.matchAll(/resource-video/g)].length, 2);
-  assert.equal([...html.matchAll(/<img/g)].length, 1);
+  // Videos show the YouTube logo; sites without a saved favicon show a globe.
+  assert.equal([...html.matchAll(/aria-label="YouTube"/g)].length, 2);
+  assert.equal([...html.matchAll(/class="resource-logo" aria-hidden="true"/g)].length, 2);
+  assert.doesNotMatch(html, /<img/);
   assert.doesNotMatch(html, /<iframe/);
 });
 
@@ -424,7 +423,9 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   const nunjucks = require("nunjucks");
   const matter = require("gray-matter");
   const layout = matter(fs.readFileSync(path.resolve(__dirname, "../_input/_layouts/home.njk"), "utf8")).content;
-  const environment = new nunjucks.Environment();
+  const environment = new nunjucks.Environment(new nunjucks.FileSystemLoader(
+    path.resolve(__dirname, "../_input/_includes")
+  ));
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
@@ -519,7 +520,7 @@ test("each page layout starts with a skip link to its focusable main content", (
     addDataExtension() {},
     addPassthroughCopy() {},
   });
-  for (const name of ["home", "book", "chapter", "topic", "topics"]) {
+  for (const name of ["home", "book", "chapter", "topic", "topics", "about"]) {
     const layout = `${name}.njk`;
     const template = matter(fs.readFileSync(
       path.resolve(__dirname, `../_input/_layouts/${layout}`), "utf8"
@@ -586,6 +587,45 @@ test("chapter book data follows inherited tags and supplies headings and breadcr
   assert.throws(() => chapterBook({
     layout: "chapter.njk", tags: [], books: [book], page: { inputPath: "example.md" },
   }), /No book matches the tags for chapter "example.md"/);
+});
+
+test("chapters with two or more headings list them at the top of the text", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const nunjucks = require("nunjucks");
+  const matter = require("gray-matter");
+  const environment = new nunjucks.Environment(new nunjucks.FileSystemLoader(
+    path.resolve(__dirname, "../_input/_includes")
+  ));
+  configureEleventy({
+    addFilter(name, filter) { environment.addFilter(name, filter); },
+    addDataExtension() {},
+    addPassthroughCopy() {},
+  });
+  const layout = matter(fs.readFileSync(
+    path.resolve(__dirname, "../_input/_layouts/chapter.njk"), "utf8"
+  )).content;
+  const render = content => environment.renderString(layout, {
+    title: "01", tags: ["genesis"], collections: {}, page: { url: "/example/" }, content,
+  });
+
+  assert.doesNotMatch(render("<p>Text</p>"), /<details/);
+  assert.doesNotMatch(render("<h2>Only</h2><p>Text</p>"), /<details/);
+
+  const html = render("<h2>First Day</h2><p>Text</p><h2>Salt &amp; Light</h2><p>Text</p>");
+  const article = html.slice(html.indexOf("<article"));
+  assert.match(article, /^<article[^>]*>\s*<details class="section-list">\s*<summary>Sections in this chapter<\/summary>/);
+  const list = article.match(/<details[\s\S]*?<\/details>/)[0];
+  assert.deepEqual([...list.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map(match => match.slice(1)),
+    [["first-day", "First Day"], ["salt-light", "Salt &amp; Light"]]);
+  for (const id of ["first-day", "salt-light"]) assert(article.includes(`<h2 id="${id}">`));
+
+  // The list beside the text has the same sections, and comes before it.
+  const rail = html.match(/<nav class="chapter-rail section-rail"[\s\S]*?<\/nav>/)[0];
+  assert.deepEqual([...rail.matchAll(/<a href="#([^"]+)">/g)].map(match => match[1]), ["first-day", "salt-light"]);
+  assert(html.indexOf("data-section-rail") < html.indexOf("<article"));
+  assert.match(html, /section-rail\.js/);
+  assert.doesNotMatch(render("<h2>Only</h2><p>Text</p>"), /chapter-rail|section-rail/);
 });
 
 test("meta descriptions prefer page descriptions and fall back to the site description", () => {
@@ -671,4 +711,15 @@ test("computed topic lookup uses global books after collections exist and refres
   fs.unlinkSync(path.join(dir, "topic-1.njk"));
   writeTopic(2);
   await checkPages("two", "one");
+});
+
+test("scripts that share a page do not declare the same names", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const vm = require("node:vm");
+  const read = name => fs.readFileSync(path.resolve(__dirname, "../_input/js", name), "utf8");
+  const shared = read("scroll-progress.js"); // on every page
+  for (const name of ["section-rail.js", "verse-highlight.js", "topic-range.js", "disclosure.js"]) {
+    assert.doesNotThrow(() => new vm.Script(`${shared}\n;${read(name)}`), name);
+  }
 });

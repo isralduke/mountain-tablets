@@ -15,33 +15,45 @@ layout: _base.njk
 {% set bookChapters = collections[bookTag] | onlyChapters | sortByChapter %}
 
 <main id="main-content">
-	{% include "breadcrumbs.njk" %}
-
-	{% if chapterBook and chapterBook.order %}
-	<p class="page-eyebrow">{{ "Tanakh (Old Testament)" if chapterBook.order <= 39 else "New Testament" }}{% if books %} · Book {{ chapterBook.order }} of {{ books.length }}{% endif %}</p>
-	{% endif %}
-	<h1 class="page-title">
-		{%- if chapterBook -%}
-		{{ chapterBook.title }} {{ chapterNumber }}
-		{%- else -%}
-		{{ title }}
-		{%- endif -%}
-	</h1>
+	<div class="masthead">
+		<div>
+			<h1 class="page-title">
+				{%- if chapterBook -%}
+				{{ chapterBook.title }} {{ chapterNumber }}
+				{%- else -%}
+				{{ title }}
+				{%- endif -%}
+			</h1>
+			{% include "breadcrumbs.njk" %}
+		</div>
 	<p class="page-meta">
 		{% if bookChapters.length %}Chapter {{ chapterNumber }} of {{ bookChapters.length }}.{% endif %}
 		{% if prose.verseCount %}{{ prose.verseCount | plural("verse") }}.{% endif %}
-		{% if headings.length %}{{ headings.length | plural("section") }}.{% endif %}
 		{% if chapterTopics and chapterTopics.length %}<a href="#chapter-topics">{{ chapterTopics.length | plural("topic") }}</a>.{% endif %}
 	</p>
+	</div>
+	{% include "scroll-progress.njk" %}
 
+	{% set hasSections = headings.length > 1 %}
+	{% set sectionsTitle = "Sections in this chapter" %}
+	{% set hasTopics = chapterTopics and chapterTopics.length %}
+	<div class="page-body chapter-body{% if hasSections %} has-sections{% endif %}{% if hasTopics %} has-topics{% endif %}">
+	{% include "section-rail.njk" %}
 	{# Scripture text. verse-highlight.js highlights the verses
 	   a reader came to from a topic. #}
-	<article class="page-section prose" id="chapter-text" tabindex="-1">
+	<article class="prose" id="chapter-text" tabindex="-1">
+		{% include "section-list.njk" %}
 		{{ prose.content | safe }}
 	</article>
 
-	{% include "chapter-topics.njk" %}
+	{% if hasTopics %}
+	<aside class="chapter-rail topic-rail" aria-label="Topics">
+		{% include "chapter-topics.njk" %}
+	</aside>
+	{% endif %}
 	{% include "chapter-navigation.njk" %}
+	</div>
 </main>
 
+{% if hasSections %}<script src="{{ '/js/section-rail.js' | versionedAsset }}" defer></script>{% endif %}
 {% if topicRanges.length %}<script src="{{ '/js/verse-highlight.js' | versionedAsset }}" defer></script>{% endif %}

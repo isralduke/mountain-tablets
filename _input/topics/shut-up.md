@@ -32,10 +32,6 @@ verses:
         note: No one can resist God
         file: 05-deuteronomy/32
         fragment: '32:39'
-      - ref: Deuteronomy 32:39
-        note: ''
-        file: 05-deuteronomy/32
-        fragment: '32:39'
       - ref: Job 38:2–3
         note: ''
         file: 18-job/38
