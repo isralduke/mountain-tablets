@@ -49,7 +49,7 @@ verses:
         file: 39-malachi/02
         fragment: '2:15'
       - ref: Matthew 12:31–32
-        note: 'Jesus himself says blasphemy against the Holy Spirit is the only unforgiveable sin.'
+        note: Jesus himself says blasphemy against the Holy Spirit is the only unforgiveable sin.
         file: 40-matthew/12
         fragment: '12:31'
       - ref: Mark 3:29
