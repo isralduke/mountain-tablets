@@ -117,7 +117,7 @@ ul[role="list"], ol[role="list"] { margin: 0; padding: 0; list-style: none; }
 /* Everything lines up on one centered column; the masthead
    colors and the footer's border run past it.
    Wide enough for a chapter's text with a list on each side. */
-:root { --page-width: 68rem; }	/* 12 + 2 + text at 75ch + 2 + 13 */
+:root { --page-width: 82.375rem; }	/* 1366px, less the 1.5rem kept clear on each side */
 .site-header, .masthead, .page-body, .site-footer { padding-inline: max(1.5rem, calc((100% - var(--page-width)) / 2)); }
 
 /* How far the page is scrolled; see js/scroll-progress.js */
@@ -204,7 +204,7 @@ html:not(.js) .scroll-progress { display: none; }
 /* A band of the page, ruled off from the one above. */
 .page-section, .chapter-navigation { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid var(--rule); }
 
-.chapter-list h2, .chapter-topics h2, .topic-resources h2, .topic-chart h2, .verse-group > h2, .range-summary h2 {
+.chapter-list h2, .chapter-topics h2, .topic-resources h2, .chapter-resources h2, .topic-chart h2, .verse-group > h2, .range-summary h2 {
 	margin: 0;
 	font-weight: 700;
 	line-height: 1.25;
@@ -232,7 +232,7 @@ a.ref:hover, .book-grid a:hover, .chapter-grid a:hover, .step:hover, .resource-c
 
 .ref { flex-direction: column; gap: 4px; min-height: 4rem; padding: .75rem 1.125rem; }
 .ref-title { font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--band-title); }
-a.ref:is(:hover, :active) .ref-title { color: inherit; }	/* the hover color, below */
+a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resource-title { color: inherit; }	/* the hover color, below */
 .ref-note { font-size: var(--small); line-height: 1.35; }
 .verse-group .ref-note { font-size: 1rem; }	/* explanations, not counts */
 
@@ -525,7 +525,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 /* White behind, because many favicons are dark on a clear background. */
 .resource-favicon { padding: 2px; border-radius: 4px; background: #FFF; object-fit: contain; }
 .resource-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.resource-title { font-weight: 700; line-height: 1.3; }
+.resource-title { font-weight: 700; line-height: 1.3; color: var(--band-title); }
 .resource-source { font-size: var(--small); line-height: 1.35; }
 
 /* ==========================================================================
@@ -536,30 +536,36 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 /* Two kinds of link on one card: the topic, and its verses in this chapter. */
 .chapter-topics .ref {
 	gap: 0;
+	border-color: transparent;	/* still drawn in high-contrast modes */
 	.ref-title:is(:hover, :active) { color: var(--accent); }
 	.ref-note a { display: inline-block; margin-inline: -.25rem; padding: .25rem; }	/* easier to tap */
 	a:not(:hover, :active) { text-decoration: none; }
 }
-/* One card a row on phones. */
-@media (max-width: 47.99rem) {
-	.chapter-topics .ref-grid { grid-template-columns: minmax(0, 1fr); }
+/* One card a row on phones, then two. */
+.chapter-topics .ref-grid { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 48rem) {
+	.chapter-topics .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 /* 75ch is just under 39rem wide in Source Serif 4. */
 .chapter-body .prose { width: 100%; max-width: 75ch; }
+/* Chapter text runs to the page's right edge, or to the topics beside it. */
+#chapter-text { max-width: none; }
 
 .section-rail { display: none; }
 
 /* Wide: the sections stay in view left of the text. */
 @media screen and (min-width: 60rem) {
 	.chapter-body {
+		/* The lists beside the text: 15rem in a 1024px window, 20rem from 1366px */
+		--list-width: clamp(15rem, 23.5vw, 20rem);
 		display: grid;
 		grid-template-columns: minmax(0, 1fr);
 		column-gap: 2rem;
 		align-items: start;
-		&.has-sections { grid-template-columns: 12rem minmax(0, 1fr); }
+		&.has-sections { grid-template-columns: var(--list-width) minmax(0, 1fr); }
 		> * { grid-column: -2; }
-		> .section-rail { grid-column: 1; grid-row: 1 / span 3; margin: -.25rem; }
+		> .section-rail { grid-column: 1; grid-row: 1 / span 4; margin: -.25rem; }
 		.section-list { display: none; }
 		.section-list + * { margin-top: 0; }
 	}
@@ -586,15 +592,13 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	}
 }
 
-/* Wider: the topics stay in view on the right. Just under 64rem, because some
-   browsers frame the page, so a 1024px window leaves it a little less. */
-@media screen and (min-width: 62rem) {
+/* Widest: the topics move from below the chapter to the right, and stay in view. */
+@media screen and (min-width: 85.375rem) {	/* 1366px */
 	.chapter-body {
-		&.has-topics { grid-template-columns: minmax(0, 39rem) minmax(13rem, 20rem); justify-content: space-between; }
-		&.has-sections.has-topics { grid-template-columns: 12rem minmax(0, 39rem) minmax(13rem, 1fr); }
+		&.has-topics { grid-template-columns: minmax(0, 1fr) var(--list-width); }
+		&.has-sections.has-topics { grid-template-columns: var(--list-width) minmax(0, 1fr) var(--list-width); }
 		&.has-topics > :not(.section-rail, .topic-rail) { grid-column: -3; }
-		> .topic-rail { grid-row: 1 / span 2; }
-		> .steps { max-width: 39rem; }	/* as wide as the text */
+		> .topic-rail { grid-row: 1 / span 3; }
 	}
 	.topic-rail {
 		position: sticky;
@@ -608,8 +612,9 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 		h2, .count { font-size: 1rem; }
 		.page-section { margin-top: 0; padding-top: 0; border-top: 0; }
 		.chapter-topics > p { display: none; }
-		.ref-grid { grid-template-columns: minmax(0, 1fr); margin-top: .75rem; }
-		.ref { min-height: 0; padding: .5rem .875rem; }
+		/* Spaced like the sections list on the left */
+		.ref-grid { grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-top: .75rem; }
+		.ref { min-height: 0; padding: .5rem .75rem; }
 		.ref-title { font-size: 1rem; }
 	}
 }

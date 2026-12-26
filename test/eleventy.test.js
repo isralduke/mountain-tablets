@@ -103,6 +103,8 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
     ...data, resources: [{ uuid: "SECOND" }, { uuid: "first" }],
   });
   assert.match(html, /aria-labelledby="resources-heading"/);
+  assert(html.indexOf('class="topic-chart"') > 0);
+  assert(html.indexOf('class="topic-chart"') < html.indexOf('class="topic-resources"'));
   assert(html.indexOf('class="topic-resources"') < html.indexOf('class="verse-group"'));
   assert.match(html, /<p class="verse-group-summary">Key &lt;passages&gt; &amp; context<\/p>/);
   assert.match(html, /<p class="verse-group-summary">All passages for study<\/p>/);
@@ -123,6 +125,19 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
   assert.throws(() => environment.renderString(template, {
     ...data, resources: [{ uuid: "missing" }],
   }), /example\.md: no resource record matches missing/);
+
+  // Chapters show the same cards, after the text and before the chapter links.
+  const chapter = matter(fs.readFileSync(
+    path.resolve(__dirname, "../_input/_layouts/chapter.njk"), "utf8"
+  )).content;
+  const chapterHtml = resources => environment.renderString(chapter, {
+    title: "01", tags: ["genesis"], collections: { all: data.collections.all }, resources,
+    page: { inputPath: "example.md", url: "/example/" }, content: "<h2>One</h2><p>Text</p>",
+  });
+  const withResources = chapterHtml([{ uuid: "first" }]);
+  assert.match(withResources, /class="resource-card" href="https:\/\/example\.com\/\?a=1&amp;b=2"/);
+  assert(withResources.indexOf("</article>") < withResources.indexOf('class="chapter-resources page-section"'));
+  assert.doesNotMatch(chapterHtml(undefined), /resource-cards|resources-heading/);
 });
 
 function topicPage(verses) {
@@ -589,7 +604,7 @@ test("chapter book data follows inherited tags and supplies headings and breadcr
   }), /No book matches the tags for chapter "example.md"/);
 });
 
-test("chapters with two or more headings list them at the top of the text", () => {
+test("chapters with headings list them at the top of the text", () => {
   const fs = require("node:fs");
   const path = require("node:path");
   const nunjucks = require("nunjucks");
@@ -610,7 +625,6 @@ test("chapters with two or more headings list them at the top of the text", () =
   });
 
   assert.doesNotMatch(render("<p>Text</p>"), /<details/);
-  assert.doesNotMatch(render("<h2>Only</h2><p>Text</p>"), /<details/);
 
   const html = render("<h2>First Day</h2><p>Text</p><h2>Salt &amp; Light</h2><p>Text</p>");
   const article = html.slice(html.indexOf("<article"));
@@ -625,7 +639,10 @@ test("chapters with two or more headings list them at the top of the text", () =
   assert.deepEqual([...rail.matchAll(/<a href="#([^"]+)">/g)].map(match => match[1]), ["first-day", "salt-light"]);
   assert(html.indexOf("data-section-rail") < html.indexOf("<article"));
   assert.match(html, /section-rail\.js/);
-  assert.doesNotMatch(render("<h2>Only</h2><p>Text</p>"), /chapter-rail|section-rail/);
+  const single = render("<h2>Only</h2><p>Text</p>");
+  assert.match(single, /<nav class="chapter-rail section-rail"[\s\S]*?<a href="#only">Only<\/a>/);
+  assert.match(single, /<details class="section-list">/);
+  assert.doesNotMatch(render("<p>Text</p>"), /section-rail|section-list/);
 });
 
 test("meta descriptions prefer page descriptions and fall back to the site description", () => {
@@ -669,6 +686,28 @@ test("sortByChapter sorts numerically without changing the source collection", (
   assert.deepEqual(sorted, [original[2], original[1], original[0]]);
   assert.deepEqual(chapters, original);
   assert.notStrictEqual(sorted, chapters);
+});
+
+test("a topic card's first verse link includes the word Verse or Verses", () => {
+  const path = require("node:path");
+  const nunjucks = require("nunjucks");
+  const environment = new nunjucks.Environment(new nunjucks.FileSystemLoader(
+    path.resolve(__dirname, "../_input/_includes")
+  ));
+  configureEleventy({
+    addFilter(name, filter) { environment.addFilter(name, filter); },
+    addDataExtension() {},
+    addPassthroughCopy() {},
+  });
+  const links = (...ranges) => [...environment.render("chapter-topics.njk", {
+    site: {}, page: { url: "/chapter/" }, chapterNumber: 12,
+    chapterTopicsByUrl: { "/chapter/": [{ topicTitle: "Topic", topicUrl: "/topic/",
+      verses: ranges.map(([start, end = start]) => ({ start, end })) }] },
+  }).matchAll(/<a href="([^"]+)" data-verse-link>([^<]+)<\/a>/g)].map(match => match.slice(1));
+  assert.deepEqual(links([41]), [["#12:41", "Verse 12:41"]]);
+  assert.deepEqual(links([15, 21]), [["#12:15-21", "Verses 12:15\u201321"]]);
+  assert.deepEqual(links([5], [10], [22, 32]),
+    [["#12:5", "Verses 12:5"], ["#12:10", "12:10"], ["#12:22-32", "12:22\u201332"]]);
 });
 
 test("computed topic lookup uses global books after collections exist and refreshes on rebuild", async t => {

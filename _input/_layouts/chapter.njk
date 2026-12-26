@@ -35,7 +35,7 @@ layout: _base.njk
 	</div>
 	{% include "scroll-progress.njk" %}
 
-	{% set hasSections = headings.length > 1 %}
+	{% set hasSections = headings.length > 0 %}
 	{% set sectionsTitle = "Sections in this chapter" %}
 	{% set hasTopics = chapterTopics and chapterTopics.length %}
 	<div class="page-body chapter-body{% if hasSections %} has-sections{% endif %}{% if hasTopics %} has-topics{% endif %}">
@@ -46,6 +46,9 @@ layout: _base.njk
 		{% include "section-list.njk" %}
 		{{ prose.content | safe }}
 	</article>
+
+	{% set resourcesClass = "chapter-resources page-section" %}
+	{% include "resources.njk" %}
 
 	{% if hasTopics %}
 	<aside class="chapter-rail topic-rail" aria-label="Topics">

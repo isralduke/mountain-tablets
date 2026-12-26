@@ -98,4 +98,8 @@ test("UUID uniqueness is case-insensitive and topic resources must match resourc
     records[0],
     { source: "another-topic.md", kind: "topic", data: { ...topic, uuid: resource.uuid } },
   ]), /no resource record matches/);
+  const chapter = { source: "24.md", kind: "chapter",
+    data: { uuid: topic.uuid, title: 24, resources: [{ uuid: resource.uuid }] } };
+  validateSourceRecords([chapter, records[1]]);
+  assert.throws(() => validateSourceRecords([chapter]), /24\.md: resources\[0\]\.uuid: no resource record matches/);
 });
