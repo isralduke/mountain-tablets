@@ -66,23 +66,34 @@ test("verses are highlighted only for readers who followed a topic's link", () =
   const origin = "https://mountaintablets.com";
   function visit(hash, referrer) {
     const listeners = {};
+    const location = { hash, origin };
+    const links = ["#12:2", "#12:9-14"].map(target => ({
+      hash: target, addEventListener(name, listener) { this[name] = listener; },
+    }));
+    // As in a browser: hashchange fires only when the address changes.
+    const go = target => {
+      if (location.hash === target) return;
+      location.hash = target;
+      listeners.hashchange();
+    };
+    const choose = link => { link.click(); go(link.hash); };
     const verses = [1, 2, 9, 10, 14, 15].map(number => {
       const classes = new Set();
       return { dataset: { verse: String(number) }, classes,
-        classList: { add: name => classes.add(name), remove: name => classes.delete(name) } };
+        classList: { toggle: (name, on) => on ? classes.add(name) : classes.delete(name) } };
     });
     vm.runInNewContext(script, {
-      URL, location: { hash, origin },
-      document: { referrer, querySelectorAll: () => verses },
+      URL, location,
+      document: { referrer, querySelectorAll: selector => selector === "[data-verse]" ? verses : links },
       window: { addEventListener(name, listener) { listeners[name] = listener; } },
     });
     const linked = () => verses.filter(item => item.classes.has("is-linked")).map(item => Number(item.dataset.verse));
-    return { linked, listeners };
+    return { linked, links, go, choose };
   }
   const topic = `${origin}/topics/passover/`;
   const range = visit("#12:2-14", topic);
   assert.deepEqual(range.linked(), [2, 9, 10, 14]);
-  range.listeners.hashchange();
+  range.go("#12:1");
   assert.deepEqual(range.linked(), []);
   assert.deepEqual(visit("#12:9", topic).linked(), [9]);
   assert.deepEqual(visit("#12:9", `${origin}/`).linked(), [9]);
@@ -90,4 +101,28 @@ test("verses are highlighted only for readers who followed a topic's link", () =
   for (const referrer of ["", `${origin}/books/02-exodus/11/`, "https://example.com/topics/passover/"]) {
     assert.deepEqual(visit("#12:2-14", referrer).linked(), []);
   }
+
+  // Verses chosen on a topic card in the chapter itself.
+  const chapter = visit("", "");
+  assert.deepEqual(chapter.linked(), []);
+  chapter.choose(chapter.links[1]);
+  assert.deepEqual(chapter.linked(), [9, 10, 14]);
+  chapter.choose(chapter.links[0]);
+  assert.deepEqual(chapter.linked(), [2]);
+  chapter.go("#12:9");
+  assert.deepEqual(chapter.linked(), []);
+  const already = visit("#12:2", "");
+  already.choose(already.links[0]);
+  assert.deepEqual(already.linked(), [2]);
+});
+
+test("overlapping verse ranges merge, and ranges that only touch stay apart", () => {
+  const { mergeVerses } = require("../lib/topicVerses.js");
+  const merge = (...ranges) => mergeVerses(ranges.map(([start, end]) => ({ start, end })))
+    .map(({ start, end }) => [start, end]);
+  assert.deepEqual(merge([1, 18], [12, 18]), [[1, 18]]);
+  assert.deepEqual(merge([1, 7], [5, 5], [18, 18]), [[1, 7], [18, 18]]);
+  assert.deepEqual(merge([1, 5], [4, 9], [9, 12]), [[1, 12]]);
+  assert.deepEqual(merge([2, 5], [6, 8]), [[2, 5], [6, 8]]);
+  assert.deepEqual(mergeVerses(), []);
 });

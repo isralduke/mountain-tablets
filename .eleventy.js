@@ -13,7 +13,7 @@ const {
   uniqueReferences,
   versesByBook,
   topicRange,
-  verseListLabel,
+  mergeVerses,
 } = require("./lib/topicVerses.js");
 const { siteName, faviconPath } = require("./lib/favicons.js");
 
@@ -80,7 +80,7 @@ module.exports = function(eleventyConfig) {
   // Topic verses grouped by book, counted, and charted; see lib/topicVerses.js.
   eleventyConfig.addFilter("versesByBook", versesByBook);
   eleventyConfig.addFilter("topicRange", topicRange);
-  eleventyConfig.addFilter("verseListLabel", verseListLabel);
+  eleventyConfig.addFilter("mergeVerses", mergeVerses);
   eleventyConfig.addFilter("referenceCount", (verses, source) => uniqueReferences(verses, source).length);
 
   // "1 verse", "2 verses"

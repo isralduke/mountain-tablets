@@ -49,7 +49,7 @@ function buildChart(className, topic, rows, largest) {
       name.setAttribute("aria-hidden", "true");
       track.setAttribute("aria-hidden", "true");
       const link = element("a", "range-bar", name, track,
-        element("span", "visually-hidden", `Go to first reference of ${topic.title} in ${book.title}`));
+        element("span", "visually-hidden", `${book.title}, ${plural(total, "reference")}. Go to first reference of ${topic.title}`));
       link.href = `/books/${book.folder}/${path}`;
       link.style.setProperty("--share", total / largest);
       link.title = `${book.title}, ${plural(total, "reference")}. Opens ${book.title} ${reference}`;
@@ -60,6 +60,20 @@ function buildChart(className, topic, rows, largest) {
     view.append(group);
   }
   return view;
+}
+
+// While the wide chart is too big for its box it can be focused, so the arrow
+// keys scroll it. Otherwise that would be a Tab stop that does nothing.
+function updateScrolling() {
+  const view = chart.querySelector(".range-columns");
+  if (!view) return;
+  if (view.scrollWidth > view.clientWidth) {
+    view.tabIndex = 0;
+    view.setAttribute("role", "group");
+    view.setAttribute("aria-label", `${chart.topicTitle}, verses by book chart, scrollable`);
+  } else {
+    for (const name of ["tabindex", "role", "aria-label"]) view.removeAttribute(name);
+  }
 }
 
 function select(topic) {
@@ -82,6 +96,8 @@ function select(topic) {
     buildChart("range-columns", topic, rows, largest),
     buildChart("range-rows", topic, rows, largest),
   );
+  chart.topicTitle = topic.title;
+  updateScrolling();
 
   for (const button of topicList ? topicList.children : []) {
     button.setAttribute("aria-pressed", String(button.topic === topic));
@@ -119,3 +135,5 @@ if (topicList) {
   select(topics[0]);
 }
 root.querySelector("[data-range-view]").hidden = false;
+updateScrolling(); // now that the chart is showing and has a size
+new ResizeObserver(updateScrolling).observe(chart);

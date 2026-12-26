@@ -436,6 +436,9 @@ test("chapter navigation places the book index at zero and chapters at their fil
     addPassthroughCopy() {},
   });
 
+  const booksData = require("../_input/_data/books.js");
+  const books = typeof booksData === "function" ? await booksData() : booksData;
+
   function navigation(folder, chapter) {
     const dir = path.resolve(__dirname, "../_input/books", folder);
     const metadata = JSON.parse(fs.readFileSync(path.join(dir, `${folder}.json`), "utf8"));
@@ -456,6 +459,7 @@ test("chapter navigation places the book index at zero and chapters at their fil
         },
       }));
     const html = environment.render("chapter-navigation.njk", {
+      books,
       tags: [metadata.tags],
       collections: { [metadata.tags]: [...chapters, index] },
       page: { url: `${base}${chapter}/` },
@@ -479,9 +483,18 @@ test("chapter navigation places the book index at zero and chapters at their fil
     ]);
   });
 
-  await t.test("last chapter has only a previous-chapter link", () => {
+  await t.test("last chapter leads on to the next book's index", () => {
     assert.deepEqual(navigation("01-genesis", "50"), [
       { href: "/books/01-genesis/49/", rel: "prev", label: "\u2190 Chapter 49" },
+      { href: "/books/02-exodus/", rel: "next", label: "Exodus \u2192" },
+    ]);
+    // From the Tanakh into the New Testament.
+    assert.equal(navigation("39-malachi", "04")[1].label, "Matthew \u2192");
+  });
+
+  await t.test("the Bible's last chapter has only a previous-chapter link", () => {
+    assert.deepEqual(navigation("66-revelation", "22"), [
+      { href: "/books/66-revelation/21/", rel: "prev", label: "\u2190 Chapter 21" },
     ]);
   });
 
@@ -507,16 +520,17 @@ test("chapter navigation places the book index at zero and chapters at their fil
     assert.deepEqual(navigation("01-genesis", "missing"), []);
   });
 
-  await t.test("single-chapter books link only to their own index", () => {
-    for (const [folder, title] of [
-      ["31-obadiah", "Obadiah"],
-      ["57-philemon", "Philemon"],
-      ["63-john-2", "2 John"],
-      ["64-john-3", "3 John"],
-      ["65-jude", "Jude"],
+  await t.test("single-chapter books link to their own index and the next book's", () => {
+    for (const [folder, title, nextFolder, nextTitle] of [
+      ["31-obadiah", "Obadiah", "32-jonah", "Jonah"],
+      ["57-philemon", "Philemon", "58-hebrews", "Hebrews"],
+      ["63-john-2", "2 John", "64-john-3", "3 John"],
+      ["64-john-3", "3 John", "65-jude", "Jude"],
+      ["65-jude", "Jude", "66-revelation", "Revelation"],
     ]) {
       assert.deepEqual(navigation(folder, "01"), [
         { href: `/books/${folder}/`, rel: "prev", label: `\u2190 ${title} index` },
+        { href: `/books/${nextFolder}/`, rel: "next", label: `${nextTitle} \u2192` },
       ], title);
     }
   });

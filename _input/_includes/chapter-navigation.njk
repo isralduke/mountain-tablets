@@ -15,9 +15,18 @@
 		{% if currentIndex > 0 %}
 		{% set prevChapter = bookPages[currentIndex - 1] %}
 		{% set nextChapter = bookPages[currentIndex + 1] %}
+		{# The last chapter leads on to the next book's index, if there is one. #}
+		{% set nextBook = null %}
+		{% if not nextChapter and books %}
+			{% set orderedBooks = books | sort(false, false, "order") %}
+			{% for b in orderedBooks %}
+				{% if b.tag == bookTag %}{% set nextBook = orderedBooks[loop.index0 + 1] %}{% endif %}
+			{% endfor %}
+		{% endif %}
 		<nav class="steps chapter-navigation" aria-label="Chapter navigation">
 			<a class="step" href="{{ prevChapter.url }}" rel="prev">← {% if currentIndex == 1 %}{{ prevChapter.data.title }} index{% else %}Chapter {{ prevChapter.fileSlug | int }}{% endif %}</a>
-			{% if nextChapter %}<a class="step step-next" href="{{ nextChapter.url }}" rel="next">Chapter {{ nextChapter.fileSlug | int }} →</a>{% endif %}
+			{% if nextChapter %}<a class="step step-next" href="{{ nextChapter.url }}" rel="next">Chapter {{ nextChapter.fileSlug | int }} →</a>
+			{% elif nextBook %}<a class="step step-next" href="/books/{{ nextBook.folder }}/" rel="next">{{ nextBook.title }} →</a>{% endif %}
 		</nav>
 		{% endif %}
 	{% endif %}

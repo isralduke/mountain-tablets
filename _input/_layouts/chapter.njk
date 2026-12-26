@@ -8,7 +8,8 @@ layout: _base.njk
 {% set chapterTopics = chapterTopicsByUrl[page.url] if chapterTopicsByUrl else [] %}
 {% set topicRanges = [] %}
 {% for topic in chapterTopics %}
-	{% set topicRanges = topicRanges.concat(topic.verses) %}
+	{# Merged ranges too: the topic cards link to those. #}
+	{% set topicRanges = topicRanges.concat(topic.verses, topic.verses | mergeVerses) %}
 {% endfor %}
 {% set prose = chapter.content | typesetChapter(chapterNumber, topicRanges) %}
 {% set bookTag = chapterBook.tag if chapterBook else (tags[0] if tags and tags.length else "") %}

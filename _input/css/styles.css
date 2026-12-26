@@ -6,16 +6,15 @@
 	color-scheme: light dark;
 	--bg        : #F5F6F8;
 	--band      : var(--bg);	/* masthead */
-	--band-title: var(--text);
+	--band-title: #525866;	/* every heading and card title: --text, 10 points darker */
 	--band-text : var(--text);
 	--track     : #E6E8ED;	/* scroll bar track: --bg, 5 points darker */
 	--surface   : #FFFFFF;
 	--text      : #697182;	/* all text but Scripture and the selected topic */
 	--reading   : #474C58;	/* Scripture: --text, 15 points darker */
-	--reading-heading: #525866;	/* its headings: 10 points darker */
 	--rule      : #CBD2DE;
 	--axis      : #6B7892;
-	--accent    : #14213A;	/* card edges, outlines */
+	--accent    : #14213A;	/* outlines, hovered links and cards */
 	--bar       : #F2B84B;	/* chart bars, in both modes */
 	--marker    : var(--text);	/* reading bar and current section */
 	--focus     : #1F4AA8;
@@ -35,7 +34,6 @@
 		--surface   : #1E2C49;
 		--text      : #8C93A1;
 		--reading   : #B6BBC3;	/* 15 points lighter */
-		--reading-heading: #B6BBC3;
 		--rule      : #38476A;
 		--axis      : #8593B3;
 		--accent    : #F2B84B;
@@ -46,15 +44,15 @@
 
 /* ==========================================================================
    Fonts
-   Interface text uses the system UI font. Scripture uses New York where the
-   browser offers it by name, then Gentium Plus, which chapter pages load from
-   Google Fonts (see _layouts/_base.njk), then the system serif.
+   Interface text uses the system UI font. Scripture uses Source Serif 4,
+   loaded from Google Fonts (see _layouts/_base.njk), then Georgia, then the
+   system serif.
    ========================================================================== */
 
 :root {
 	--font-ui   : system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 	--font-text : "Source Sans 3", var(--font-ui);
-	--font-serif: "New York", "Gentium Plus", serif;
+	--font-serif: "Source Serif 4", Georgia, serif;
 	/* San Francisco's high-legibility set (ss06) tells apart look-alike
 	   characters such as capital I and lowercase l. Fonts without an ss06
 	   ignore it. Applied to UI text only; reading text resets it. */
@@ -92,7 +90,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline
 main:focus, article:focus { outline: none; }
 button { font: inherit; font-feature-settings: inherit; cursor: pointer; }
 img, svg { display: block; max-width: 100%; }
-h1, h2, h3, h4 { overflow-wrap: break-word; }
+h1, h2, h3, h4 { overflow-wrap: break-word; color: var(--band-title); }
 ul[role="list"], ol[role="list"] { margin: 0; padding: 0; list-style: none; }
 
 .skip-link {
@@ -116,12 +114,11 @@ ul[role="list"], ol[role="list"] { margin: 0; padding: 0; list-style: none; }
 	white-space: nowrap;
 }
 
-/* Everything lines up on one centered column; the masthead colors run past it.
-   Chapters get a wider one, to fit lists on both sides of the text. */
-:root { --page-width: 67rem; }
-:root:has(.chapter-body) { --page-width: 75.75rem; }	/* 12 + 2 + text at 75ch + 2 + 13 */
-.site-header, .masthead, .page-body { padding-inline: max(1.5rem, calc((100% - var(--page-width)) / 2)); }
-.site-footer { margin-inline: max(1.5rem, calc((100% - var(--page-width)) / 2)); }
+/* Everything lines up on one centered column; the masthead
+   colors and the footer's border run past it.
+   Wide enough for a chapter's text with a list on each side. */
+:root { --page-width: 68rem; }	/* 12 + 2 + text at 75ch + 2 + 13 */
+.site-header, .masthead, .page-body, .site-footer { padding-inline: max(1.5rem, calc((100% - var(--page-width)) / 2)); }
 
 /* How far the page is scrolled; see js/scroll-progress.js */
 .scroll-progress {
@@ -154,7 +151,7 @@ html:not(.js) .scroll-progress { display: none; }
 .site-footer {
 	margin-top: 2rem;
 	padding-top: 1.5rem;
-	border-top: 2px solid var(--rule);
+	border-top: 1rem solid var(--track);	/* like the scroll bar track */
 	gap: 1.75rem;
 	p { margin: 0; }
 }
@@ -179,7 +176,6 @@ html:not(.js) .scroll-progress { display: none; }
 	font-size: 2rem;
 	font-weight: 700;
 	line-height: 1.2;
-	color: var(--band-title);
 }
 .breadcrumbs {
 	margin-top: .25rem;
@@ -206,7 +202,7 @@ html:not(.js) .scroll-progress { display: none; }
 }
 
 /* A band of the page, ruled off from the one above. */
-.page-section { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid var(--rule); }
+.page-section, .chapter-navigation { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid var(--rule); }
 
 .chapter-list h2, .chapter-topics h2, .topic-resources h2, .topic-chart h2, .verse-group > h2, .range-summary h2 {
 	margin: 0;
@@ -219,14 +215,13 @@ html:not(.js) .scroll-progress { display: none; }
    Cards
    ========================================================================== */
 
-/* Cards with a colored edge: verses, topics, books, chapters. */
+/* Cards and topic buttons: verses, topics, books, chapters. */
 .ref, .book-grid a, .chapter-grid a, .chip {
 	flex: 1;
 	min-width: 0;
 	display: flex;
 	background: var(--surface);
 	border: 1px solid var(--rule);
-	border-left: 3px solid var(--accent);
 	border-radius: 8px;
 	text-decoration: none;
 	overflow-wrap: anywhere;
@@ -236,7 +231,8 @@ a.ref:hover, .book-grid a:hover, .chapter-grid a:hover, .step:hover, .resource-c
 .book-grid a:hover, .chip:hover { text-decoration: underline 2px; }
 
 .ref { flex-direction: column; gap: 4px; min-height: 4rem; padding: .75rem 1.125rem; }
-.ref-title { font-size: 1.125rem; font-weight: 700; line-height: 1.3; }
+.ref-title { font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--band-title); }
+a.ref:is(:hover, :active) .ref-title { color: inherit; }	/* the hover color, below */
 .ref-note { font-size: var(--small); line-height: 1.35; }
 .verse-group .ref-note { font-size: 1rem; }	/* explanations, not counts */
 
@@ -298,7 +294,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	min-height: 3.25rem;
 	margin-top: 1rem;
 	padding: 0 1.375rem;
-	border: 1px solid var(--accent);
+	border: 1px solid var(--rule);
 	border-radius: 8px;
 	background: transparent;
 	font-weight: 700;
@@ -344,7 +340,6 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 .chip {
 	flex: none;
 	max-width: 100%;
-	border-left: 1px solid var(--rule);	/* the same thin border all around */
 	border-radius: 1.625rem;	/* half the height: a pill */
 	text-align: left;
 	color: var(--text);
@@ -380,6 +375,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 .range-bar { position: relative; text-decoration: none; }
 .range-bar:hover .range-segments { filter: brightness(1.3); }
 .range-bar:focus-visible { outline-offset: -3px; }
+.range-columns:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .range-segments { display: flex; overflow: hidden; span { flex: 1 1 0; min-width: 0; min-height: 0; background: var(--bar); } }
 .range-name { font-size: var(--small); font-weight: 600; line-height: 1.1; }
 .range-total { font-size: var(--small); font-weight: 700; line-height: 1; }
@@ -537,10 +533,20 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
    ========================================================================== */
 
 .chapter-topics > p { margin: .75rem 0 1rem; }
+/* Two kinds of link on one card: the topic, and its verses in this chapter. */
+.chapter-topics .ref {
+	gap: 0;
+	.ref-title:is(:hover, :active) { color: var(--accent); }
+	.ref-note a { display: inline-block; margin-inline: -.25rem; padding: .25rem; }	/* easier to tap */
+	a:not(:hover, :active) { text-decoration: none; }
+}
+/* One card a row on phones. */
+@media (max-width: 47.99rem) {
+	.chapter-topics .ref-grid { grid-template-columns: minmax(0, 1fr); }
+}
 
-/* 75ch is about 95 characters: letters are narrower than the zero that ch measures. */
+/* 75ch is just under 39rem wide in Source Serif 4. */
 .chapter-body .prose { width: 100%; max-width: 75ch; }
-.chapter-body > .steps { max-width: 47rem; }
 
 .section-rail { display: none; }
 
@@ -584,10 +590,11 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
    browsers frame the page, so a 1024px window leaves it a little less. */
 @media screen and (min-width: 62rem) {
 	.chapter-body {
-		&.has-topics { grid-template-columns: minmax(0, 47rem) minmax(13rem, 20rem); justify-content: space-between; }
-		&.has-sections.has-topics { grid-template-columns: 12rem minmax(0, 1fr) 13rem; }
+		&.has-topics { grid-template-columns: minmax(0, 39rem) minmax(13rem, 20rem); justify-content: space-between; }
+		&.has-sections.has-topics { grid-template-columns: 12rem minmax(0, 39rem) minmax(13rem, 1fr); }
 		&.has-topics > :not(.section-rail, .topic-rail) { grid-column: -3; }
 		> .topic-rail { grid-row: 1 / span 2; }
+		> .steps { max-width: 39rem; }	/* as wide as the text */
 	}
 	.topic-rail {
 		position: sticky;
@@ -617,7 +624,6 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 
 	> :first-child { margin-top: 0; }
 	p { margin: 0 0 1.25rem; }
-	h2, h3 { color: var(--reading-heading); }
 
 	h2 {
 		margin: 2.5rem 0 1rem;
@@ -659,7 +665,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	blockquote { margin: 0 0 1.25rem 1.5em; }
 	ul, ol { margin: 0 0 1.25rem; padding-left: 1.5em; }
 
-	/* Verses a reader followed a topic link to; see js/verse-highlight.js */
+	/* Verses a reader followed a topic link to, or chose on a topic card; see js/verse-highlight.js */
 	.verse.is-linked {
 		background: var(--mark);
 		-webkit-box-decoration-break: clone;
