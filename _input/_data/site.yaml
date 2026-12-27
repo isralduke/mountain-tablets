@@ -10,14 +10,6 @@ description: This project presents the Bible with topics and resources to help y
 section_title: Topics in this chapter
 section_message: Some readers may find these topics helpful for understanding the larger view of what the Bible says.
 home_heading: Follow one subject across all 66 books
-# Topics linked on the home page when JavaScript is off, by file name in
-# _input/topics/. With JavaScript, each load shows seven random topics.
+# Optional text under the home page chart.
 # home_topics_description: >-
-#  Books without a reference to the selected topic show as short lines. Each segment is one reference: point to it or tap it to read its note, and select it to open the verse. With a keyboard, use Tab to move between bars and the up and down arrow keys to move within one.
-home_topics:
-  - stars-constellations
-  - repentance-obedience-brings-blessing
-  - mountains-fall-on-us
-  - jesus-flips-tables
-  - book-of-life
-  - salvation-verses
+#  Each bar shows how many references the topic has in one book. Select a bar to go to that book’s first reference on the topic’s page. Books without a reference show as short lines.

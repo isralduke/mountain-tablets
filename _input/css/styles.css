@@ -18,17 +18,17 @@
 	--rule      : #CBD2DE;
 	--axis      : #6B7892;
 	--accent    : #14213A;	/* outlines, hovered links and cards */
-	--bar       : #F2B84B;	/* chart bars, in both modes */
+	--chart-bg  : var(--surface);	/* chart region: white, like the cards */
+	--bar       : #1849B5;	/* chart bars: the color of --link */
+	--bar-text  : #FFFFFF;	/* totals inside the bars */
 	--marker    : var(--text);	/* reading bar and current section */
 	--focus     : #1F4AA8;
 	--mark      : #F4EBD9;	/* highlighted verses */
-	--chip-on   : #F2B84B;
-	--chip-on-text: #14213A;
 }
 
 @media (prefers-color-scheme: dark) {
 	:root {
-		--marker    : var(--bar);
+		--marker    : var(--accent);
 		--bg        : #14213A;
 		--band      : #1E2C49;
 		--band-title: #D3D8DF;
@@ -41,7 +41,9 @@
 		--rule      : #38476A;
 		--axis      : #8593B3;
 		--accent    : #F2B84B;
-		--focus     : #D98E04;
+		--chart-bg  : color-mix(in srgb, var(--bg), black 10%);	/* darker than the page */
+		--bar       : #8AABF3;	/* the same blue, light enough to see */
+		--bar-text  : #0D1627;	/* white would be too faint on this blue */
 		--mark      : #38393D;
 	}
 }
@@ -303,7 +305,7 @@ mark { background: var(--mark); font-weight: 700; color: var(--reading); }
    ========================================================================== */
 
 /* Cards and topic buttons: verses, topics, books, chapters. */
-.ref, .book-grid a, .chapter-grid a, .chip {
+.ref, .book-grid a, .chapter-grid a, .range-title {
 	flex: 1;
 	min-width: 0;
 	display: flex;
@@ -314,10 +316,12 @@ mark { background: var(--mark); font-weight: 700; color: var(--reading); }
 	overflow-wrap: anywhere;
 }
 a.ref:hover, .book-grid a:hover, .chapter-grid a:hover, .step:hover, .resource-card:hover,
-.letter-index a:hover, .chip:hover { border-color: var(--accent); }
-.book-grid a:hover, .chip:hover { text-decoration: underline 2px; }
+.letter-index a:hover, .range-title:hover { border-color: var(--accent); }
+.book-grid a:hover, .range-title:hover { text-decoration: underline 2px; }
 
 .ref { flex-direction: column; gap: 4px; min-height: 4rem; padding: .75rem 1.125rem; }
+/* The reference that a chart bar led to */
+.ref[id] { scroll-margin-top: 4rem; &:target { outline: 2px solid var(--accent); } }
 .ref-title { font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--band-title); }
 a .ref-title, a.ref-title { color: var(--link, var(--band-title)); }
 a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resource-title { color: inherit; }	/* the hover color, below */
@@ -334,7 +338,7 @@ a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resour
 	margin-top: 1rem !important;
 	a { align-items: center; min-height: 4rem; padding: .75rem 1.125rem; font-size: 1.25rem; font-weight: 700; }
 }
-.book-grid a, .book-toggle button, .chip {
+.book-grid a, .book-toggle button, .range-title {
 	align-items: center;
 	min-height: 3.25rem;
 	padding: .375rem 1.125rem;
@@ -375,7 +379,7 @@ a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resour
 /* --- Collapsible lists; see js/disclosure.js ----------------------------- */
 
 .js [data-collapsible]:not([data-open]) [data-extra] { display: none; }
-html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
+html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 
 .toggle-button {
 	display: inline-flex;
@@ -424,58 +428,44 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	.page-lede { max-width: 62ch; margin: 0; }
 }
 
-.range-topics { display: flex; flex-wrap: wrap; gap: 10px; }
-/* Keep the no-script links from flashing before the random topics replace them. */
-.js .range-topics:not([data-ready]) { visibility: hidden; }
-.chip {
+/* .range-title links to the selected topic, inside the chart's frame. */
+.range-title {
+	display: inline-flex;
 	flex: none;
+	gap: 10px;
 	max-width: 100%;
 	border-radius: 1.625rem;	/* half the height: a pill */
 	text-align: left;
 	color: var(--link, var(--text));
-	&[aria-pressed="true"] {
-		padding: calc(.375rem - 1px) calc(1.125rem - 1px);	/* offsets the wider border, so nothing shifts */
-		border: 2px solid var(--accent);
-		background: var(--chip-on);
-		color: var(--chip-on-text);
-	}
+	svg { flex: none; }
 }
-.range-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1rem; }
-.shuffle, .all-topics, .range-title {
+/* Small buttons under the selected topic, inside the chart's frame */
+.range-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.shuffle, .all-topics {
 	display: inline-flex;
 	align-items: center;
-	gap: 10px;
-	min-height: 2.75rem;
-	padding: .5rem 1.125rem;
+	gap: 6px;
+	min-height: 2.25rem;
+	padding: .25rem .75rem;
 	border: 1px dashed var(--link, var(--accent));
 	border-radius: 8px;
-	background: var(--bg);
-	font-size: 1rem;
+	background: var(--chart-bg);
+	font-size: var(--small);
 	font-weight: 600;
 	text-decoration: none;
 	color: var(--link, var(--text));
 	&:hover { background: var(--surface); }
 }
-.all-topics, .range-title { border-style: solid; }
 
 /* The home page chart's frame also holds the selected topic. */
 .range-panel {
-	margin-top: 1.75rem;
 	border: 1px solid var(--rule);
 	border-radius: 8px;
+	background: var(--chart-bg);
 	.range-chart { margin-top: 0; }
 	.range-columns, .range-rows { border: 0; }
 }
 .range-summary { padding: 1rem 1rem 0; p { margin: 8px 0 0; font-size: var(--small); } }
-/* A button with its text and background colors swapped. */
-.range-title {
-	border-radius: 1.625rem;	/* a pill, like .chip */
-	border-color: var(--link, var(--band-title));
-	background: var(--link, var(--band-title));
-	color: var(--bg);
-	&:is(:hover, :active) { border-color: var(--accent); background: var(--accent); }
-	svg { flex: none; }
-}
 .range-note { margin: 1rem 0 0; scroll-margin-top: 1.5rem; &:focus { outline: none; } }
 
 /* The chart's first Tab stop; it shows only while focused. */
@@ -493,65 +483,49 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	&:not(:focus) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-.range-chart { position: relative; container-type: inline-size; margin-top: 1rem; }
-.range-columns, .range-rows { padding: 1rem; border: 1px solid var(--rule); border-radius: 8px; }
-/* One reference: a square, the same size in every chart. Its focus ring sits on the
-   bar color, so it is dark in both modes. */
-.range-segment { position: relative; display: block; flex: none; width: 1.5rem; height: 1.5rem; background: var(--bar); }
-.range-segment:is(:hover, .is-shown) { filter: brightness(1.3); }
-.range-segment:focus-visible { outline: 3px solid var(--chip-on-text); outline-offset: -3px; }
-/* Colored like .range-title. */
-.range-tooltip {
-	position: absolute;
-	z-index: 2;
-	width: max-content;
-	max-width: min(22rem, 100%);
-	padding: .5rem 1.125rem;
-	border-radius: 1.375rem;
-	background: var(--link, var(--band-title));
-	color: var(--bg);
-	line-height: 1.4;
-	overflow-wrap: break-word;
-
-	/* The tail that points at the segment; see placeTooltip in js/topic-range.js.
-	   It grows from a sharper corner, or from the top or bottom edge. */
-	&::after { content: ""; position: absolute; width: 20px; height: 20px; background: inherit; }
-	&[data-tail="bottom-left"] { border-bottom-left-radius: 4px; &::after { left: -8px; bottom: -8px; clip-path: polygon(0 100%, 8px 0, 20px 12px); } }
-	&[data-tail="bottom-right"] { border-bottom-right-radius: 4px; &::after { right: -8px; bottom: -8px; clip-path: polygon(100% 100%, 12px 0, 0 12px); } }
-	&[data-tail="top-left"] { border-top-left-radius: 4px; &::after { left: -8px; top: -8px; clip-path: polygon(0 0, 8px 100%, 20px 8px); } }
-	&[data-tail="top-right"] { border-top-right-radius: 4px; &::after { right: -8px; top: -8px; clip-path: polygon(100% 0, 12px 100%, 0 8px); } }
-	&[data-tail$="-edge"]::after { left: calc(var(--tail-x) - 8px); width: 16px; height: 9px; }
-	&[data-tail="bottom-edge"]::after { bottom: -8px; clip-path: polygon(0 0, 100% 0, 50% 100%); }
-	&[data-tail="top-edge"]::after { top: -8px; clip-path: polygon(0 100%, 100% 100%, 50% 0); }
+.range-chart { container-type: inline-size; margin-top: 1rem; }
+.range-columns, .range-rows { padding: 1rem; border: 1px solid var(--rule); border-radius: 8px; background: var(--chart-bg); }
+/* One bar, 1.5rem thick. The topic's longest bar is 1.5rem for each reference, or
+   as long as the chart allows. The rest are in proportion to it, but never shorter
+   than 1.5rem. The total is inside, at the end that stands on the axis. */
+.range-fill {
+	position: relative;
+	display: flex;
+	justify-content: center;
+	width: 1.5rem;
+	height: 1.5rem;
+	background: var(--bar);
+	color: var(--bar-text);
+	text-decoration: none;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;	/* or the total prints white on white */
 }
-.range-columns:focus-visible, .range-rows:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.range-fill:hover { background: var(--accent); }
+.range-fill:focus-visible { z-index: 2; outline: 3px solid var(--focus); outline-offset: 2px; }
 .range-name { font-size: var(--small); font-weight: 600; line-height: 1.1; }
-.range-total { font-size: var(--small); font-weight: 700; line-height: 1; }
+.range-total { font-size: var(--small); font-weight: 700; line-height: 1.5rem; }
 .range-label { margin: 0; font-size: var(--small); white-space: nowrap; }
 
-/* Wide: one column per book. As tall as its longest bar, within limits; past
-   them it scrolls, starting at the bottom because its direction is reversed. */
+/* Wide: one column per book. As tall as its longest bar, within limits; the bars
+   shrink to fit. It scrolls sideways when the books need more room. */
 .range-columns {
-	--label-height: 2.5rem;	/* testament names */
 	--name-height: 2.375rem;	/* book names, with the axis above them */
 	display: flex;
-	flex-direction: column-reverse;
+	flex-direction: column;
 	min-height: 15rem;
-	max-height: 62.5cqi;	/* 5/8 of the chart's width */
+	max-height: min(62.5cqi, 32.5rem);	/* 5/8 of the chart's width, up to 520px */
 	padding: 0;
-	overflow: auto;
-	scroll-padding: 2rem 1rem calc(var(--label-height) + var(--name-height) + .25rem);
+	overflow: auto hidden;
+	scroll-padding-inline: 1rem;
 
-	.range-testaments { flex: 1 0 auto; display: flex; gap: 1rem; min-width: min-content; padding: 1rem 1rem 0; }
+	/* Every level can shrink, down to the bars. */
+	.range-testaments { flex: 1 1 auto; display: flex; gap: 1rem; min-width: min-content; min-height: 0; padding: 1rem 1rem 0; }
 	/* The testament with more empty books takes more of the spare width. */
-	.range-testament { flex: var(--empty) 1 auto; display: flex; flex-direction: column-reverse; }
-	.range-bars { flex: 1 0 auto; display: flex; gap: 2px; }
-	.range-bar { flex: none; width: 1.875rem; display: flex; flex-direction: column-reverse; }
-	/* The names and the axis stay in view while the bars scroll behind them. */
-	.range-label, .range-name, .range-empty { position: sticky; z-index: 1; background: var(--bg); }
-	.range-label { bottom: 0; height: var(--label-height); padding-top: 6px; }
+	.range-testament { flex: var(--empty) 1 auto; display: flex; flex-direction: column-reverse; min-height: 0; }
+	.range-bars { flex: 1 1 auto; display: flex; gap: 2px; min-height: 0; }
+	.range-bar { flex: none; width: 1.875rem; display: flex; flex-direction: column-reverse; min-height: 0; }
+	.range-label { flex: none; height: 2.5rem; padding-top: 6px; }
 	.range-name {
-		bottom: var(--label-height);
 		flex: none;
 		display: grid;
 		place-items: center;
@@ -559,26 +533,21 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 		border-top: 2px solid var(--axis);
 		text-align: center;
 	}
-	.range-track {
-		flex: 1 0 auto;
-		display: flex;
-		flex-direction: column-reverse;
-		align-items: center;
-		gap: 6px;
-	}
-	.range-segments {
-		flex: none;
-		display: flex;
-		flex-direction: column-reverse;	/* the first reference is at the bottom */
-		gap: 2px;
-		overflow: hidden;
+	/* As tall as the longest bar, in every column */
+	.range-track { position: relative; flex: 0 1 calc(var(--most) * 1.5rem); min-height: 0; }
+	.range-fill {
+		position: absolute;
+		bottom: 0;
+		left: calc(50% - .75rem);
+		align-items: flex-end;
+		height: calc(100% * var(--count) / var(--most));
+		min-height: 1.5rem;
 		border-radius: 4px 4px 0 0;
 	}
 	.range-empty {
 		flex: 1 1 0;
 		min-width: 3px;
 		align-self: flex-end;
-		bottom: calc(var(--label-height) + var(--name-height) - 2px);
 		height: 14px;
 		margin-bottom: calc(var(--name-height) - 2px);
 		border-bottom: 2px solid var(--axis);
@@ -587,16 +556,17 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 }
 
 /* Narrow: one row per book. Long charts scroll; the limit is 8/5 of the width,
-   the wide layout's shape turned upright, and always less than the screen. */
+   the wide layout's shape turned upright, up to the same 32.5rem, and always less
+   than the screen. */
 .range-rows {
 	display: none;
-	max-height: min(160cqi, 70svh);
+	max-height: min(160cqi, 70svh, 32.5rem);
 	padding: 0;
 	overflow: auto;
 	scroll-padding-block: 3rem 1rem;
 	.range-testaments { padding: 0 1rem 1rem; }
 	/* Stays in view while its books scroll behind it. */
-	.range-label { position: sticky; top: 0; z-index: 1; padding-block: 1rem .5rem; background: var(--bg); font-weight: 600; }
+	.range-label { position: sticky; top: 0; z-index: 1; padding-block: 1rem .5rem; background: var(--chart-bg); font-weight: 600; }
 	.range-bars { display: flex; flex-direction: column; }
 	.range-bar { display: flex; align-items: center; gap: 8px; min-height: 32px; }
 	.range-name { flex: none; width: 46px; }
@@ -605,16 +575,16 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 		min-width: 0;
 		align-self: stretch;
 		display: flex;
-		flex-wrap: wrap;	/* long bars continue on the next line */
 		align-items: center;
-		align-content: center;
-		gap: 2px;
-		padding-block: 4px;	/* keeps wrapped bars apart */
 		border-left: 2px solid var(--axis);
 	}
-	.range-segments { display: contents; }
-	.range-segment:last-child { border-radius: 0 4px 4px 0; }
-	.range-total { margin-left: 4px; }
+	.range-fill {
+		justify-content: flex-start;
+		width: min(var(--count) * 1.5rem, 100% * var(--count) / var(--most));
+		min-width: 1.5rem;
+		border-radius: 0 4px 4px 0;
+	}
+	.range-total { width: 1.5rem; text-align: center; }
 	.range-empty {
 		height: 6px;
 		margin-left: 54px;
@@ -626,14 +596,16 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	.range-columns { display: none; }
 	.range-rows { display: block; }
 }
-/* Phones held sideways: the whole frame fits on the screen. On the home page the
-   frame also holds the topic, which shares one line with its count here. */
+/* Phones held sideways: the chart is at most 15rem tall, and the whole frame fits
+   on the screen. On the home page the frame also holds the topic, its buttons, and
+   its count, side by side here, and the chart takes the height they leave. */
 @media (orientation: landscape) and (max-height: 30rem) {
-	.range-chart { --chart-limit: calc(100svh - 2rem); }
-	.range-panel .range-chart { --chart-limit: calc(100svh - 6.5rem); }
-	.range-columns { min-height: min(15rem, var(--chart-limit)); max-height: min(62.5cqi, var(--chart-limit)); }
-	.range-rows { max-height: var(--chart-limit); }
+	.range-columns, .range-rows { min-height: 0; max-height: min(15rem, 100svh - 2rem); }
+	.range-panel, .range-panel .range-chart { display: flex; flex-direction: column; }
+	.range-panel { max-height: calc(100svh - 2rem); }
+	.range-panel .range-chart { min-height: 0; }
 	.range-summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0 1rem; padding-bottom: .5rem; p { margin: 0; } }
+	.range-actions { margin: 0; }
 }
 
 .home-books {
@@ -881,9 +853,8 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 }
 
 /* Buttons and topic, verse, and resource cards take the accent color when hovered or
-   pressed: dark blue in light mode, gold in dark mode. The selected topic is
-   filled with gold in both, so its text stays dark. */
-:is(.chip:not([aria-pressed="true"]), .shuffle, .all-topics, .toggle-button, .book-toggle button, .step,
+   pressed: dark blue in light mode, gold in dark mode. */
+:is(.range-title, .shuffle, .all-topics, .toggle-button, .book-toggle button, .step,
 	a.ref, .resource-card):is(:hover, :active) {
 	border-color: var(--accent);
 	color: var(--accent);
@@ -891,16 +862,15 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 
 /* Text links take the accent color too; the underline keeps its normal weight.
    Links that look like buttons or cards, and the chart's bars, are left out. */
-a:not(.range-segment, .range-title, .skip-link, .chip, .step, .resource-card, .book-grid a, .chapter-grid a, .letter-index a):is(:hover, :active) {
+a:not(.range-fill, .range-title, .skip-link, .step, .resource-card, .book-grid a, .chapter-grid a, .letter-index a):is(:hover, :active) {
 	color: var(--accent);
 }
 .site-name:is(:hover, :active) { text-decoration: underline; }
 
 @media print {
 	.site-header, .masthead, .page-title { background: none; box-shadow: none; color: inherit; }
-	.skip-link, .scroll-progress, .section-list, .site-header nav, .site-search, .steps, .letter-index, .range-actions, .range-tooltip, .chart-skip, [data-toggle] { display: none; }
+	.skip-link, .scroll-progress, .section-list, .site-header nav, .site-search, .steps, .letter-index, .range-actions, .chart-skip, [data-toggle] { display: none; }
 	.range-columns, .range-rows { max-height: none; }
-	.range-title { background: none; color: inherit; }	/* browsers leave out backgrounds */
 	.js [data-collapsible]:not([data-open]) [data-extra] { display: revert; }
 	.js [data-collapsible]:not([data-open]) .ref-group[data-extra] { display: flex; }
 }

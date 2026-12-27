@@ -69,9 +69,10 @@ The home page opens with a chart of how often one topic refers to each book.
 [`topicRange`](./lib/topicVerses.js) embeds its data in the page and
 [`topic-range.js`](./_input/js/topic-range.js) draws it: columns on wide screens,
 rows on narrow ones. Each distinct passage counts once, including the targets of
-directed references. A bar links to the first passage the topic lists in that
-book. Each page load offers seven random topics, and a button swaps in seven more.
-Without JavaScript, the topics in `home_topics` in site data are plain links.
+directed references. Each bar is one link, to the first card for that book on
+the topic's page, which has the book's folder name as its id; the page opens the
+list that holds it. Each page load shows a random topic, and a button picks another. Without
+JavaScript, the chart is hidden.
 The optional `home_topics_description` in site data supplies the chart guidance;
 the home page appends the total topic count. Missing, empty, or whitespace-only
 values omit the paragraph, and the chart skip link leads to the books instead.

@@ -6,12 +6,11 @@ const { processHeadings } = require("./lib/headings.js");
 const { typesetChapter } = require("./lib/typeset.js");
 const {
   resolveVerseRef,
-  groupVerses,
   normalizeVerseEntry,
 } = require("./lib/verseRefs.js");
 const {
   uniqueReferences,
-  versesByBook,
+  topicVerseGroups,
   homeChartTopics,
   topicRange,
   mergeVerses,
@@ -72,15 +71,12 @@ module.exports = function(eleventyConfig) {
     }
   });
 
-  // Validates and prepares the ordered named groups for topic.njk.
-  eleventyConfig.addFilter("groupVerses", groupVerses);
-
   // Normalizes one verses: list item - a plain reference string, or an
   // { ref, note, targets? } object - preserving optional directed targets.
   eleventyConfig.addFilter("normalizeVerseEntry", normalizeVerseEntry);
 
   // Topic verses grouped by book, counted, and charted; see lib/topicVerses.js.
-  eleventyConfig.addFilter("versesByBook", versesByBook);
+  eleventyConfig.addFilter("topicVerseGroups", (...args) => topicVerseGroups(...args).groups);
   eleventyConfig.addFilter("homeChartTopics", homeChartTopics);
   eleventyConfig.addFilter("topicRange", topicRange);
   eleventyConfig.addFilter("mergeVerses", mergeVerses);

@@ -3,15 +3,12 @@ layout: _base.njk
 ---
 
 {% set groupTitles = site.group_titles %}
-{% set verseGroups = [] %}
+{% set verseGroups = verses | topicVerseGroups(page.inputPath, books, collections) %}
 {% set hasKeyVerses = false %}
 {% set hasChart = false %}
-{% for g in verses | groupVerses(page.inputPath) %}
-	{% if g.refs.length %}
-		{% set verseGroups = (verseGroups.push({ name: g.group, verses: g.refs | versesByBook(books, collections) }), verseGroups) %}
-		{% if g.group == "key_verses" %}{% set hasKeyVerses = true %}{% endif %}
-		{% if g.group == "all_verses" and (g.refs | versesByBook(books, collections)).bookCount %}{% set hasChart = true %}{% endif %}
-	{% endif %}
+{% for g in verseGroups %}
+	{% if g.name == "key_verses" %}{% set hasKeyVerses = true %}{% endif %}
+	{% if g.name == "all_verses" and g.verses.bookCount %}{% set hasChart = true %}{% endif %}
 {% endfor %}
 
 <main id="main-content" tabindex="-1">
@@ -46,7 +43,7 @@ layout: _base.njk
 				<a class="chart-skip" href="#after-chart">Skip bar chart</a>
 				<div class="range-chart" data-range-chart></div>
 			</div>
-			<p class="range-note" id="after-chart" tabindex="-1">Books without a reference to this topic show as short lines. Each segment is one reference: point to it or tap it to read its note, and select it to open the verse. With a keyboard, use Tab to move between bars and the up and down arrow keys to move within one.</p>
+			<p class="range-note" id="after-chart" tabindex="-1">Each bar shows how many references this topic has in one book. Select a bar to go to that book’s first reference on this page. Books without a reference show as short lines.</p>
 		</div>
 		<script type="application/json" data-range-data>{{ [{ url: page.url, inputPath: page.inputPath, data: { title: title, verses: verses } }] | topicRange(books, collections) | scriptJson | safe }}</script>
 	</section>
@@ -82,11 +79,12 @@ layout: _base.njk
 				<ul class="ref-grid" role="list">
 					{% for item in book.items %}
 					<li>
-						{# Links cannot nest, so an entry with its own targets is a plain card. #}
+						{# Links cannot nest, so an entry with its own targets is a plain card.
+						   The first reference to each book has an id, which the chart links to. #}
 						{% if item.url and not item.targets.length %}
-						<a class="ref" href="{{ item.url }}"><span class="ref-title"><span class="visually-hidden">{{ book.title }} </span>{{ item.label }}</span>{% if item.note %}<span class="ref-note">{{ item.note }}</span>{% endif %}</a>
+						<a class="ref"{% if item.id %} id="{{ item.id }}"{% endif %} href="{{ item.url }}"><span class="ref-title"><span class="visually-hidden">{{ book.title }} </span>{{ item.label }}</span>{% if item.note %}<span class="ref-note">{{ item.note }}</span>{% endif %}</a>
 						{% else %}
-						<div class="ref">
+						<div class="ref"{% if item.id %} id="{{ item.id }}" tabindex="-1"{% endif %}>
 							<span class="ref-title">{% if item.url %}<a href="{{ item.url }}"><span class="visually-hidden">{{ book.title }} </span>{{ item.label }}</a>{% else %}{{ item.label }}{% endif %}</span>
 							{% if item.note %}<span class="ref-note">{{ item.note }}</span>{% endif %}
 							{% if item.targets.length %}

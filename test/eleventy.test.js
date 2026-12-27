@@ -198,7 +198,12 @@ test("a topic page charts its own verses above key verses and all verses", () =>
   assert(chart > 0 && chart < html.indexOf('id="verses-1-heading"'));
   const data = JSON.parse(html.match(/data-range-data>([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(data.topics, [{ title: "Example", url: "/topics/example/",
-    books: [[2, [["01/", "1:5-6"], ["01/", "1:2"]]], [40, [["01/", "1:1"]]]] }]);
+    books: [[2, 2, "exodus"], [40, 1, "matthew"]] }]);
+  // Each bar links to the book's first reference in All Verses, by its id.
+  const [key, all] = html.split('<section class="verse-group"').slice(1);
+  assert.doesNotMatch(key, /class="ref" id=/);
+  assert.match(all, /class="ref" id="exodus" href="\/books\/exodus\/01\/#1:2"/);
+  assert.match(all, /class="ref" id="matthew" href/);
   // The skip link comes before the chart and leads to the text after it.
   assert.match(html, /href="#after-chart">Skip bar chart<\/a>\s*<div class="range-chart"[\s\S]*?id="after-chart" tabindex="-1"/);
   assert.match(html, /<script src="\/js\/topic-range\.js\?v=[a-f0-9]{12}" defer>/);
@@ -218,8 +223,11 @@ test("verse cards keep unresolved references and directed targets without nestin
   const html = topicPage([{ all_verses: [
     { ref: "Matthew 1:1", note: "Quotes", targets: [{ ref: "Genesis 1:1" }] }, "Unknown 1:1",
   ] }]);
-  assert.match(html, /<div class="ref">[\s\S]*?1:1<\/a>[\s\S]*?references <a href="\/books\/genesis\/01\/#1:1">Genesis 1:1<\/a>/);
+  assert.match(html, /<div class="ref" id="matthew" tabindex="-1">[\s\S]*?1:1<\/a>[\s\S]*?references <a href="\/books\/genesis\/01\/#1:1">Genesis 1:1<\/a>/);
   assert.match(html, /Other references[\s\S]*Unknown 1:1/);
+  // Genesis is only a target here, so its bar links to the entry that names it.
+  const data = JSON.parse(html.match(/data-range-data>([\s\S]*?)<\/script>/)[1]);
+  assert.deepEqual(data.topics[0].books, [[1, 1, "matthew"], [40, 1, "matthew"]]);
   for (const [, body] of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) assert.doesNotMatch(body, /<a\b/);
 });
 
@@ -487,7 +495,7 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   const noted = (...refs) => refs.map(ref => ({ ref, note: "A note" }));
   // The chart's explanation is optional, so this does not depend on site.yaml.
   const topicsData = {
-    site: { home_topics: ["beta", "missing"], home_topics_description: "About the chart." },
+    site: { home_topics_description: "About the chart." },
     books: [
       { order: 1, title: "Genesis", tag: "genesis", folder: "01-genesis" },
       { order: 40, title: "Matthew", tag: "matthew", folder: "40-matthew" },
@@ -516,7 +524,6 @@ test("the homepage identifies book indexes by layout rather than filename or pat
     },
   };
   const topicsHtml = environment.renderString(layout, topicsData);
-  assert.deepEqual([...topicsHtml.matchAll(/class="chip" href="([^"]+)"/g)].map(match => match[1]), ["/topics/beta/"]);
   assert.match(topicsHtml, /<p class="range-note" id="after-chart" tabindex="-1">About the chart\. There are/);
   assert.match(topicsHtml, /href="#after-chart">Skip bar chart<\/a>/);
   assert.match(topicsHtml, /There are 3 topics in all/);
@@ -525,23 +532,22 @@ test("the homepage identifies book indexes by layout rather than filename or pat
       ...topicsData, site: { ...topicsData.site, home_topics_description: description },
     });
     assert.doesNotMatch(withoutDescription, /class="range-note"|id="after-chart"|There are 3 topics in all/);
-    assert.match(withoutDescription, /href="#books">Skip bar chart<\/a>/);
-    assert.match(withoutDescription, /id="books" tabindex="-1"/);
+    assert.match(withoutDescription, /href="#books">Skip bar chart<\/a>[\s\S]*id="books" tabindex="-1"/);
   }
   const escapedDescription = environment.renderString(layout, {
     ...topicsData, site: { ...topicsData.site, home_topics_description: "  Read <notes> & references.  " },
   });
   assert.match(escapedDescription, /tabindex="-1">Read &lt;notes&gt; &amp; references\. There are 3 topics in all\.<\/p>/);
   const data = JSON.parse(topicsHtml.match(/data-range-data>([\s\S]*?)<\/script>/)[1]);
-  // Each passage counts once, in the order listed, with its note.
+  // Each passage counts once.
   assert.deepEqual(data.topics.find(topic => topic.title === "Beta").books,
-    [[1, [["01/", "1:5", "Light"], ["01/", "1:1"], ["01/", "1:2", "A note"]]],
-      [40, [["01/", "1:1", "A note"], ["01/", "1:2", "A note"]]]]);
+    [[1, 3, "01-genesis"], [40, 2, "40-matthew"]]);
   // The chart offers only topics with two noted references in each testament.
   assert(!data.topics.some(topic => topic.title === "Gamma"));
   assert(data.topics.some(topic => topic.title === "</script>"));
   assert.equal([...topicsHtml.matchAll(/<li data-extra>/g)].length, 2);
-  assert.match(topicsHtml, /Show seven random topics<\/button>\s*<a class="all-topics" href="\/topics\/">Go to all Topics<\/a>/);
+  // In the frame, two small buttons under the topic.
+  assert.match(topicsHtml, /data-range-title>[\s\S]*Random Topic<\/button>\s*<a class="all-topics" href="\/topics\/">All Topics<\/a>[\s\S]*data-range-chart>/);
   assert.match(topicsHtml, /aria-controls="old-testament-books"[^>]*>Show all 9<\/button>/);
 });
 
