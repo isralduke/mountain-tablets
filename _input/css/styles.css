@@ -149,7 +149,7 @@ html:not(.js) .scroll-progress { display: none; }
 .site-footer {
 	margin-top: 2rem;
 	padding-top: 1.5rem;
-	border-top: 1rem solid var(--track);	/* like the scroll bar track */
+	border-top: .5rem solid var(--track);	/* as thick as the scroll bar track */
 	gap: 1.75rem;
 	p { margin: 0; }
 }
@@ -434,7 +434,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	}
 }
 .range-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 1rem; }
-.shuffle, .all-topics {
+.shuffle, .all-topics, .range-title {
 	display: inline-flex;
 	align-items: center;
 	gap: 10px;
@@ -449,8 +449,26 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	color: var(--text);
 	&:hover { background: var(--surface); }
 }
-.all-topics { border-style: solid; }
-.range-summary { margin-top: 1.75rem; p { margin: 4px 0 0; font-size: var(--small); } }
+.all-topics, .range-title { border-style: solid; }
+
+/* The home page chart's frame also holds the selected topic. */
+.range-panel {
+	margin-top: 1.75rem;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	.range-chart { margin-top: 0; }
+	.range-columns, .range-rows { border: 0; }
+}
+.range-summary { padding: 1rem 1rem 0; p { margin: 8px 0 0; font-size: var(--small); } }
+/* A button with its text and background colors swapped. */
+.range-title {
+	border-radius: 1.625rem;	/* a pill, like .chip */
+	border-color: var(--band-title);
+	background: var(--band-title);
+	color: var(--bg);
+	&:is(:hover, :active) { border-color: var(--accent); background: var(--accent); }
+	svg { flex: none; }
+}
 .range-note { margin: 1rem 0 0; }
 
 .range-chart { container-type: inline-size; margin-top: 1rem; }
@@ -793,7 +811,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 
 /* Text links take the accent color too; the underline keeps its normal weight.
    Links that look like buttons or cards, and the chart's bars, are left out. */
-a:not(.range-bar, .skip-link, .chip, .step, .resource-card, .book-grid a, .chapter-grid a, .letter-index a):is(:hover, :active) {
+a:not(.range-bar, .range-title, .skip-link, .chip, .step, .resource-card, .book-grid a, .chapter-grid a, .letter-index a):is(:hover, :active) {
 	color: var(--accent);
 }
 .site-name:is(:hover, :active) { text-decoration: underline; }
@@ -801,6 +819,7 @@ a:not(.range-bar, .skip-link, .chip, .step, .resource-card, .book-grid a, .chapt
 @media print {
 	.site-header, .masthead, .page-title { background: none; box-shadow: none; color: inherit; }
 	.skip-link, .scroll-progress, .section-list, .site-header nav, .site-search, .steps, .letter-index, .range-actions, [data-toggle] { display: none; }
+	.range-title { background: none; color: inherit; }	/* browsers leave out backgrounds */
 	.js [data-collapsible]:not([data-open]) [data-extra] { display: revert; }
 	.js [data-collapsible]:not([data-open]) .ref-group[data-extra] { display: flex; }
 }

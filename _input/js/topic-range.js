@@ -82,7 +82,7 @@ function select(topic) {
   const largest = Math.max(1, ...totals);
 
   if (title) {
-    title.textContent = topic.title;
+    title.querySelector("span").textContent = topic.title;
     title.href = topic.url;
   }
   count.textContent = `${plural(totals.reduce((sum, total) => sum + total, 0), "reference")} in ${plural(rows.size, "book")}.`;
