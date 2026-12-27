@@ -434,6 +434,7 @@ test("chapter navigation places the book index at zero and chapters at their fil
       } : callback);
     },
     addPassthroughCopy() {},
+    on() {},
   });
 
   const booksData = require("../_input/_data/books.js");

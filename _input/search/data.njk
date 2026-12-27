@@ -1,0 +1,5 @@
+---
+permalink: /search/data.json
+eleventyExcludeFromCollections: true
+---
+{"topics":{{ collections.topic | onlyTopics | searchTopics(books, collections) | dump | safe }},"books":{{ books | searchBooks(collections) | dump | safe }}}

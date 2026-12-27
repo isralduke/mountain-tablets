@@ -1,6 +1,7 @@
 # Search with Pagefind: research and plan
 
-Status: research only. Nothing is installed or implemented.
+Status: implemented December 26, 2026; see the Search section of [readme.md](./readme.md).
+The notes below are the original research.
 Written: December 24, 2026. Latest Pagefind version at the time: 1.6.0.
 
 ## Goal

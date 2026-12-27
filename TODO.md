@@ -28,3 +28,15 @@ prevent changes that fail the checks from being merged into `main`.
 Start with the existing tests and build; browser-testing tools are not required
 for the initial merge gate. This checks proposed changes without automatically
 publishing the site.
+
+## Search
+
+Built with Pagefind and topic `keywords`; see the Search section of
+[readme.md](./readme.md).
+
+- [ ] Add `keywords` to more topics. Only Divination has them so far; other
+  topics are found by title and text.
+- [ ] Settle the keyword format. A comma-separated line and a list with one word
+  or phrase per line both work.
+- [ ] Generate Divination's "Other words used to create this list" sentence from
+  its keywords, so the words are kept in one place.

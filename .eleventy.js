@@ -12,9 +12,11 @@ const {
 const {
   uniqueReferences,
   versesByBook,
+  homeChartTopics,
   topicRange,
   mergeVerses,
 } = require("./lib/topicVerses.js");
+const { buildSearchIndex, searchTopics, searchBooks } = require("./lib/search.js");
 const { siteName, faviconPath } = require("./lib/favicons.js");
 
 module.exports = function(eleventyConfig) {
@@ -79,12 +81,18 @@ module.exports = function(eleventyConfig) {
 
   // Topic verses grouped by book, counted, and charted; see lib/topicVerses.js.
   eleventyConfig.addFilter("versesByBook", versesByBook);
+  eleventyConfig.addFilter("homeChartTopics", homeChartTopics);
   eleventyConfig.addFilter("topicRange", topicRange);
   eleventyConfig.addFilter("mergeVerses", mergeVerses);
   eleventyConfig.addFilter("referenceCount", (verses, source) => uniqueReferences(verses, source).length);
 
   // "1 verse", "2 verses"
   eleventyConfig.addFilter("plural", (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`);
+
+  // Every topic with its keywords and verses, and every book with its
+  // chapters, for js/search.js.
+  eleventyConfig.addFilter("searchTopics", searchTopics);
+  eleventyConfig.addFilter("searchBooks", searchBooks);
 
   // JSON that is safe inside a <script type="application/json"> element.
   eleventyConfig.addFilter("scriptJson", value => JSON.stringify(value).replace(/</g, "\\u003c"));
@@ -166,6 +174,16 @@ module.exports = function(eleventyConfig) {
 
   eleventyConfig.addFilter("processHeadings", processHeadings);
   eleventyConfig.addFilter("typesetChapter", typesetChapter);
+
+  // Search index of the finished pages. While serving, it is made once at the
+  // start, so restart the server to search later edits.
+  let indexed = false;
+  eleventyConfig.on("eleventy.after", async ({ directories, runMode, outputMode }) => {
+    if (outputMode !== "fs") return;
+    if (runMode !== "build" && indexed) return;
+    indexed = true;
+    await buildSearchIndex(directories.output);
+  });
 
   eleventyConfig.addPassthroughCopy("./_input/css/");
   eleventyConfig.addPassthroughCopy("./_input/images/");

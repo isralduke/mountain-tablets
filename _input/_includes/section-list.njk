@@ -1,6 +1,6 @@
 {# Sections in a closed box at the start of the text, on narrow screens. #}
 {% if hasSections %}
-<details class="section-list">
+<details class="section-list" data-pagefind-ignore>
 	<summary>{{ sectionsTitle }}</summary>
 	<ol role="list">
 		{% for heading in headings %}

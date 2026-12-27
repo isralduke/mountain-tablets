@@ -57,6 +57,28 @@ Icons go in [_input/images/favicons/](./_input/images/favicons/), one per site.
 Sites that refuse are listed, and their cards show a globe. To use your own icon,
 save it there under the site's name, such as `example.com.png`.
 
+## Search
+
+The search box on every page suggests seven results, and `/search/` lists all of
+them, in this order:
+
+1. A Bible reference, such as "John 3:16". A chapter or verse is shown alone.
+2. Topics whose title or `keywords` appear in the search, even inside a
+   sentence, with their verses, key verses first.
+3. Other topics that mention the words.
+4. Chapters of the Bible, each linked to its best matching verse.
+
+Give a topic keywords in its front matter, as one line or a list:
+
+```yaml
+keywords: divination, witchcraft, magic spells
+```
+
+[Pagefind](https://pagefind.app) indexes the finished pages at the end of
+`npm run build`. `npm run dev` does this once, when it starts, so restart it to
+search the text of later edits. The matching rules are in
+[_input/js/search.js](./_input/js/search.js).
+
 ## Build
 
 ```sh

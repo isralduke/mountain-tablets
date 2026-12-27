@@ -140,10 +140,10 @@ verses:
         note: Obedient get good things while disobedient get curses
         file: 23-isaiah/03
         fragment: '3:10'
-      - ref: Isaiah 33:14
+      - ref: Isaiah 33:15–16
         note: Stability is a result of obedience
         file: 23-isaiah/33
-        fragment: '33:14'
+        fragment: '33:15'
       - ref: Isaiah 51:1–23
         note: Hope for the obedient in a time of calamity
         file: 23-isaiah/51

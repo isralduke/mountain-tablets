@@ -95,7 +95,7 @@ ul[role="list"], ol[role="list"] { margin: 0; padding: 0; list-style: none; }
 	position: fixed;
 	top: 1rem;
 	left: 1rem;
-	z-index: 2;
+	z-index: 4;
 	padding: .75rem 1rem;
 	border: 1px solid currentColor;
 	border-radius: .5rem;
@@ -138,7 +138,7 @@ html:not(.js) .scroll-progress { display: none; }
 	gap: 0 1.75rem;
 }
 .site-header { justify-content: space-between; gap: 0 1rem; padding-block: .5rem; border-bottom: .0625rem solid var(--track); }
-.site-header a, .site-footer a { display: flex; align-items: center; min-height: 2.75rem; }
+.site-header > a, .site-header nav a, .site-footer a { display: flex; align-items: center; min-height: 2.75rem; }
 .site-header .site-name { font-size: 1.25rem; font-weight: 700; text-decoration: none; }
 /* Keeps the name and three links on one row on most phones. */
 @media (max-width: 30rem) {
@@ -183,6 +183,86 @@ html:not(.js) .scroll-progress { display: none; }
 }
 .page-meta { margin: 0; font-size: var(--small); }
 
+/* --- Search box and its suggestions; see js/search-box.js ----------------- */
+
+html:not(.js) .site-search { display: none; }
+.site-search {
+	position: relative;
+	z-index: 3;	/* suggestions cover the masthead and scroll bar */
+	flex: 1 0 100%;	/* a row of its own, under the site name and links */
+	display: flex;
+	gap: 10px;
+	margin-bottom: .5rem;
+	input, button {
+		min-height: 2.75rem;
+		border: 1px solid var(--text);
+		border-radius: 8px;
+		font-size: 1rem;
+		color: var(--text);
+	}
+	input {
+		flex: 1;
+		min-width: 0;
+		padding: .5rem 1.125rem;
+		background: var(--surface);
+		font-family: inherit;
+		font-feature-settings: inherit;
+		&::placeholder { color: var(--text); opacity: 1; }
+		&:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+	}
+	button {
+		padding: .5rem 1.125rem;
+		background: var(--bg);
+		font-weight: 600;
+		&:hover { background: var(--surface); }
+	}
+}
+
+.search-popup {
+	position: absolute;
+	top: calc(100% + .5rem);
+	inset-inline: 0;
+	max-height: max(12rem, calc(100vh - 8rem));
+	overflow-y: auto;
+	border: 1px solid var(--text);
+	border-radius: 8px;
+	background: var(--surface);
+	[role="option"] {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		align-items: baseline;
+		gap: 0 1rem;
+		min-height: 0;
+		padding: .5rem 1.125rem;
+		border-bottom: 1px solid var(--rule);
+		text-decoration: none;
+	}
+	.ref-title { font-size: 1rem; }
+	.search-kind { font-size: var(--small); text-align: right; }
+	.ref-note { grid-column: 1 / -1; }
+	[role="option"]:is([aria-selected="true"], :hover) {
+		background: var(--bg);
+		color: var(--accent);
+		.ref-title { color: inherit; text-decoration: underline 2px; text-underline-offset: 4px; }
+	}
+	[role="option"][aria-selected="true"] { outline: 3px solid var(--focus); outline-offset: -3px; }
+	/* Stays in view when the list has to scroll */
+	.search-all {
+		position: sticky;
+		bottom: 0;
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		padding: .5rem 1.125rem;
+		background: var(--surface);
+		font-weight: 700;
+	}
+	.search-all:focus-visible { outline-offset: -3px; }
+}
+
+/* Searched words in Bible text, colored like highlighted verses */
+mark { background: var(--mark); font-weight: 700; color: var(--reading); }
+
 .page-body {
 	padding-top: 2rem;
 	> :first-child { margin-top: 0; }
@@ -198,7 +278,15 @@ html:not(.js) .scroll-progress { display: none; }
 /* A band of the page, ruled off from the one above. */
 .page-section { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid var(--rule); }
 
-.chapter-list h2, .chapter-topics h2, .topic-resources h2, .chapter-resources h2, .topic-chart h2, .verse-group > h2, .range-summary h2 {
+.search-group + .search-group { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid var(--rule); }
+.search-group .ref-grid { margin-top: 1rem; }
+/* Bible text needs longer lines than a topic's name. */
+.search-passages {
+	grid-template-columns: repeat(auto-fill, minmax(max(min(280px, 100%), calc((100% - 20px) / 3)), 1fr));
+	.ref-note { font-size: 1rem; line-height: 1.5; }
+}
+
+.chapter-list h2, .chapter-topics h2, .search-group h2, .topic-resources h2, .chapter-resources h2, .topic-chart h2, .verse-group > h2, .range-summary h2 {
 	margin: 0;
 	font-weight: 700;
 	line-height: 1.25;
@@ -712,7 +800,7 @@ a:not(.range-bar, .skip-link, .chip, .step, .resource-card, .book-grid a, .chapt
 
 @media print {
 	.site-header, .masthead, .page-title { background: none; box-shadow: none; color: inherit; }
-	.skip-link, .scroll-progress, .section-list, .site-header nav, .steps, .letter-index, .range-actions, [data-toggle] { display: none; }
+	.skip-link, .scroll-progress, .section-list, .site-header nav, .site-search, .steps, .letter-index, .range-actions, [data-toggle] { display: none; }
 	.js [data-collapsible]:not([data-open]) [data-extra] { display: revert; }
 	.js [data-collapsible]:not([data-open]) .ref-group[data-extra] { display: flex; }
 }

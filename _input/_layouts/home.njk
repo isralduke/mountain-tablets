@@ -4,6 +4,7 @@ layout: _base.njk
 
 {% set sortedBooks = collections.all | byLayout("book.njk") | sort(false, false, 'data.order') %}
 {% set allTopics = collections.topic | onlyTopics %}
+{% set chartTopics = allTopics | homeChartTopics(books, collections) %}
 
 <main id="main-content" tabindex="-1">
 	<div class="masthead masthead-home">
@@ -16,7 +17,7 @@ layout: _base.njk
 
 	{# 1. Topic range chart. Without scripts, the topics are plain links;
 	   topic-range.js turns them into buttons and draws the chart. #}
-	{% if allTopics.length %}
+	{% if chartTopics.length %}
 	<section class="topic-range" aria-label="Topics across the books" data-topic-range>
 		<div class="range-topics" role="group" aria-label="Show a topic on the range" data-range-topics>
 			{% for slug in site.home_topics %}
@@ -39,7 +40,7 @@ layout: _base.njk
 			<div class="range-chart" data-range-chart></div>
 			<p class="range-note">Books without a reference to the selected topic show as short lines. Each segment is one reference. Select a bar to open the first verse the topic lists from that book. There are {{ allTopics.length }} topics in all.</p>
 		</div>
-		<script type="application/json" data-range-data>{{ allTopics | topicRange(books, collections) | scriptJson | safe }}</script>
+		<script type="application/json" data-range-data>{{ chartTopics | topicRange(books, collections) | scriptJson | safe }}</script>
 	</section>
 	{% endif %}
 
@@ -72,4 +73,4 @@ layout: _base.njk
 </main>
 
 <script src="{{ '/js/disclosure.js' | versionedAsset }}" defer></script>
-{% if allTopics.length %}<script src="{{ '/js/topic-range.js' | versionedAsset }}" defer></script>{% endif %}
+{% if chartTopics.length %}<script src="{{ '/js/topic-range.js' | versionedAsset }}" defer></script>{% endif %}

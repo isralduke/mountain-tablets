@@ -1,0 +1,21 @@
+---
+layout: _base.njk
+---
+
+<main id="main-content" tabindex="-1">
+	<div class="masthead">
+		<div>
+			<h1 class="page-title" data-search-title>{{ title }}</h1>
+			{% include "breadcrumbs.njk" %}
+		</div>
+		<p class="page-meta" role="status" data-search-count></p>
+	</div>
+	{% include "scroll-progress.njk" %}
+
+	{# Filled in by js/search-page.js from the ?q= in the address. #}
+	<div class="page-body" data-search-results>
+		<noscript><p>Search needs JavaScript. You can browse all <a href="/topics/">topics</a> or <a href="/#books">books</a> instead.</p></noscript>
+	</div>
+</main>
+
+<script src="{{ '/js/search-page.js' | versionedAsset }}" defer></script>

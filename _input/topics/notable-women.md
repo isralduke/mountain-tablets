@@ -5,11 +5,11 @@ verses:
   - key_verses: []
   - all_verses:
       - ref: Genesis 1:27
-        note: first woman, Eve
+        note: First woman, Eve
         file: 01-genesis/01
         fragment: '1:27'
       - ref: Genesis 1:27
-        note: women also made in God’s image
+        note: Women also made in God’s image
         file: 01-genesis/01
         fragment: '1:27'
       - ref: Genesis 2:24–25
@@ -117,7 +117,7 @@ verses:
         file: 17-esther/01
         fragment: '1:1'
       - ref: Psalms 68:11
-        note: women who spread God’s good news
+        note: Women who spread God’s good news
         file: 19-psalms/068
         fragment: '68:11'
       - ref: Proverbs 11:16
@@ -221,7 +221,7 @@ verses:
         file: 45-romans/16
         fragment: '16:3'
       - ref: Romans 16:6
-        note: Mary
+        note: Mary, a hard worker mentioned by Paul
         file: 45-romans/16
         fragment: '16:6'
       - ref: Romans 16:13

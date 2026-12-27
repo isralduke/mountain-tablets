@@ -1,0 +1,12 @@
+{# Search box on every page. js/search-box.js adds the list of suggestions;
+   submitting the form opens the results page. #}
+<form class="site-search" role="search" action="/search/" method="get" data-site-search>
+	<label class="visually-hidden" for="site-search">Search topics and the Bible</label>
+	<input type="search" id="site-search" name="q" autocomplete="on" enterkeyhint="search">
+	<button type="submit">Search</button>
+	<div class="search-popup" data-search-popup hidden>
+		<div id="search-suggestions" role="listbox" aria-label="Search suggestions"></div>
+		<a class="search-all" href="/search/"></a>
+	</div>
+	<div class="visually-hidden" role="status" data-search-status></div>
+</form>

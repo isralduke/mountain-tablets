@@ -40,9 +40,10 @@ layout: _base.njk
 	{% set hasTopics = chapterTopics and chapterTopics.length %}
 	<div class="page-body chapter-body{% if hasSections %} has-sections{% endif %}{% if hasTopics %} has-topics{% endif %}">
 	{% include "section-rail.njk" %}
-	{# Scripture text. verse-highlight.js highlights the verses
+	{# Scripture text, the only part of the page in the search index.
+	   verse-highlight.js highlights the verses
 	   a reader came to from a topic. #}
-	<article class="prose" id="chapter-text" tabindex="-1">
+	<article class="prose" id="chapter-text" tabindex="-1" data-pagefind-body data-pagefind-filter="type:Book">
 		{% include "section-list.njk" %}
 		{{ prose.content | safe }}
 	</article>

@@ -9,6 +9,7 @@ test("asset URLs change when their content changes and stay stable otherwise", t
   configureEleventy({
     addFilter(name, filter) { filters.set(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const versionedAsset = filters.get("versionedAsset");
@@ -42,13 +43,15 @@ test("the shared footer includes profile links and the latest commit date on eve
   const yaml = require("js-yaml");
   const template = fs.readFileSync(path.resolve(__dirname, "../_input/_layouts/_base.njk"), "utf8");
   const site = yaml.load(fs.readFileSync(path.resolve(__dirname, "../_input/_data/site.yaml"), "utf8"));
-  const environment = new nunjucks.Environment();
+  const environment = new nunjucks.Environment(
+    new nunjucks.FileSystemLoader(path.resolve(__dirname, "../_input/_includes")));
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
-  for (const layout of ["home", "book", "chapter", "topic", "topics", "about"]) {
+  for (const layout of ["home", "book", "chapter", "topic", "topics", "about", "search"]) {
     const html = environment.renderString(template, {
       layout: `${layout}.njk`, site, content: "<main>Page content</main>",
       lastUpdated: { iso: "2026-12-23T17:43:37-06:00", label: "December 23, 2026" },
@@ -77,6 +80,7 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const data = {
@@ -106,8 +110,8 @@ test("topic resource cards resolve UUIDs in authored order and escape their meta
   assert(html.indexOf('class="topic-chart"') > 0);
   assert(html.indexOf('class="topic-chart"') < html.indexOf('class="topic-resources"'));
   assert(html.indexOf('class="topic-resources"') < html.indexOf('class="verse-group"'));
-  assert.match(html, /<p class="verse-group-summary">Key &lt;passages&gt; &amp; context<\/p>/);
-  assert.match(html, /<p class="verse-group-summary">All passages for study<\/p>/);
+  assert.match(html, /<p class="verse-group-summary" data-pagefind-ignore>Key &lt;passages&gt; &amp; context<\/p>/);
+  assert.match(html, /<p class="verse-group-summary" data-pagefind-ignore>All passages for study<\/p>/);
   assert.doesNotMatch(environment.renderString(template, {
     ...data, site: { group_titles: {} },
   }), /class="verse-group-summary"/);
@@ -151,6 +155,7 @@ function topicPage(verses) {
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const titles = ["Genesis", "Exodus", "Leviticus", "Numbers", "Matthew"];
@@ -263,6 +268,7 @@ test("YouTube resources come first and link to the video with its thumbnail", ()
       filters.set(name, filter);
     },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const embed = filters.get("youtubeEmbedUrl");
@@ -322,6 +328,7 @@ test("book pages count and link only chapters, with or without a book index", ()
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const chapters = [
@@ -375,6 +382,7 @@ test("the topics index lists alphabetical groups before numbered topics", () => 
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const html = environment.renderString(layout, {
@@ -405,6 +413,7 @@ test("book and chapter layouts retain navigation without a chapter picker", () =
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const index = { url: "/books/19-psalms/", data: { layout: "book.njk", title: "Psalms" } };
@@ -444,6 +453,7 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const html = environment.renderString(layout, {
@@ -472,28 +482,44 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   ]);
   assert.doesNotMatch(html, /topic-range|<button/);
 
+  const noted = (...refs) => refs.map(ref => ({ ref, note: "A note" }));
   const topicsHtml = environment.renderString(layout, {
     site: { home_topics: ["beta", "missing"] },
-    books: [{ order: 1, title: "Genesis", tag: "genesis", folder: "01-genesis" }],
+    books: [
+      { order: 1, title: "Genesis", tag: "genesis", folder: "01-genesis" },
+      { order: 40, title: "Matthew", tag: "matthew", folder: "40-matthew" },
+    ],
     collections: {
       all: Array.from({ length: 9 }, (_, index) => ({
         url: `/books/${index + 1}/`, data: { layout: "book.njk", title: `Book ${index + 1}`, order: index + 1 },
       })),
       genesis: [{ url: "/books/01-genesis/01/", data: { title: 1 } }],
+      matthew: [{ url: "/books/40-matthew/01/", data: { title: 1 } }],
       topic: [
         { url: "/topics/", fileSlug: "topics", data: { layout: "topics.njk", title: "Topics" } },
-        { url: "/topics/alpha/", fileSlug: "alpha", data: { layout: "topic.njk", title: "</script>" } },
+        { url: "/topics/alpha/", fileSlug: "alpha", data: { layout: "topic.njk", title: "</script>", verses: [
+          { all_verses: noted("Genesis 1:1", "Genesis 1:2", "Matthew 1:1", "Matthew 1:2") },
+        ] } },
+        // One Tanakh reference listed twice, and one without a note.
+        { url: "/topics/gamma/", fileSlug: "gamma", data: { layout: "topic.njk", title: "Gamma", verses: [
+          { key_verses: noted("Genesis 1:1") },
+          { all_verses: [...noted("Genesis 1:1", "Matthew 1:1", "Matthew 1:2"), { ref: "Genesis 1:2", note: "" }] },
+        ] } },
         { url: "/topics/beta/", fileSlug: "beta", data: { layout: "topic.njk", title: "Beta", verses: [
-          { key_verses: ["Genesis 1:5"] }, { all_verses: ["Genesis 1:1", "Genesis 1:5"] },
+          { key_verses: noted("Genesis 1:5") },
+          { all_verses: noted("Genesis 1:1", "Genesis 1:5", "Matthew 1:1", "Matthew 1:2") },
         ] } },
       ],
     },
   });
   assert.deepEqual([...topicsHtml.matchAll(/class="chip" href="([^"]+)"/g)].map(match => match[1]), ["/topics/beta/"]);
-  assert.match(topicsHtml, /There are 2 topics in all/);
+  assert.match(topicsHtml, /There are 3 topics in all/);
   const data = JSON.parse(topicsHtml.match(/data-range-data>([\s\S]*?)<\/script>/)[1]);
   // Each passage counts once, and the bar opens the first one listed.
-  assert.deepEqual(data.topics.find(topic => topic.title === "Beta").books, [[1, 2, "01/#1:5", "1:5"]]);
+  assert.deepEqual(data.topics.find(topic => topic.title === "Beta").books,
+    [[1, 2, "01/#1:5", "1:5"], [40, 2, "01/#1:1", "1:1"]]);
+  // The chart offers only topics with two noted references in each testament.
+  assert(!data.topics.some(topic => topic.title === "Gamma"));
   assert(data.topics.some(topic => topic.title === "</script>"));
   assert.equal([...topicsHtml.matchAll(/<li data-extra>/g)].length, 2);
   assert.match(topicsHtml, /Show seven random topics<\/button>\s*<a class="all-topics" href="\/topics\/">Go to all Topics<\/a>/);
@@ -533,9 +559,10 @@ test("each page layout starts with a skip link to its focusable main content", (
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
-  for (const name of ["home", "book", "chapter", "topic", "topics", "about"]) {
+  for (const name of ["home", "book", "chapter", "topic", "topics", "about", "search"]) {
     const layout = `${name}.njk`;
     const template = matter(fs.readFileSync(
       path.resolve(__dirname, `../_input/_layouts/${layout}`), "utf8"
@@ -549,7 +576,7 @@ test("each page layout starts with a skip link to its focusable main content", (
     const html = environment.render("_layouts/_base.njk", { ...data, content });
     const id = name === "chapter" ? "chapter-text" : "main-content";
     assert.match(html, new RegExp(`<body[^>]*>\\s*<a class="skip-link" href="#${id}">Skip to main content</a>`));
-    assert.match(html, new RegExp(`<(?:main|article)[^>]* id="${id}" tabindex="-1">`));
+    assert.match(html, new RegExp(`<(?:main|article)[^>]* id="${id}" tabindex="-1"[^>]*>`));
   }
 });
 
@@ -567,6 +594,7 @@ test("chapter book data follows inherited tags and supplies headings and breadcr
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const chapterLayout = matter(fs.readFileSync(
@@ -615,6 +643,7 @@ test("chapters with headings list them at the top of the text", () => {
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const layout = matter(fs.readFileSync(
@@ -628,7 +657,7 @@ test("chapters with headings list them at the top of the text", () => {
 
   const html = render("<h2>First Day</h2><p>Text</p><h2>Salt &amp; Light</h2><p>Text</p>");
   const article = html.slice(html.indexOf("<article"));
-  assert.match(article, /^<article[^>]*>\s*<details class="section-list">\s*<summary>Sections in this chapter<\/summary>/);
+  assert.match(article, /^<article[^>]*>\s*<details class="section-list"[^>]*>\s*<summary>Sections in this chapter<\/summary>/);
   const list = article.match(/<details[\s\S]*?<\/details>/)[0];
   assert.deepEqual([...list.matchAll(/<a href="#([^"]+)">([^<]+)<\/a>/g)].map(match => match.slice(1)),
     [["first-day", "First Day"], ["salt-light", "Salt &amp; Light"]]);
@@ -641,7 +670,7 @@ test("chapters with headings list them at the top of the text", () => {
   assert.match(html, /section-rail\.js/);
   const single = render("<h2>Only</h2><p>Text</p>");
   assert.match(single, /<nav class="chapter-rail section-rail"[\s\S]*?<a href="#only">Only<\/a>/);
-  assert.match(single, /<details class="section-list">/);
+  assert.match(single, /<details class="section-list"[^>]*>/);
   assert.doesNotMatch(render("<p>Text</p>"), /section-rail|section-list/);
 });
 
@@ -672,6 +701,7 @@ test("sortByChapter sorts numerically without changing the source collection", (
       filters.set(name, filter);
     },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
 
@@ -697,6 +727,7 @@ test("a topic card's first verse link includes the word Verse or Verses", () => 
   configureEleventy({
     addFilter(name, filter) { environment.addFilter(name, filter); },
     addDataExtension() {},
+    on() {},
     addPassthroughCopy() {},
   });
   const links = (...ranges) => [...environment.render("chapter-topics.njk", {
