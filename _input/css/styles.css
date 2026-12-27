@@ -79,7 +79,7 @@ body {
 	color: var(--text);
 	-webkit-text-size-adjust: 100%;
 }
-html { background: var(--bg); }
+html { background: var(--bg); scroll-padding-top: var(--banner-height, 0px); }
 
 /* Type scale: one size per heading level, 1rem for running text, and
    --small for details such as breadcrumbs, counts, and chart labels. */
@@ -127,7 +127,7 @@ ul[role="list"], ol[role="list"] { margin: 0; padding: 0; list-style: none; }
 /* How far the page is scrolled; see js/scroll-progress.js */
 .scroll-progress {
 	position: sticky;
-	top: 0;
+	top: var(--banner-height, 0px);
 	z-index: 1;
 	height: .5rem;
 	padding-block: .0625rem .125rem;	/* the gaps above and below the indicator */
@@ -188,6 +188,64 @@ html:not(.js) .scroll-progress { display: none; }
 	li:not(:last-of-type)::after { content: "/"; margin-right: .3em; }
 }
 .page-meta { margin: 0; font-size: var(--small); }
+
+/* --- Saving the site for offline reading; see js/offline.js ---------------- */
+
+.offline-banner {
+	position: sticky;
+	top: 0;
+	z-index: 4;	/* above the scroll bar and search suggestions */
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: .5rem 1rem;
+	padding: .5rem 1.5rem;
+	background: var(--bar);
+	color: var(--bar-text);
+	p { margin: 0; }
+	div { display: flex; gap: .5rem; &:empty { display: none; } }
+	button {
+		scroll-margin-top: calc(-1 * var(--banner-height, 0px));	/* already in view: focus must not scroll the page */
+		min-height: 2.75rem;
+		padding: .25rem 1rem;
+		border: 1px solid var(--bar-text);
+		border-radius: 8px;
+		background: var(--bar);
+		font-weight: 600;
+		color: var(--bar-text);
+		&:first-child { background: var(--bar-text); color: var(--bar); }
+		&:hover { text-decoration: underline 2px; text-underline-offset: 4px; }
+		&:focus-visible { outline-color: var(--bar-text); }
+	}
+}
+
+.offline-panel {
+	margin-block: 1.5rem;
+	padding: 1rem 1.125rem;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: var(--surface);
+	p { margin: 0; }
+	progress { width: 100%; accent-color: var(--bar); }
+}
+.offline-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .5rem;
+	margin-top: .75rem;
+	&:empty { display: none; }
+	button {
+		min-height: 2.75rem;
+		padding: .5rem 1.125rem;
+		border: 1px solid var(--link, var(--text));
+		border-radius: 8px;
+		background: var(--bg);
+		font-weight: 600;
+		color: var(--link, var(--text));
+		&:hover { border-color: var(--accent); color: var(--accent); }
+	}
+}
 
 /* --- Search box and its suggestions; see js/search-box.js ----------------- */
 
@@ -728,7 +786,7 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	.section-rail {
 		display: block;
 		position: sticky;
-		top: 1.5rem;
+		top: calc(1.5rem + var(--banner-height, 0px));
 		max-height: calc(100vh - 2.5rem);
 		overflow-y: auto;	/* long lists scroll on their own */
 		scrollbar-width: thin;
@@ -758,7 +816,7 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	}
 	.topic-rail {
 		position: sticky;
-		top: 1.5rem;
+		top: calc(1.5rem + var(--banner-height, 0px));
 		max-height: calc(100vh - 2.5rem);
 		overflow-y: auto;
 		scrollbar-width: thin;
@@ -869,7 +927,7 @@ a:not(.range-fill, .range-title, .skip-link, .step, .resource-card, .book-grid a
 
 @media print {
 	.site-header, .masthead, .page-title { background: none; box-shadow: none; color: inherit; }
-	.skip-link, .scroll-progress, .section-list, .site-header nav, .site-search, .steps, .letter-index, .range-actions, .chart-skip, [data-toggle] { display: none; }
+	.skip-link, .offline-banner, .scroll-progress, .section-list, .site-header nav, .site-search, .steps, .letter-index, .range-actions, .chart-skip, [data-toggle] { display: none; }
 	.range-columns, .range-rows { max-height: none; }
 	.js [data-collapsible]:not([data-open]) [data-extra] { display: revert; }
 	.js [data-collapsible]:not([data-open]) .ref-group[data-extra] { display: flex; }

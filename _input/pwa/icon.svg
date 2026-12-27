@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+	<!-- Placeholder: a stone tablet with a mountain on it. Everything that matters
+	     is inside the middle 80%, because phones crop icons to their own shapes. -->
+	<rect width="512" height="512" fill="#14213A"/>
+	<path d="M136 404V228a120 120 0 0 1 240 0v176z" fill="#F5F6F8"/>
+	<path d="M136 404v-44l86-128 50 72 28-38 76 104v34z" fill="#1849B5"/>
+	<path d="M222 232l-27 40 17 12 14-12 14 14 10-14z" fill="#F2B84B"/>
+</svg>

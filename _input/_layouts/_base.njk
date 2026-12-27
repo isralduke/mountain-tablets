@@ -8,10 +8,34 @@
 	<meta name="color-scheme" content="light dark">
 	{# Lists collapse only when scripts can expand them again. #}
 	<script>document.documentElement.classList.add("js")</script>
+	{% if layout == "home.njk" %}
+	{# The installed app starts at /?launch=app: go back to the last page read, which
+	   js/offline.js remembers. Forgotten here, in case that page is gone. #}
+	<script>
+	if (new URLSearchParams(location.search).get("launch") === "app") {
+		try {
+			const last = JSON.parse(localStorage.getItem("last-page"));
+			localStorage.removeItem("last-page");
+			history.replaceState(null, "", "/");
+			if (last && /^\/(?!\/)/.test(last.page)) {
+				sessionStorage.setItem("resume-at", last.top);
+				if (last.page !== "/") location.replace(last.page);
+			}
+		} catch { /* Start at the home page. */ }
+	}
+	</script>
+	{% endif %}
+	<link rel="manifest" href="/manifest.webmanifest">
+	<link rel="icon" href="/icon.svg" type="image/svg+xml">
+	<link rel="apple-touch-icon" href="/icon-180.png">
+	<meta name="apple-mobile-web-app-title" content="MT">
+	<meta name="theme-color" content="#F5F6F8" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#1E2C49" media="(prefers-color-scheme: dark)">
 	<link rel="stylesheet" href="{{ '/css/styles.css' | versionedAsset }}">
 	{# Before the layouts' own scripts, because search-page.js uses search.js. #}
 	<script src="{{ '/js/search.js' | versionedAsset }}" defer></script>
 	<script src="{{ '/js/search-box.js' | versionedAsset }}" defer></script>
+	<script src="{{ '/js/offline.js' | versionedAsset }}" defer></script>
 </head>
 {# Every layout draws its own main element. The body class names the layout,
    e.g. page-chapter. #}
@@ -32,6 +56,7 @@
 	<footer class="site-footer" aria-label="Site footer">
 		<nav aria-label="Site links">
 			<ul role="list">
+				<li><a href="/offline/">Read offline</a></li>
 				<li><a href="{{ site.repository_url | escape }}">GitHub repository</a></li>
 				<li><a href="{{ site.linkedin_url | escape }}">Isral Duke on LinkedIn</a></li>
 			</ul>

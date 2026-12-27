@@ -79,6 +79,12 @@ keywords: divination, witchcraft, magic spells
 search the text of later edits. The matching rules are in
 [_input/js/search.js](./_input/js/search.js).
 
+## Offline app
+
+Readers can install the site on a phone and save all of it for reading without a
+connection. The build packs the site into `/offline/files/`; see
+[pwa-spec.md](./pwa-spec.md) for how it works and what is left to do.
+
 ## Build
 
 ```sh

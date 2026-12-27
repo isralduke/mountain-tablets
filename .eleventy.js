@@ -1,7 +1,6 @@
 const yaml = require("js-yaml");
 const fs = require("node:fs");
 const path = require("node:path");
-const { createHash } = require("node:crypto");
 const { processHeadings } = require("./lib/headings.js");
 const { typesetChapter } = require("./lib/typeset.js");
 const {
@@ -17,14 +16,15 @@ const {
 } = require("./lib/topicVerses.js");
 const { buildSearchIndex, searchTopics, searchBooks } = require("./lib/search.js");
 const { siteName, faviconPath } = require("./lib/favicons.js");
+const { buildOfflineFiles, hash } = require("./lib/offline.js");
+const lastUpdated = require("./_input/_data/lastUpdated.js");
 
 module.exports = function(eleventyConfig) {
   eleventyConfig.addDataExtension("yaml,yml", contents => yaml.load(contents));
 
   eleventyConfig.addFilter("versionedAsset", function(assetPath) {
     const contents = fs.readFileSync(path.join(__dirname, "_input", assetPath));
-    const version = createHash("sha256").update(contents).digest("hex").slice(0, 12);
-    return `${assetPath}?v=${version}`;
+    return `${assetPath}?v=${hash(contents)}`;
   });
 
   // Add sortByChapter filter - sorts chapters numerically by title
@@ -171,19 +171,23 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addFilter("processHeadings", processHeadings);
   eleventyConfig.addFilter("typesetChapter", typesetChapter);
 
-  // Search index of the finished pages. While serving, it is made once at the
-  // start, so restart the server to search later edits.
+  // Search index of the finished pages, then the files for reading offline. While
+  // serving, both are made once at the start, so restart the server to search or
+  // save later edits.
   let indexed = false;
   eleventyConfig.on("eleventy.after", async ({ directories, runMode, outputMode }) => {
     if (outputMode !== "fs") return;
     if (runMode !== "build" && indexed) return;
     indexed = true;
     await buildSearchIndex(directories.output);
+    buildOfflineFiles({ input: directories.input, output: directories.output, updated: lastUpdated().iso });
   });
 
   eleventyConfig.addPassthroughCopy("./_input/css/");
   eleventyConfig.addPassthroughCopy("./_input/images/");
   eleventyConfig.addPassthroughCopy("./_input/js/");
+  // The service worker, app manifest and icons have to be at the top of the site.
+  eleventyConfig.addPassthroughCopy({ "./_input/pwa/": "/" });
 
   return {
 	dir: {

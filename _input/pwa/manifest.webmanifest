@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Mountain Tablets",
+  "short_name": "MT",
+  "description": "The Bible with topics and resources to help you understand it better.",
+  "lang": "en",
+  "scope": "/",
+  "start_url": "/?launch=app",
+  "display": "standalone",
+  "background_color": "#F5F6F8",
+  "theme_color": "#F5F6F8",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
