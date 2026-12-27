@@ -50,12 +50,13 @@ layout: _base.njk
 	{% set resourcesClass = "chapter-resources page-section" %}
 	{% include "resources.njk" %}
 
+	{% include "chapter-navigation.njk" %}
+
 	{% if hasTopics %}
 	<aside class="chapter-rail topic-rail" aria-label="Topics">
 		{% include "chapter-topics.njk" %}
 	</aside>
 	{% endif %}
-	{% include "chapter-navigation.njk" %}
 	</div>
 </main>
 

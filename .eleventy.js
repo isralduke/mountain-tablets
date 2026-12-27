@@ -168,7 +168,6 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addFilter("typesetChapter", typesetChapter);
 
   eleventyConfig.addPassthroughCopy("./_input/css/");
-  eleventyConfig.addPassthroughCopy("./_input/fonts/");
   eleventyConfig.addPassthroughCopy("./_input/images/");
   eleventyConfig.addPassthroughCopy("./_input/js/");
 

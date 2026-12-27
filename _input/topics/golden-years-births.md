@@ -20,4 +20,4 @@ resources:
   - uuid: 7e8f90af-0aec-4045-a319-c49d6a06e643
 ---
 
-Several times in the Bible we encounter instances of miracles in which God enables women in their golden reas to give birth.
+There’s a few instances in the Bible when God enables married couples in their golden years to give birth.

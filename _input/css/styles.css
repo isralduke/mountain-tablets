@@ -1,24 +1,26 @@
 /* ==========================================================================
    Color
+   All text has a contrast of at least 7:1 with whatever is behind it, and
+   every color is solid, so that contrast never depends on layering.
    ========================================================================== */
 
 :root {
 	color-scheme: light dark;
 	--bg        : #F5F6F8;
 	--band      : var(--bg);	/* masthead */
-	--band-title: #525866;	/* every heading and card title: --text, 10 points darker */
+	--band-title: #3B404D;	/* every heading and card title: darker than --text */
 	--band-text : var(--text);
 	--track     : #E6E8ED;	/* scroll bar track: --bg, 5 points darker */
 	--surface   : #FFFFFF;
-	--text      : #697182;	/* all text but Scripture and the selected topic */
-	--reading   : #474C58;	/* Scripture: --text, 15 points darker */
+	--text      : #4C5364;	/* all text but Scripture and the selected topic */
+	--reading   : #474C58;	/* Scripture: darker than --text */
 	--rule      : #CBD2DE;
 	--axis      : #6B7892;
 	--accent    : #14213A;	/* outlines, hovered links and cards */
 	--bar       : #F2B84B;	/* chart bars, in both modes */
 	--marker    : var(--text);	/* reading bar and current section */
 	--focus     : #1F4AA8;
-	--mark      : rgba(242, 184, 75, .18);
+	--mark      : #F4EBD9;	/* highlighted verses */
 	--chip-on   : #F2B84B;
 	--chip-on-text: #14213A;
 }
@@ -32,30 +34,26 @@
 		--band-text : #B6BBC3;
 		--track     : #0D1627;
 		--surface   : #1E2C49;
-		--text      : #8C93A1;
-		--reading   : #B6BBC3;	/* 15 points lighter */
+		--text      : #B2B9C8;
+		--reading   : #C5CBD3;	/* lighter than --text */
 		--rule      : #38476A;
 		--axis      : #8593B3;
 		--accent    : #F2B84B;
 		--focus     : #D98E04;
-		--mark      : rgba(242, 184, 75, .16);
+		--mark      : #38393D;
 	}
 }
 
 /* ==========================================================================
    Fonts
-   Interface text uses the system UI font. Scripture uses Source Serif 4,
-   loaded from Google Fonts (see _layouts/_base.njk), then Georgia, then the
-   system serif.
+   Everything uses the system sans-serif font, so nothing is downloaded.
    ========================================================================== */
 
 :root {
 	--font-ui   : system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-	--font-text : "Source Sans 3", var(--font-ui);
-	--font-serif: "Source Serif 4", Georgia, serif;
 	/* San Francisco's high-legibility set (ss06) tells apart look-alike
 	   characters such as capital I and lowercase l. Fonts without an ss06
-	   ignore it. Applied to UI text only; reading text resets it. */
+	   ignore it. A font shorthand resets it, so set it again after one. */
 	--ui-features: "ss06";
 	--small: .75rem;
 }
@@ -190,10 +188,6 @@ html:not(.js) .scroll-progress { display: none; }
 	> :first-child { margin-top: 0; }
 }
 
-.page-lede, .page-summary, .verse-group-summary, .chapter-topics > p, .range-note {
-	font-family: var(--font-text);
-	font-feature-settings: normal;
-}
 .page-summary {
 	max-width: 40rem;
 	margin-top: 1rem;
@@ -202,14 +196,13 @@ html:not(.js) .scroll-progress { display: none; }
 }
 
 /* A band of the page, ruled off from the one above. */
-.page-section, .chapter-navigation { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid var(--rule); }
+.page-section { margin-top: 2.5rem; padding-top: 2rem; border-top: 2px solid var(--rule); }
 
 .chapter-list h2, .chapter-topics h2, .topic-resources h2, .chapter-resources h2, .topic-chart h2, .verse-group > h2, .range-summary h2 {
 	margin: 0;
 	font-weight: 700;
 	line-height: 1.25;
 }
-.count { font-size: 1.125rem; font-weight: 400; }
 
 /* ==========================================================================
    Cards
@@ -240,6 +233,7 @@ a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resour
 /* At most four columns. */
 .ref-grid { grid-template-columns: repeat(auto-fill, minmax(max(min(190px, 100%), calc((100% - 30px) / 4)), 1fr)); }
 .book-grid { grid-template-columns: repeat(auto-fill, minmax(max(150px, 22%), 1fr)); }
+.book-grid a, .chapter-grid a { color: var(--band-title); }
 .chapter-grid {
 	grid-template-columns: repeat(auto-fill, minmax(max(72px, calc((100% - 70px) / 8)), 1fr));
 	margin-top: 1rem !important;
@@ -268,6 +262,7 @@ a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resour
 
 /* Previous / next */
 .steps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; }
+.chapter-navigation .step { color: var(--band-title); }
 .step {
 	display: flex;
 	align-items: center;
@@ -296,7 +291,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	padding: 0 1.375rem;
 	border: 1px solid var(--rule);
 	border-radius: 8px;
-	background: transparent;
+	background: var(--bg);
 	font-weight: 700;
 	color: var(--text);
 	&:hover { background: var(--surface); }
@@ -312,9 +307,9 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 }
 .book-toggle button {
 	flex: 1;
-	border: 1px solid transparent;
+	border: 1px solid var(--bg);
 	border-radius: 8px;
-	background: transparent;
+	background: var(--bg);
 	font-weight: 700;
 	text-align: left;
 	color: var(--text);
@@ -359,7 +354,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	padding: .5rem 1.125rem;
 	border: 1px dashed var(--accent);
 	border-radius: 8px;
-	background: transparent;
+	background: var(--bg);
 	font-size: 1rem;
 	font-weight: 600;
 	text-decoration: none;
@@ -536,7 +531,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 /* Two kinds of link on one card: the topic, and its verses in this chapter. */
 .chapter-topics .ref {
 	gap: 0;
-	border-color: transparent;	/* still drawn in high-contrast modes */
+	border-color: var(--surface);	/* still drawn in high-contrast modes */
 	.ref-title:is(:hover, :active) { color: var(--accent); }
 	.ref-note a { display: inline-block; margin-inline: -.25rem; padding: .25rem; }	/* easier to tap */
 	a:not(:hover, :active) { text-decoration: none; }
@@ -547,10 +542,13 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	.chapter-topics .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
-/* 75ch is just under 39rem wide in Source Serif 4. */
 .chapter-body .prose { width: 100%; max-width: 75ch; }
 /* Chapter text runs to the page's right edge, or to the topics beside it. */
-#chapter-text { max-width: none; }
+#chapter-text {
+	max-width: none;
+	/* So the gap below the text equals the one below the chapter links */
+	> :last-child, > blockquote:last-child > :last-child { margin-bottom: 0; }
+}
 
 .section-rail { display: none; }
 
@@ -576,7 +574,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 		max-height: calc(100vh - 2.5rem);
 		overflow-y: auto;	/* long lists scroll on their own */
 		scrollbar-width: thin;
-		scrollbar-color: var(--rule) transparent;
+		scrollbar-color: var(--rule) var(--bg);
 		padding: .25rem;	/* room for focus outlines, with the margin above */
 		h2 { margin: 0 0 .75rem; font-size: 1rem; font-weight: 700; line-height: 1.25; }
 		a {
@@ -606,10 +604,10 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 		max-height: calc(100vh - 2.5rem);
 		overflow-y: auto;
 		scrollbar-width: thin;
-		scrollbar-color: var(--rule) transparent;
+		scrollbar-color: var(--rule) var(--bg);
 		padding: .25rem;
 		margin: -.25rem;
-		h2, .count { font-size: 1rem; }
+		h2 { font-size: 1rem; }
 		.page-section { margin-top: 0; padding-top: 0; border-top: 0; }
 		.chapter-topics > p { display: none; }
 		/* Spaced like the sections list on the left */
@@ -620,8 +618,6 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 }
 
 .prose {
-	font-family: var(--font-serif);
-	font-feature-settings: normal;
 	font-size: 1rem;
 	line-height: 1.75;
 	color: var(--reading);
@@ -642,8 +638,6 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 		margin-bottom: 2rem;
 		border: 1px solid var(--rule);
 		border-radius: 8px;
-		font-family: var(--font-ui);
-		font-feature-settings: var(--ui-features);
 		line-height: 1.5;
 		color: var(--text);
 		summary { padding: .625rem 1.125rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
@@ -695,6 +689,8 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 		border-radius: 4px;
 		outline: 2px solid var(--accent);
 	}
+	/* On the highlight, --text and the dark mode hover color are under 7:1 */
+	.verse.is-linked .verse-number { color: var(--reading); }
 	.verse.is-linked .verse-number:target { outline: 0; }
 }
 

@@ -8,12 +8,6 @@
 	<meta name="color-scheme" content="light dark">
 	{# Lists collapse only when scripts can expand them again. #}
 	<script>document.documentElement.classList.add("js")</script>
-	{# Reading font, only on the pages that use it. #}
-	{% if layout == "chapter.njk" or layout == "about.njk" %}
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..700&amp;display=swap">
-	{% endif %}
 	<link rel="stylesheet" href="{{ '/css/styles.css' | versionedAsset }}">
 </head>
 {# Every layout draws its own main element. The body class names the layout,
