@@ -256,6 +256,7 @@ verses:
         note: heaven not inherited by those who practice these things
         file: 66-revelation/22
         fragment: '22:15'
+keywords: divination, astrologer, diviner, magic spells, magicians, medium, mediums, omen, spirits, spiritists, soothsayer, sorceress, sorcery, witchcraft
 ---
 
 Other words used to create this list include: astrologer, divination, diviner, magic spells, magicians, medium, mediums, omen, spirits, spiritists, soothsayer, sorceress, sorcery, and witchcraft.
