@@ -485,11 +485,9 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   assert.doesNotMatch(html, /topic-range|<button/);
 
   const noted = (...refs) => refs.map(ref => ({ ref, note: "A note" }));
-  const site = require("js-yaml").load(fs.readFileSync(
-    path.resolve(__dirname, "../_input/_data/site.yaml"), "utf8"
-  ));
+  // The chart's explanation is optional, so this does not depend on site.yaml.
   const topicsData = {
-    site: { home_topics: ["beta", "missing"], home_topics_description: site.home_topics_description },
+    site: { home_topics: ["beta", "missing"], home_topics_description: "About the chart." },
     books: [
       { order: 1, title: "Genesis", tag: "genesis", folder: "01-genesis" },
       { order: 40, title: "Matthew", tag: "matthew", folder: "40-matthew" },
@@ -519,7 +517,7 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   };
   const topicsHtml = environment.renderString(layout, topicsData);
   assert.deepEqual([...topicsHtml.matchAll(/class="chip" href="([^"]+)"/g)].map(match => match[1]), ["/topics/beta/"]);
-  assert.match(topicsHtml, /<p class="range-note" id="after-chart" tabindex="-1">Books without a reference/);
+  assert.match(topicsHtml, /<p class="range-note" id="after-chart" tabindex="-1">About the chart\. There are/);
   assert.match(topicsHtml, /href="#after-chart">Skip bar chart<\/a>/);
   assert.match(topicsHtml, /There are 3 topics in all/);
   for (const description of [undefined, null, "", " \t\n "]) {

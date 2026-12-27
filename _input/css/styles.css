@@ -8,11 +8,12 @@
 	color-scheme: light dark;
 	--bg        : #F5F6F8;
 	--band      : var(--bg);	/* masthead */
-	--band-title: #3B404D;	/* every heading and card title: darker than --text */
+	--band-title: #3B404D;	/* every heading: darker than --text */
 	--band-text : var(--text);
 	--track     : #E6E8ED;	/* scroll bar track: --bg, 5 points darker */
 	--surface   : #FFFFFF;
-	--text      : #4C5364;	/* all text but Scripture and the selected topic */
+	--text      : #4C5364;	/* all text but Scripture, links, and the selected topic */
+	--link      : #1849B5;	/* links and buttons; light mode only, see below */
 	--reading   : #474C58;	/* Scripture: darker than --text */
 	--rule      : #CBD2DE;
 	--axis      : #6B7892;
@@ -35,6 +36,7 @@
 		--track     : #0D1627;
 		--surface   : #1E2C49;
 		--text      : #B2B9C8;
+		--link      : initial;	/* unset, so links and buttons use the fallback color in each var(--link, …) */
 		--reading   : #C5CBD3;	/* lighter than --text */
 		--rule      : #38476A;
 		--axis      : #8593B3;
@@ -83,7 +85,9 @@ h2 { font-size: 1.5rem; }
 h3 { font-size: 1.25rem; }
 h4 { font-size: 1.125rem; }
 
-a { color: inherit; text-underline-offset: 4px; }
+a { color: var(--link, inherit); text-underline-offset: 4px; }
+/* Only the titles on these cards are blue; the site name matches the headings. */
+a.ref, .resource-card, .site-name { color: inherit; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 main:focus, article:focus { outline: none; }
 button { font: inherit; font-feature-settings: inherit; cursor: pointer; }
@@ -212,8 +216,10 @@ html:not(.js) .site-search { display: none; }
 	}
 	button {
 		padding: .5rem 1.125rem;
+		border-color: var(--link, var(--text));
 		background: var(--bg);
 		font-weight: 600;
+		color: var(--link, var(--text));
 		&:hover { background: var(--surface); }
 	}
 }
@@ -313,6 +319,7 @@ a.ref:hover, .book-grid a:hover, .chapter-grid a:hover, .step:hover, .resource-c
 
 .ref { flex-direction: column; gap: 4px; min-height: 4rem; padding: .75rem 1.125rem; }
 .ref-title { font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--band-title); }
+a .ref-title, a.ref-title { color: var(--link, var(--band-title)); }
 a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resource-title { color: inherit; }	/* the hover color, below */
 .ref-note { font-size: var(--small); line-height: 1.35; }
 .verse-group .ref-note { font-size: 1rem; }	/* explanations, not counts */
@@ -321,7 +328,7 @@ a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resour
 /* At most four columns. */
 .ref-grid { grid-template-columns: repeat(auto-fill, minmax(max(min(190px, 100%), calc((100% - 30px) / 4)), 1fr)); }
 .book-grid { grid-template-columns: repeat(auto-fill, minmax(max(150px, 22%), 1fr)); }
-.book-grid a, .chapter-grid a { color: var(--band-title); }
+.book-grid a, .chapter-grid a { color: var(--link, var(--band-title)); }
 .chapter-grid {
 	grid-template-columns: repeat(auto-fill, minmax(max(72px, calc((100% - 70px) / 8)), 1fr));
 	margin-top: 1rem !important;
@@ -350,7 +357,7 @@ a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resour
 
 /* Previous / next */
 .steps { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; margin-top: 2.5rem; }
-.chapter-navigation .step { color: var(--band-title); }
+.chapter-navigation .step { color: var(--link, var(--band-title)); }
 .step {
 	display: flex;
 	align-items: center;
@@ -360,7 +367,7 @@ a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resour
 	border-radius: 8px;
 	background: var(--surface);
 	font-weight: 700;
-	color: var(--text);
+	color: var(--link, var(--text));
 	text-decoration: none;
 }
 .step-next { margin-left: auto; }
@@ -381,7 +388,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	border-radius: 8px;
 	background: var(--bg);
 	font-weight: 700;
-	color: var(--text);
+	color: var(--link, var(--text));
 	&:hover { background: var(--surface); }
 	&::after {
 		content: "";
@@ -400,7 +407,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	background: var(--bg);
 	font-weight: 700;
 	text-align: left;
-	color: var(--text);
+	color: var(--link, var(--text));
 	&:hover { text-decoration: underline; }
 }
 
@@ -425,7 +432,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	max-width: 100%;
 	border-radius: 1.625rem;	/* half the height: a pill */
 	text-align: left;
-	color: var(--text);
+	color: var(--link, var(--text));
 	&[aria-pressed="true"] {
 		padding: calc(.375rem - 1px) calc(1.125rem - 1px);	/* offsets the wider border, so nothing shifts */
 		border: 2px solid var(--accent);
@@ -440,13 +447,13 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	gap: 10px;
 	min-height: 2.75rem;
 	padding: .5rem 1.125rem;
-	border: 1px dashed var(--accent);
+	border: 1px dashed var(--link, var(--accent));
 	border-radius: 8px;
 	background: var(--bg);
 	font-size: 1rem;
 	font-weight: 600;
 	text-decoration: none;
-	color: var(--text);
+	color: var(--link, var(--text));
 	&:hover { background: var(--surface); }
 }
 .all-topics, .range-title { border-style: solid; }
@@ -463,8 +470,8 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 /* A button with its text and background colors swapped. */
 .range-title {
 	border-radius: 1.625rem;	/* a pill, like .chip */
-	border-color: var(--band-title);
-	background: var(--band-title);
+	border-color: var(--link, var(--band-title));
+	background: var(--link, var(--band-title));
 	color: var(--bg);
 	&:is(:hover, :active) { border-color: var(--accent); background: var(--accent); }
 	svg { flex: none; }
@@ -501,7 +508,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 	max-width: min(22rem, 100%);
 	padding: .5rem 1.125rem;
 	border-radius: 1.375rem;
-	background: var(--band-title);
+	background: var(--link, var(--band-title));
 	color: var(--bg);
 	line-height: 1.4;
 	overflow-wrap: break-word;
@@ -699,7 +706,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 /* White behind, because many favicons are dark on a clear background. */
 .resource-favicon { padding: 2px; border-radius: 4px; background: #FFF; object-fit: contain; }
 .resource-body { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
-.resource-title { font-weight: 700; line-height: 1.3; color: var(--band-title); }
+.resource-title { font-weight: 700; line-height: 1.3; color: var(--link, var(--band-title)); }
 .resource-source { font-size: var(--small); line-height: 1.35; }
 
 /* ==========================================================================
@@ -819,7 +826,7 @@ html:not(.js) :is([data-toggle], .book-toggle) { display: none; }
 		border-radius: 8px;
 		line-height: 1.5;
 		color: var(--text);
-		summary { padding: .625rem 1.125rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+		summary { padding: .625rem 1.125rem; border-radius: 8px; font-weight: 600; color: var(--link, inherit); cursor: pointer; }
 		summary:hover { text-decoration: underline 2px; text-underline-offset: 4px; }
 		summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 		ol { margin: 0; padding: 0 1.125rem .5rem; }
