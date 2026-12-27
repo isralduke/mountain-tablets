@@ -42,8 +42,11 @@ layout: _base.njk
 		<div data-range-view hidden>
 			<h2 id="chart-heading">Verses by Book</h2>
 			<p class="topic-chart-count" data-range-count></p>
-			<div class="range-chart" data-range-chart></div>
-			<p class="range-note">Books without a reference to this topic show as short lines. Each segment is one reference. Select a bar to open the first verse the topic lists from that book.</p>
+			<div class="chart-box">
+				<a class="chart-skip" href="#after-chart">Skip bar chart</a>
+				<div class="range-chart" data-range-chart></div>
+			</div>
+			<p class="range-note" id="after-chart" tabindex="-1">Books without a reference to this topic show as short lines. Each segment is one reference: point to it or tap it to read its note, and select it to open the verse. With a keyboard, use Tab to move between bars and the up and down arrow keys to move within one.</p>
 		</div>
 		<script type="application/json" data-range-data>{{ [{ url: page.url, inputPath: page.inputPath, data: { title: title, verses: verses } }] | topicRange(books, collections) | scriptJson | safe }}</script>
 	</section>

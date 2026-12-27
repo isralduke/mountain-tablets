@@ -72,6 +72,9 @@ rows on narrow ones. Each distinct passage counts once, including the targets of
 directed references. A bar links to the first passage the topic lists in that
 book. Each page load offers seven random topics, and a button swaps in seven more.
 Without JavaScript, the topics in `home_topics` in site data are plain links.
+The optional `home_topics_description` in site data supplies the chart guidance;
+the home page appends the total topic count. Missing, empty, or whitespace-only
+values omit the paragraph, and the chart skip link leads to the books instead.
 Topic pages show the same chart, for their own verses, above Key Verses and
 All Verses.
 

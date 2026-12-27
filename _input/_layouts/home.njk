@@ -5,6 +5,7 @@ layout: _base.njk
 {% set sortedBooks = collections.all | byLayout("book.njk") | sort(false, false, 'data.order') %}
 {% set allTopics = collections.topic | onlyTopics %}
 {% set chartTopics = allTopics | homeChartTopics(books, collections) %}
+{% set homeTopicsDescription = (site.home_topics_description or "") | trim %}
 
 <main id="main-content" tabindex="-1">
 	<div class="masthead masthead-home">
@@ -34,20 +35,23 @@ layout: _base.njk
 				<a class="all-topics" href="/topics/">Go to all Topics</a>
 			</div>
 			<div class="range-panel">
+				<a class="chart-skip" href="#{{ 'after-chart' if homeTopicsDescription else 'books' }}">Skip bar chart</a>
 				<div class="range-summary" aria-live="polite">
 					<h2><a class="range-title" href="/topics/" data-range-title><span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></h2>
 					<p data-range-count></p>
 				</div>
 				<div class="range-chart" data-range-chart></div>
 			</div>
-			<p class="range-note">Books without a reference to the selected topic show as short lines. Each segment is one reference. Select a bar to open the first verse the topic lists from that book. There are {{ allTopics.length }} topics in all.</p>
+			{% if homeTopicsDescription %}
+			<p class="range-note" id="after-chart" tabindex="-1">{{ homeTopicsDescription | escape }} There are {{ allTopics.length }} topics in all.</p>
+			{% endif %}
 		</div>
 		<script type="application/json" data-range-data>{{ chartTopics | topicRange(books, collections) | scriptJson | safe }}</script>
 	</section>
 	{% endif %}
 
 	{# 2. Books #}
-	<div class="home-books" id="books">
+	<div class="home-books" id="books" tabindex="-1">
 		{% for testament in [
 			{ name: "Tanakh (Old Testament)", id: "old-testament", from: 1, to: 39 },
 			{ name: "New Testament", id: "new-testament", from: 40, to: 999 }

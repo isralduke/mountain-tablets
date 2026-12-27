@@ -12,6 +12,8 @@ section_message: Some readers may find these topics helpful for understanding th
 home_heading: Follow one subject across all 66 books
 # Topics linked on the home page when JavaScript is off, by file name in
 # _input/topics/. With JavaScript, each load shows seven random topics.
+# home_topics_description: >-
+#  Books without a reference to the selected topic show as short lines. Each segment is one reference: point to it or tap it to read its note, and select it to open the verse. With a keyboard, use Tab to move between bars and the up and down arrow keys to move within one.
 home_topics:
   - stars-constellations
   - repentance-obedience-brings-blessing
