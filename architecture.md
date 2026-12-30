@@ -65,26 +65,21 @@ The home page uses `order <= 39` for the Old Testament and `order >= 40`
 for the New Testament. Testament membership is therefore a presentation rule
 over ordering, not a separate globally modeled entity.
 
-The home page opens with a chart of how often one topic refers to each book.
-[`topicRange`](./lib/topicVerses.js) embeds its data in the page and
-[`topic-range.js`](./_input/js/topic-range.js) draws it: columns on wide screens,
-rows on narrow ones. Each distinct passage counts once, including the targets of
-directed references. Each bar is one link, to the first card for that book on
-the topic's page, which has the book's folder name as its id; the page opens the
-list that holds it ([`reference-links.js`](./_input/js/reference-links.js)). Each page load shows a random topic, and a button picks another. Without
-JavaScript, the chart is hidden.
+The home page opens with the chapter map of one topic, as on topic pages.
+[`topicRange`](./lib/topicVerses.js) embeds the maps of the topics it picks from
+in the page, and [`topic-range.js`](./_input/js/topic-range.js) draws one with the
+same markup as `chapter-map.njk`. Each distinct passage counts once, including
+the targets of directed references. Each page load shows a random topic, and a
+button picks another. Without JavaScript, the map is hidden.
 The optional `home_topics_description` in site data supplies the chart guidance;
 the home page appends the total topic count. Missing, empty, or whitespace-only
 values omit the paragraph, and the chart skip link leads to the books instead.
-Topic pages instead have a chapter map, above Key Verses and All Verses.
-[`topicChapters`](./lib/topicVerses.js) counts the references and
-[`chapter-map.njk`](./_input/_includes/chapter-map.njk) draws a square for every
-chapter of the books the topic refers to, darker for more references (lighter in
-dark mode). It needs no JavaScript. Each square with references links to the
-first card for that chapter, whose id is the book's folder name, with the chapter
-added unless it is also the book's first card. A topic in more than 40 chapters
-has small squares, and its book names are the links, to keep the number of tab
-stops down.
+Topic pages have their chapter map above Key Verses and All Verses.
+[`topicChapters`](./lib/topicVerses.js) lists the references and
+[`chapter-map.njk`](./_input/_includes/chapter-map.njk) draws a square with the
+verses of each one, and one … square for each run of chapters without
+references. The number after a book's name counts its references. It needs no
+JavaScript. Each square links to those verses in their chapter. A topic can have many squares, so a skip link comes before the map.
 
 With JavaScript, each testament initially shows seven books, with a Show all
 button that includes the total. Without JavaScript, all books are visible.

@@ -77,7 +77,7 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addFilter("normalizeVerseEntry", normalizeVerseEntry);
 
   // Topic verses grouped by book, counted, and charted; see lib/topicVerses.js.
-  eleventyConfig.addFilter("topicVerseGroups", (...args) => topicVerseGroups(...args).groups);
+  eleventyConfig.addFilter("topicVerseGroups", topicVerseGroups);
   eleventyConfig.addFilter("homeChartTopics", homeChartTopics);
   eleventyConfig.addFilter("topicRange", topicRange);
   eleventyConfig.addFilter("topicChapters", topicChapters);

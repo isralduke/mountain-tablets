@@ -1,20 +1,18 @@
-{# One square per chapter, for the books a topic refers to. `map` comes from
-   topicChapters in lib/topicVerses.js. Squares with references are links, unless
-   there are so many that tabbing past them would be a chore: then the squares are
-   small and the book names are the links. #}
-<div class="chapter-map{% if not map.linked %} is-compact{% endif %}">
+{# A topic's references in order, for each book it refers to. `map` comes from
+   topicChapters in lib/topicVerses.js. Each reference is a square that links to
+   those verses in the chapter; one "…" square stands for each run of chapters without
+   references. The number after a book counts its references. #}
+<div class="chapter-map">
 	{% for testament in map.testaments %}
 	<h3 class="map-testament">{{ testament.name }}</h3>
 	<ul role="list">
 		{% for book in testament.books %}
 		<li class="map-book">
-			<span class="map-name">{% if map.linked %}{{ book.title }}{% else %}<a href="#{{ book.id }}">{{ book.title }}</a>{% endif %}</span>
-			<span class="map-total">{{ book.total }}<span class="visually-hidden"> {{ "reference" if book.total == 1 else "references" }}</span></span>
-			<span class="map-chapters"{% if not map.linked %} aria-hidden="true"{% endif %}>
-				{%- for chapter in book.chapters -%}
-				{%- if not chapter.total -%}<i></i>
-				{%- elif map.linked -%}<a class="map-{{ chapter.level }}" href="#{{ chapter.id }}"><span aria-hidden="true">{{ chapter.number }}</span><span class="visually-hidden">{{ book.title }} {{ chapter.number }}, {{ chapter.total | plural("reference") }}</span></a>
-				{%- else -%}<i class="map-{{ chapter.level }}" title="{{ book.title }} {{ chapter.number }}, {{ chapter.total | plural('reference') }}"></i>
+			<span class="map-name">{{ book.title }} ({{ book.total }}<span class="visually-hidden"> {{ "reference" if book.total == 1 else "references" }}</span>)</span>
+			<span class="map-chapters">
+				{%- for square in book.squares -%}
+				{%- if square.skipped -%}<i aria-hidden="true">…</i>
+				{%- else -%}<a href="{{ square.url }}"><span aria-hidden="true">{{ square.label }}</span><span class="visually-hidden">{{ book.title }} {{ square.label }}</span></a>
 				{%- endif -%}
 				{%- endfor -%}
 			</span>

@@ -197,36 +197,26 @@ test("a topic page maps its verses by chapter above key verses and all verses", 
   const chart = html.indexOf('class="topic-chart"');
   assert(chart > 0 && chart < html.indexOf('id="verses-1-heading"'));
   assert.match(html, /4 references in 3 chapters of 2 books\./);
-  // Only the books the topic refers to, with a square for every chapter.
+  // Only the books the topic refers to, with a square for each reference and one
+  // for the chapter between them.
   const rows = [...html.matchAll(/<li class="map-book">([\s\S]*?)<\/li>/g)].map(match => match[1]);
-  assert.deepEqual(rows.map(row => row.match(/map-name">([^<]+)/)[1]), ["Exodus", "Matthew"]);
-  assert.deepEqual([...rows[0].matchAll(/<i><\/i>|<a class="(map-\w+)" href="([^"]+)">/g)].map(match => match.slice(1)),
-    [["map-some", "#exodus"], [undefined, undefined], ["map-one", "#exodus-3"]]);
-  assert.match(rows[0], /visually-hidden">Exodus 1, 2 references<\/span>/);
-  // Each square links to the chapter's first reference in All Verses, by its id.
-  const [key, all] = html.split('<section class="verse-group"').slice(1);
-  assert.doesNotMatch(key, /class="ref" id=/);
-  assert.match(all, /class="ref" id="exodus" href="\/books\/exodus\/01\/#1:2"/);
-  assert.match(all, /class="ref" id="exodus-3" href="\/books\/exodus\/03\/#3:1"/);
-  assert.match(all, /class="ref" id="matthew" href/);
+  assert.deepEqual(rows.map(row => row.match(/map-name">([^<]+)/)[1]), ["Exodus (3", "Matthew (1"]);
+  assert.deepEqual([...rows[0].matchAll(/<i aria-hidden="true">(…)<\/i>|<a href="([^"]+)"><span aria-hidden="true">([^<]+)<\/span><span class="visually-hidden">Exodus \3<\/span><\/a>/g)]
+    .map(match => match.slice(1).filter(Boolean)), [["/books/exodus/01/#1:2", "1:2"], ["/books/exodus/01/#1:5-6", "1:5–6"], ["…"], ["/books/exodus/03/#3:1", "3:1"]]);
   // The skip link comes before the map and leads to the text after it.
   assert.match(html, /href="#after-chart">Skip chapter map<\/a>\s*<div class="chapter-map"[\s\S]*?id="after-chart" tabindex="-1"/);
-  assert.match(html, /<script src="\/js\/reference-links\.js\?v=[a-f0-9]{12}" defer>/);
-  assert.doesNotMatch(topicPage([{ all_verses: ["Unknown 1:1"] }]), /topic-chart|reference-links/);
+  assert.doesNotMatch(topicPage([{ all_verses: ["Unknown 1:1"] }]), /topic-chart/);
 });
 
-test("the map of a topic in many chapters links its books instead", () => {
+test("the chapter map orders references and joins each run of chapters without any", () => {
   const { topicChapters } = require("../lib/topicVerses.js");
   const books = [{ title: "Psalms", tag: "psalms", folder: "psalms", order: 19 }];
-  const psalms = Array.from({ length: 60 }, (_, index) =>
+  const psalms = Array.from({ length: 12 }, (_, index) =>
     ({ url: `/books/psalms/${index + 1}/`, data: { title: index + 1 } }));
-  const map = count => topicChapters([{ all_verses: psalms.slice(0, count).map((_, index) => `Psalms ${index + 1}:1`) }],
-    "example.md", books, { psalms });
-  assert.equal(map(40).linked, true);
-  assert.equal(map(41).linked, false);
-  assert.equal(map(41).chapterCount, 41);
-  assert.equal(map(41).testaments[0].books[0].chapters.length, 60);
-  assert.equal(map(41).testaments[0].books[0].id, "psalms");
+  const squares = (...refs) => topicChapters([{ all_verses: refs.map(ref => `Psalms ${ref}`) }], "example.md", books, { psalms })
+    .testaments[0].books[0].squares.map(({ label, skipped }) => skipped ? "…" : label).join(" ");
+  assert.equal(squares("10:1", "5:9", "4:2-3", "5:1", "7:1"), "… 4:2–3 5:1 5:9 … 7:1 … 10:1 …");
+  assert.equal(squares("1:1", "12:1"), "1:1 … 12:1");
 });
 
 test("a topic without key verses shows its first books, and short lists have no button", () => {
@@ -242,10 +232,11 @@ test("verse cards keep unresolved references and directed targets without nestin
   const html = topicPage([{ all_verses: [
     { ref: "Matthew 1:1", note: "Quotes", targets: [{ ref: "Genesis 1:1" }] }, "Unknown 1:1",
   ] }]);
-  assert.match(html, /<div class="ref" id="matthew" tabindex="-1">[\s\S]*?1:1<\/a>[\s\S]*?references <a href="\/books\/genesis\/01\/#1:1">Genesis 1:1<\/a>/);
+  assert.match(html, /<div class="ref">[\s\S]*?1:1<\/a>[\s\S]*?references <a href="\/books\/genesis\/01\/#1:1">Genesis 1:1<\/a>/);
   assert.match(html, /Other references[\s\S]*Unknown 1:1/);
-  // Genesis is only a target here, so its square links to the entry that names it.
-  assert.deepEqual([...html.matchAll(/<a class="map-one" href="([^"]+)">/g)].map(match => match[1]), ["#matthew", "#matthew"]);
+  // Genesis is only a target here, but has a square of its own.
+  assert.deepEqual([...html.matchAll(/<a href="([^"]+)"><span aria-hidden="true">1:1<\/span><span class="visually-hidden">(?:Genesis|Matthew) 1:1<\/span><\/a>/g)].map(match => match[1]),
+    ["/books/genesis/01/#1:1", "/books/matthew/01/#1:1"]);
   for (const [, body] of html.matchAll(/<a\b[^>]*>([\s\S]*?)<\/a>/g)) assert.doesNotMatch(body, /<a\b/);
 });
 
@@ -543,14 +534,14 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   };
   const topicsHtml = environment.renderString(layout, topicsData);
   assert.match(topicsHtml, /<p class="range-note" id="after-chart" tabindex="-1">About the chart\. There are/);
-  assert.match(topicsHtml, /href="#after-chart">Skip bar chart<\/a>/);
+  assert.match(topicsHtml, /href="#after-chart">Skip chapter map<\/a>/);
   assert.match(topicsHtml, /There are 3 topics in all/);
   for (const description of [undefined, null, "", " \t\n "]) {
     const withoutDescription = environment.renderString(layout, {
       ...topicsData, site: { ...topicsData.site, home_topics_description: description },
     });
     assert.doesNotMatch(withoutDescription, /class="range-note"|id="after-chart"|There are 3 topics in all/);
-    assert.match(withoutDescription, /href="#books">Skip bar chart<\/a>[\s\S]*id="books" tabindex="-1"/);
+    assert.match(withoutDescription, /href="#books">Skip chapter map<\/a>[\s\S]*id="books" tabindex="-1"/);
   }
   const escapedDescription = environment.renderString(layout, {
     ...topicsData, site: { ...topicsData.site, home_topics_description: "  Read <notes> & references.  " },
@@ -559,7 +550,7 @@ test("the homepage identifies book indexes by layout rather than filename or pat
   const data = JSON.parse(topicsHtml.match(/data-range-data>([\s\S]*?)<\/script>/)[1]);
   // Each passage counts once.
   assert.deepEqual(data.topics.find(topic => topic.title === "Beta").books,
-    [[1, 3, "01-genesis"], [40, 2, "40-matthew"]]);
+    [[0, ["01/#1:1", "01/#1:2", "01/#1:5"]], [1, ["01/#1:1", "01/#1:2"]]]);
   // The chart offers only topics with two noted references in each testament.
   assert(!data.topics.some(topic => topic.title === "Gamma"));
   assert(data.topics.some(topic => topic.title === "</script>"));
@@ -832,7 +823,7 @@ test("scripts that share a page do not declare the same names", () => {
   const vm = require("node:vm");
   const read = name => fs.readFileSync(path.resolve(__dirname, "../_input/js", name), "utf8");
   const shared = read("scroll-progress.js"); // on every page
-  for (const name of ["section-rail.js", "verse-highlight.js", "topic-range.js", "reference-links.js", "disclosure.js"]) {
+  for (const name of ["section-rail.js", "verse-highlight.js", "topic-range.js", "disclosure.js"]) {
     assert.doesNotThrow(() => new vm.Script(`${shared}\n;${read(name)}`), name);
   }
 });

@@ -16,13 +16,13 @@ layout: _base.njk
 
 	<div class="page-body">
 
-	{# 1. Topic range chart. topic-range.js draws it, so it stays hidden without
+	{# 1. A topic's chapter map. topic-range.js draws it, so it stays hidden without
 	   scripts. #}
 	{% if chartTopics.length %}
 	<section class="topic-range" aria-label="Topics across the books" data-topic-range>
 		<div data-range-view hidden>
 			<div class="range-panel">
-				<a class="chart-skip" href="#{{ 'after-chart' if homeTopicsDescription else 'books' }}">Skip bar chart</a>
+				<a class="chart-skip" href="#{{ 'after-chart' if homeTopicsDescription else 'books' }}">Skip chapter map</a>
 				<div class="range-summary" aria-live="polite">
 					<h2><a class="range-title" href="/topics/" data-range-title><span></span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></h2>
 					<div class="range-actions">

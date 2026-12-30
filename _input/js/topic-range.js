@@ -1,20 +1,13 @@
-// The home page's chart of how often one topic refers to each book of the Bible.
-// It shows a random topic, and a button picks another. Each bar is one link, to
-// the book's first reference on the topic's page; see reference-links.js.
-// The data is embedded in the page; see topicRange in lib/topicVerses.js.
+// The home page's chapter map of one topic. It shows a random topic, and a button
+// picks another. The data is embedded in the page; see topicRange in
+// lib/topicVerses.js. The map matches _includes/chapter-map.njk, which draws it
+// on topic pages.
 const root = document.querySelector("[data-topic-range]");
 const { books, topics } = JSON.parse(root.querySelector("[data-range-data]").textContent);
 let current;
 const title = root.querySelector("[data-range-title]");
 const count = root.querySelector("[data-range-count]");
 const chart = root.querySelector("[data-range-chart]");
-
-const testaments = [
-  { name: "Tanakh (Old Testament)", books: books.filter(book => book.order <= 39) },
-  { name: "New Testament", books: books.filter(book => book.order > 39) },
-];
-const shortNames = { Judges: "Jdg", Philippians: "Php", Philemon: "Phm" };
-const shortName = name => shortNames[name] || name.replace(/^(\d )?(.{3}).*$/, "$1$2");
 const plural = (number, noun) => `${number} ${noun}${number === 1 ? "" : "s"}`;
 
 function element(name, className, ...children) {
@@ -23,66 +16,45 @@ function element(name, className, ...children) {
   node.append(...children);
   return node;
 }
+const hiddenText = text => element("span", "visually-hidden", text);
 
-// One bar, with its total inside. Screen readers get the hidden text instead.
-function barLink(topic, book, [, total, id]) {
-  const count = element("span", "range-total", String(total));
-  count.setAttribute("aria-hidden", "true");
-  const link = element("a", "range-fill", count,
-    element("span", "visually-hidden", `${book.title}, ${plural(total, "reference")}`));
-  link.href = `${topic.url}#${id}`;
-  link.style.setProperty("--count", total);
+// A reference, which links to its verses, or "…" for chapters without any.
+function buildSquare(book, address) {
+  const label = address ? address.split("#")[1].replace("-", "–") : "…";
+  const text = element(address ? "span" : "i", "", label);
+  text.setAttribute("aria-hidden", "true");
+  if (!address) return text;
+  const link = element("a", "", text, hiddenText(`${book.title} ${label}`));
+  link.href = book.url + address;
   return link;
 }
 
-// One layout of the chart: vertical bars on wide screens, rows on narrow ones.
-// Both are built and CSS shows the one that fits.
-function buildChart(className, topic) {
-  const rows = new Map(topic.books.map(row => [row[0], row]));
-  const view = element("div", "range-testaments");
-  for (const testament of testaments) {
-    const bars = element("div", "range-bars");
-    let empty = 0;
-    for (const book of testament.books) {
-      const row = rows.get(book.order);
-      if (!row) {
-        empty += 1;
-        const stub = element("span", "range-empty");
-        stub.setAttribute("aria-hidden", "true");
-        stub.title = book.title;
-        bars.append(stub);
-        continue;
-      }
-      const name = element("span", "range-name", shortName(book.title));
-      name.title = book.title;
-      // Screen readers get the link's text in place of the short name.
-      name.setAttribute("aria-hidden", "true");
-      bars.append(element("div", "range-bar", name,
-        element("span", "range-track", barLink(topic, book, row))));
+function buildMap(topic) {
+  const map = element("div", "chapter-map");
+  let testament;
+  let list;
+  for (const [index, squares] of topic.books) {
+    const book = books[index];
+    if (book.testament !== testament) {
+      testament = book.testament;
+      list = element("ul");
+      list.setAttribute("role", "list");
+      map.append(element("h3", "map-testament", testament), list);
     }
-    const group = element("div", "range-testament", element("p", "range-label", testament.name), bars);
-    group.style.setProperty("--empty", empty);
-    view.append(group);
+    const total = squares.filter(Boolean).length;
+    list.append(element("li", "map-book",
+      element("span", "map-name", `${book.title} (${total}`, hiddenText(total === 1 ? " reference" : " references"), ")"),
+      element("span", "map-chapters", ...squares.map(address => buildSquare(book, address)))));
   }
-  const chartView = element("div", className, view);
-  chartView.style.setProperty("--most", Math.max(...topic.books.map(row => row[1])));
-  return chartView;
+  return map;
 }
-
-// --- Topics ------------------------------------------------------------------
 
 function select(topic) {
   current = topic;
-  const total = topic.books.reduce((sum, row) => sum + row[1], 0);
-
   title.querySelector("span").textContent = topic.title;
   title.href = topic.url;
-  count.textContent = `${plural(total, "reference")} in ${plural(topic.books.length, "book")}.`;
-
-  chart.replaceChildren(
-    buildChart("range-columns", topic),
-    buildChart("range-rows", topic),
-  );
+  count.textContent = `${plural(topic.references, "reference")} in ${plural(topic.chapters, "chapter")} of ${plural(topic.books.length, "book")}.`;
+  chart.replaceChildren(buildMap(topic));
 }
 
 function selectRandom() {
