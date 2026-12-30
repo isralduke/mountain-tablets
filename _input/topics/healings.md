@@ -8,10 +8,10 @@ verses:
         note: Miriam
         file: 04-numbers/12
         fragment: '12:14'
-      - ref: 2 Kings 5:15–19
+      - ref: 2 Kings 5:8–14
         note: Syrian general Naaman
         file: 12-kings-2/05
-        fragment: '5:15'
+        fragment: '5:8–14'
       - ref: Matthew 8:1–4
         note: Jesus heals a leper
         file: 40-matthew/08
