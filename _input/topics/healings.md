@@ -11,7 +11,7 @@ verses:
       - ref: 2 Kings 5:8–14
         note: Syrian general Naaman
         file: 12-kings-2/05
-        fragment: '5:8–14'
+        fragment: '5:8'
       - ref: Matthew 8:1–4
         note: Jesus heals a leper
         file: 40-matthew/08

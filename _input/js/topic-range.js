@@ -1,10 +1,9 @@
-// Chart of how often one topic refers to each book of the Bible. The home page
-// shows a random topic, and a button picks another; a topic page charts only its
-// own. Each bar is one link, to the book's first reference on the topic's page.
+// The home page's chart of how often one topic refers to each book of the Bible.
+// It shows a random topic, and a button picks another. Each bar is one link, to
+// the book's first reference on the topic's page; see reference-links.js.
 // The data is embedded in the page; see topicRange in lib/topicVerses.js.
 const root = document.querySelector("[data-topic-range]");
 const { books, topics } = JSON.parse(root.querySelector("[data-range-data]").textContent);
-const randomButton = root.querySelector("[data-range-shuffle]");
 let current;
 const title = root.querySelector("[data-range-title]");
 const count = root.querySelector("[data-range-count]");
@@ -76,10 +75,8 @@ function select(topic) {
   current = topic;
   const total = topic.books.reduce((sum, row) => sum + row[1], 0);
 
-  if (title) {
-    title.querySelector("span").textContent = topic.title;
-    title.href = topic.url;
-  }
+  title.querySelector("span").textContent = topic.title;
+  title.href = topic.url;
   count.textContent = `${plural(total, "reference")} in ${plural(topic.books.length, "book")}.`;
 
   chart.replaceChildren(
@@ -93,35 +90,6 @@ function selectRandom() {
   if (others.length) select(others[Math.floor(Math.random() * others.length)]);
 }
 
-if (randomButton) {
-  selectRandom();
-  randomButton.addEventListener("click", selectRandom);
-} else {
-  select(topics[0]);
-}
+selectRandom();
+root.querySelector("[data-range-shuffle]").addEventListener("click", selectRandom);
 root.querySelector("[data-range-view]").hidden = false;
-
-// --- Links to a reference on a topic page -------------------------------------
-
-// Opens the list that holds a reference, if that list is closed.
-function openListAround(hash) {
-  const target = document.getElementById(decodeURIComponent(hash.slice(1)));
-  const list = target?.closest("[data-collapsible]:not([data-open])");
-  if (list && target.closest("[data-extra]")) document.querySelector(`[data-toggle][aria-controls="${list.id}"]`).click();
-  return target;
-}
-
-// Arriving from the home page, or going back: by now the chart has pushed the
-// reference down, or it was in a closed list, so go to it again.
-function goToReference() {
-  const target = openListAround(location.hash);
-  if (!target?.matches(".ref")) return;
-  target.scrollIntoView();
-  target.focus({ preventScroll: true });
-}
-goToReference();
-chart.addEventListener("click", event => {
-  const link = event.target.closest(".range-fill");
-  if (link?.pathname === location.pathname) openListAround(link.hash);
-});
-addEventListener("hashchange", goToReference);

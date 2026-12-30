@@ -21,6 +21,12 @@
 	--chart-bg  : var(--surface);	/* chart region: white, like the cards */
 	--bar       : #1849B5;	/* chart bars: the color of --link */
 	--bar-text  : #FFFFFF;	/* totals inside the bars */
+	/* Chapter map: a chapter with no references, one, 2 or 3, and 4 or more */
+	--map-none  : #E6E8ED;
+	--map-one   : #90B1EF;
+	--map-one-text: #14213A;
+	--map-some  : #1849B5;
+	--map-many  : #0D2A6B;
 	--marker    : var(--text);	/* reading bar and current section */
 	--focus     : #1F4AA8;
 	--mark      : #F4EBD9;	/* highlighted verses */
@@ -44,6 +50,11 @@
 		--chart-bg  : color-mix(in srgb, var(--bg), black 10%);	/* darker than the page */
 		--bar       : #8AABF3;	/* the same blue, light enough to see */
 		--bar-text  : #0D1627;	/* white would be too faint on this blue */
+		--map-none  : #22304E;
+		--map-one   : #315199;	/* more references are lighter here */
+		--map-one-text: #FFFFFF;
+		--map-some  : #8AABF3;
+		--map-many  : #DCE6FD;
 		--mark      : #38393D;
 	}
 }
@@ -705,6 +716,73 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 
 .topic-resources, .topic-chart, .verse-group { margin-top: 3rem; }
 .topic-chart-count { margin: 4px 0 0; font-size: var(--small); }
+
+/* --- Chapter map on topic pages; see _includes/chapter-map.njk ------------- */
+
+.topic-chart .chart-box { container-type: inline-size; margin-top: 1rem; }
+.chapter-map {
+	--cell: 1.5rem;
+	max-height: min(70svh, 32.5rem);
+	overflow-y: auto;
+	padding: 1rem;
+	border: 1px solid var(--rule);
+	border-radius: 8px;
+	background: var(--chart-bg);
+	&.is-compact { --cell: .75rem; }
+}
+.map-testament {
+	margin: 0 0 .75rem;
+	font-size: var(--small);
+	font-weight: 600;
+	ul + & { margin-top: 1.5rem; }
+}
+.map-book {
+	display: grid;
+	grid-template-columns: 8.5rem 1fr 2rem;
+	grid-template-areas: "name chapters total";
+	gap: .25rem .75rem;
+	font-size: var(--small);
+	line-height: 1.5rem;
+	& + & { margin-top: .5rem; }
+}
+.map-name { grid-area: name; font-weight: 600; a { display: inline-block; } }
+.map-total { grid-area: total; font-weight: 600; text-align: right; }
+.map-chapters {
+	grid-area: chapters;
+	display: flex;
+	flex-wrap: wrap;
+	align-content: center;
+	gap: 2px;
+	a { font-weight: 700; text-align: center; text-decoration: none; }
+	a:focus-visible { z-index: 1; }
+}
+.map-chapters > *, .map-key i {
+	position: relative;
+	width: var(--cell, .75rem);
+	height: var(--cell, .75rem);
+	border-radius: 2px;
+	background: var(--map-none);
+	print-color-adjust: exact;
+}
+:is(.map-chapters, .map-key) .map-one { background: var(--map-one); color: var(--map-one-text); }
+:is(.map-chapters, .map-key) .map-some { background: var(--map-some); color: var(--bar-text); }
+:is(.map-chapters, .map-key) .map-many { background: var(--map-many); color: var(--bar-text); }
+.map-chapters a[class]:hover { background: var(--accent); color: var(--bar-text); }
+.map-key {
+	display: flex;
+	flex-wrap: wrap;
+	gap: .25rem 1rem;
+	font-size: var(--small);
+	li { display: flex; align-items: center; gap: .375rem; }
+}
+.topic-chart .range-note { margin-top: .75rem; p { margin: 0; } ul + p { margin-top: .5rem; } }
+/* Narrow: the name and total go above the squares. */
+@container (max-width: 600px) {
+	.map-book { grid-template-columns: 1fr auto; grid-template-areas: "name total" "chapters chapters"; & + & { margin-top: .75rem; } }
+}
+@media (orientation: landscape) and (max-height: 30rem) {
+	.chapter-map { max-height: min(15rem, 100svh - 2rem); }
+}
 .verse-group-summary { max-width: 40rem; margin: 1rem 0 0; }
 .verse-group > [data-collapsible] { margin-top: 1rem; }
 .verse-testament { margin: 1.75rem 0 .75rem; font-weight: 700; }
@@ -920,7 +998,7 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 
 /* Text links take the accent color too; the underline keeps its normal weight.
    Links that look like buttons or cards, and the chart's bars, are left out. */
-a:not(.range-fill, .range-title, .skip-link, .step, .resource-card, .book-grid a, .chapter-grid a, .letter-index a):is(:hover, :active) {
+a:not(.range-fill, .map-chapters a, .range-title, .skip-link, .step, .resource-card, .book-grid a, .chapter-grid a, .letter-index a):is(:hover, :active) {
 	color: var(--accent);
 }
 .site-name:is(:hover, :active) { text-decoration: underline; }
@@ -928,7 +1006,7 @@ a:not(.range-fill, .range-title, .skip-link, .step, .resource-card, .book-grid a
 @media print {
 	.site-header, .masthead, .page-title { background: none; box-shadow: none; color: inherit; }
 	.skip-link, .offline-banner, .scroll-progress, .section-list, .site-header nav, .site-search, .steps, .letter-index, .range-actions, .chart-skip, [data-toggle] { display: none; }
-	.range-columns, .range-rows { max-height: none; }
+	.range-columns, .range-rows, .chapter-map { max-height: none; }
 	.js [data-collapsible]:not([data-open]) [data-extra] { display: revert; }
 	.js [data-collapsible]:not([data-open]) .ref-group[data-extra] { display: flex; }
 }

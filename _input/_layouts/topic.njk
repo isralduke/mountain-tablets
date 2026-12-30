@@ -34,18 +34,22 @@ layout: _base.njk
 	{% if content | trim %}<div class="page-summary">{{ content | safe }}</div>{% endif %}
 
 	{% if hasChart %}
-	{# Drawn by topic-range.js, so it stays hidden without scripts. #}
-	<section class="topic-chart" aria-labelledby="chart-heading" data-topic-range data-pagefind-ignore>
-		<div data-range-view hidden>
-			<h2 id="chart-heading">Verses by Book</h2>
-			<p class="topic-chart-count" data-range-count></p>
-			<div class="chart-box">
-				<a class="chart-skip" href="#after-chart">Skip bar chart</a>
-				<div class="range-chart" data-range-chart></div>
-			</div>
-			<p class="range-note" id="after-chart" tabindex="-1">Each bar shows how many references this topic has in one book. Select a bar to go to that book’s first reference on this page. Books without a reference show as short lines.</p>
+	{% set map = verses | topicChapters(page.inputPath, books, collections) %}
+	<section class="topic-chart" aria-labelledby="chart-heading" data-pagefind-ignore>
+		<h2 id="chart-heading">Verses by Chapter</h2>
+		<p class="topic-chart-count">{{ map.references | plural("reference") }} in {{ map.chapterCount | plural("chapter") }} of {{ map.bookCount | plural("book") }}.</p>
+		<div class="chart-box">
+			<a class="chart-skip" href="#after-chart">Skip chapter map</a>
+			{% include "chapter-map.njk" %}
 		</div>
-		<script type="application/json" data-range-data>{{ [{ url: page.url, inputPath: page.inputPath, data: { title: title, verses: verses } }] | topicRange(books, collections) | scriptJson | safe }}</script>
+		<div class="range-note" id="after-chart" tabindex="-1">
+			{% if map.levels.length > 1 %}
+			<ul class="map-key" role="list" aria-label="References in a chapter">
+				{% for level in map.levels %}<li><i class="map-{{ level }}"></i>{{ { one: "1 reference", some: "2 or 3", many: "4 or more" }[level] }}</li>{% endfor %}
+			</ul>
+			{% endif %}
+			<p>Each square is one chapter. {% if map.linked %}Select a numbered square to go to that chapter’s first reference on this page.{% else %}Select a book to go to its first reference on this page.{% endif %}</p>
+		</div>
 	</section>
 	{% endif %}
 
@@ -80,7 +84,8 @@ layout: _base.njk
 					{% for item in book.items %}
 					<li>
 						{# Links cannot nest, so an entry with its own targets is a plain card.
-						   The first reference to each book has an id, which the chart links to. #}
+						   The first reference to each book or chapter has an id, which the
+						   chapter map and the home page chart link to. #}
 						{% if item.url and not item.targets.length %}
 						<a class="ref"{% if item.id %} id="{{ item.id }}"{% endif %} href="{{ item.url }}"><span class="ref-title"><span class="visually-hidden">{{ book.title }} </span>{{ item.label }}</span>{% if item.note %}<span class="ref-note">{{ item.note }}</span>{% endif %}</a>
 						{% else %}
@@ -109,4 +114,4 @@ layout: _base.njk
 </main>
 
 {% if verseGroups.length %}<script src="{{ '/js/disclosure.js' | versionedAsset }}" defer></script>{% endif %}
-{% if hasChart %}<script src="{{ '/js/topic-range.js' | versionedAsset }}" defer></script>{% endif %}
+{% if hasChart %}<script src="{{ '/js/reference-links.js' | versionedAsset }}" defer></script>{% endif %}

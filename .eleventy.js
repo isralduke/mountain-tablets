@@ -11,6 +11,7 @@ const {
   uniqueReferences,
   topicVerseGroups,
   homeChartTopics,
+  topicChapters,
   topicRange,
   mergeVerses,
 } = require("./lib/topicVerses.js");
@@ -79,6 +80,7 @@ module.exports = function(eleventyConfig) {
   eleventyConfig.addFilter("topicVerseGroups", (...args) => topicVerseGroups(...args).groups);
   eleventyConfig.addFilter("homeChartTopics", homeChartTopics);
   eleventyConfig.addFilter("topicRange", topicRange);
+  eleventyConfig.addFilter("topicChapters", topicChapters);
   eleventyConfig.addFilter("mergeVerses", mergeVerses);
   eleventyConfig.addFilter("referenceCount", (verses, source) => uniqueReferences(verses, source).length);
 
