@@ -85,6 +85,13 @@ button that includes the total. Without JavaScript, all books are visible.
 The topics index
 places its numbered-topic group after A-Z, including in its jump navigation.
 
+Selecting text on any page shows a Copy link tooltip; see
+[`copy-link.js`](./_input/js/copy-link.js). The link is a text fragment
+(`#:~:text=…`) that browsers scroll to and highlight. In a chapter it also names the
+verse, for browsers without text fragments. In a list that starts closed it names
+the list, which `disclosure.js` opens. The home page's chart is left out, because it
+shows a random topic.
+
 Chapter navigation stops at book boundaries. The first chapter links back to
 its book index; the last has no next-chapter link. Breadcrumbs express the
 home/book/chapter hierarchy using computed `chapterBook` data. Book indexes

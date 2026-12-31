@@ -5,10 +5,17 @@ for (const button of document.querySelectorAll("[data-toggle]")) {
   const list = document.getElementById(button.getAttribute("aria-controls"));
   const more = button.textContent;
 
-  button.addEventListener("click", () => {
+  function toggle() {
     const open = list.toggleAttribute("data-open");
     button.setAttribute("aria-expanded", String(open));
     button.textContent = open ? button.dataset.less : more;
+    return open;
+  }
+  // A link to text in the list, made by copy-link.js, names the list.
+  if (location.hash === `#${list.id}`) toggle();
+
+  button.addEventListener("click", () => {
+    const open = toggle();
     // Collapsing a long list can leave the button far off screen.
     if (!open) button.scrollIntoView({ block: "nearest" });
   });

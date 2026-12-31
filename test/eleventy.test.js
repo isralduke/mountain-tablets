@@ -248,7 +248,7 @@ test("disclosure buttons open and close only the list they control", () => {
   const vm = require("node:vm");
   const lists = {};
   const buttons = ["one", "two"].map(id => {
-    const list = lists[id] = { open: false, toggleAttribute() { return this.open = !this.open; } };
+    const list = lists[id] = { id, open: false, toggleAttribute() { return this.open = !this.open; } };
     const attributes = { "aria-controls": id, "aria-expanded": "false" };
     return {
       list, attributes, textContent: "Show all", dataset: { less: "Show fewer" }, scrolled: 0,
@@ -260,8 +260,12 @@ test("disclosure buttons open and close only the list they control", () => {
   });
   vm.runInNewContext(fs.readFileSync(path.resolve(__dirname, "../_input/js/disclosure.js"), "utf8"), {
     document: { querySelectorAll: () => buttons, getElementById: id => lists[id] },
+    location: { hash: "#two" },
   });
   const [first, second] = buttons;
+  // A copied link to text in a closed list opens it.
+  assert.deepEqual([second.list.open, second.attributes["aria-expanded"], first.list.open], [true, "true", false]);
+  second.click();
   first.click();
   assert.deepEqual([first.list.open, first.attributes["aria-expanded"], first.textContent, first.scrolled],
     [true, "true", "Show fewer", 0]);
@@ -269,6 +273,32 @@ test("disclosure buttons open and close only the list they control", () => {
   first.click();
   assert.deepEqual([first.list.open, first.attributes["aria-expanded"], first.textContent, first.scrolled],
     [false, "false", "Show all", 1]);
+});
+
+test("a link to selected text names the first match, in whole words", () => {
+  const fs = require("node:fs");
+  const source = fs.readFileSync(require("node:path").resolve(__dirname, "../_input/js/copy-link.js"), "utf8");
+  const textDirective = new Function(`${source.split("// The page's text as a browser")[0]}; return textDirective;`)();
+  const page = "1He put the well-known sea there. 2He put the sea, all 18,000 gallons, by the sea.\nHoly, holy.\nHoly, holy.\nEnd";
+  const second = page.indexOf("2He");
+  const numbers = [[0, 1], [second, second + 1]];
+  const link = (from, words) => {
+    const start = page.indexOf(words, from);
+    return decodeURIComponent(textDirective(page, start, start + words.length, numbers));
+  };
+  assert.equal(link(0, "sea there"), "text=sea there");
+  assert.equal(link(0, "ea ther"), "text=sea there");
+  assert.equal(link(0, "8,00"), "text=18,000");
+  assert.equal(link(0, "well-known"), "text=well-known");
+  assert.match(textDirective(page, 11, 21, numbers), /well%2Dknown/);
+  // After a verse number, which has no space after it, the number comes first.
+  assert.equal(link(second, "He put"), "text=2-,He put");
+  // Repeated text takes a word from beside it.
+  assert.equal(link(page.lastIndexOf("the sea"), "the sea"), "text=by-,the sea");
+  assert.equal(link(page.lastIndexOf("Holy"), "Holy, holy."), "text=holy.-,Holy, holy.");
+  // Across verses and paragraphs, the link names the first and last words.
+  assert.equal(link(0, page.slice(1, page.indexOf("\nEnd"))), "text=1-,He put the well-known,Holy, holy.,-End");
+  assert.equal(textDirective(page, second - 1, second + 1, numbers), null);
 });
 
 test("YouTube resources come first and link to the video with its thumbnail", () => {
@@ -839,7 +869,7 @@ test("scripts that share a page do not declare the same names", () => {
   const vm = require("node:vm");
   const read = name => fs.readFileSync(path.resolve(__dirname, "../_input/js", name), "utf8");
   const shared = read("scroll-progress.js"); // on every page
-  for (const name of ["section-rail.js", "verse-highlight.js", "topic-range.js", "disclosure.js"]) {
+  for (const name of ["section-rail.js", "verse-highlight.js", "topic-range.js", "disclosure.js", "copy-link.js"]) {
     assert.doesNotThrow(() => new vm.Script(`${shared}\n;${read(name)}`), name);
   }
 });

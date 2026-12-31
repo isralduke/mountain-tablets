@@ -877,9 +877,40 @@ a:not(.map-chapters a, .range-title, .skip-link, .step, .resource-card, .book-gr
 }
 .site-name:is(:hover, :active) { text-decoration: underline; }
 
+/* --- Tooltip over selected text; see js/copy-link.js ---------------------- */
+
+.copy-link {
+	position: absolute;
+	z-index: 5;	/* above everything else */
+	border-radius: 8px;
+	background: #33363D;	/* dark gray in both modes */
+	box-shadow: 0 6px 16px #00000073, 0 2px 4px #00000059;
+	button {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		min-height: 2.75rem;
+		padding: .5rem .875rem;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		font: 600 var(--small)/1.25 var(--font-ui);
+		font-feature-settings: var(--ui-features);
+		white-space: nowrap;
+		color: #E3E5E9;
+		cursor: pointer;
+		user-select: none;
+		-webkit-user-select: none;
+		&:hover { color: #FFFFFF; text-decoration: underline 2px; text-underline-offset: 4px; }
+		&:focus-visible { outline-color: #E3E5E9; outline-offset: -5px; }
+	}
+}
+/* Text a copied link leads to looks like the verses a topic links to. */
+::target-text { background: var(--mark); color: inherit; }
+
 @media print {
 	.site-header, .masthead, .page-title { background: none; box-shadow: none; color: inherit; }
-	.skip-link, .offline-banner, .scroll-progress, .section-list, .site-header nav, .site-search, .steps, .letter-index, .range-actions, .chart-skip, [data-toggle] { display: none; }
+	.skip-link, .offline-banner, .scroll-progress, .section-list, .site-header nav, .site-search, .copy-link, .steps, .letter-index, .range-actions, .chart-skip, [data-toggle] { display: none; }
 	.range-panel .chapter-map { max-height: none; }
 	.js [data-collapsible]:not([data-open]) [data-extra] { display: revert; }
 	.js [data-collapsible]:not([data-open]) .ref-group[data-extra] { display: flex; }
