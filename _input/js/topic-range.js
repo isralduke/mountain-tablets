@@ -18,12 +18,11 @@ function element(name, className, ...children) {
 }
 const hiddenText = text => element("span", "visually-hidden", text);
 
-// A reference, which links to its verses, or "…" for chapters without any.
+// A reference, which links to its verses.
 function buildSquare(book, address) {
-  const label = address ? address.split("#")[1].replace("-", "–") : "…";
-  const text = element(address ? "span" : "i", "", label);
+  const label = address.split("#")[1].replace("-", "–");
+  const text = element("span", "", label);
   text.setAttribute("aria-hidden", "true");
-  if (!address) return text;
   const link = element("a", "", text, hiddenText(`${book.title} ${label}`));
   link.href = book.url + address;
   return link;
@@ -41,7 +40,7 @@ function buildMap(topic) {
       list.setAttribute("role", "list");
       map.append(element("h3", "map-testament", testament), list);
     }
-    const total = squares.filter(Boolean).length;
+    const total = squares.length;
     list.append(element("li", "map-book",
       element("span", "map-name", `${book.title} (${total}`, hiddenText(total === 1 ? " reference" : " references"), ")"),
       element("span", "map-chapters", ...squares.map(address => buildSquare(book, address)))));

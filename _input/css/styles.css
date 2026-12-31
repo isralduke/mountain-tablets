@@ -19,11 +19,8 @@
 	--accent    : #14213A;	/* outlines, hovered links and cards */
 	--chart-bg  : var(--surface);	/* chart region: white, like the cards */
 	--bar       : #1849B5;	/* offline banner: the color of --link */
-	--bar-text  : #FFFFFF;	/* text on --bar, and on hovered squares */
-	/* Chapter map: skipped chapters, and references */
-	--map-none  : #E6E8ED;
-	--map-one   : #90B1EF;
-	--map-one-text: #14213A;
+	--bar-text  : #FFFFFF;	/* text on --bar */
+	--map-text  : #FFFFFF;	/* on the chapter map's squares, which have the link color */
 	--marker    : var(--text);	/* reading bar and current section */
 	--focus     : #1F4AA8;
 	--mark      : #F4EBD9;	/* highlighted verses */
@@ -46,9 +43,7 @@
 		--chart-bg  : color-mix(in srgb, var(--bg), black 10%);	/* darker than the page */
 		--bar       : #8AABF3;	/* the same blue, light enough to see */
 		--bar-text  : #0D1627;	/* white would be too faint on this blue */
-		--map-none  : #22304E;
-		--map-one   : #315199;
-		--map-one-text: #FFFFFF;
+		--map-text  : #000000;
 		--mark      : #38393D;
 	}
 }
@@ -626,21 +621,24 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	flex-wrap: wrap;
 	align-content: center;
 	gap: 2px;
-	> * { font-weight: 700; font-style: normal; text-align: center; text-decoration: none; }
-	i { color: var(--band-title); }	/* the … squares */
-	a:focus-visible { z-index: 1; }
 }
-.map-chapters > * {
+.map-chapters a {
 	position: relative;
 	min-width: 1.5rem;
 	height: 1.5rem;
+	padding: 0 .375rem;
 	border-radius: 2px;
-	background: var(--map-none);
+	background: var(--link, var(--text));
+	font-weight: 700;
+	text-align: center;
+	text-decoration: none;
 	white-space: nowrap;
+	color: var(--map-text);
 	print-color-adjust: exact;
+	/* The focus outline alone would blend in with the squares around it. */
+	&:is(:hover, :focus-visible) { background: var(--accent); }
+	&:focus-visible { z-index: 1; }
 }
-.map-chapters a { padding: 0 .375rem; background: var(--map-one); color: var(--map-one-text); }
-.map-chapters a:hover { background: var(--accent); color: var(--bar-text); }
 .topic-chart .range-note { margin-top: .75rem; p { margin: 0; } }
 /* Narrow: the name goes above the squares. */
 @container (max-width: 600px) {

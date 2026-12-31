@@ -77,8 +77,7 @@ values omit the paragraph, and the chart skip link leads to the books instead.
 Topic pages have their chapter map above Key Verses and All Verses.
 [`topicChapters`](./lib/topicVerses.js) lists the references and
 [`chapter-map.njk`](./_input/_includes/chapter-map.njk) draws a square with the
-verses of each one, and one … square for each run of chapters without
-references. The number after a book's name counts its references. It needs no
+verses of each one. The number after a book's name counts its references. It needs no
 JavaScript. Each square links to those verses in their chapter. A topic can have many squares, so a skip link comes before the map.
 
 With JavaScript, each testament initially shows seven books, with a Show all

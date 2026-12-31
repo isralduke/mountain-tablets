@@ -1,19 +1,16 @@
 {# A topic's references in order, for each book it refers to. `map` comes from
    topicChapters in lib/topicVerses.js. Each reference is a square that links to
-   those verses in the chapter; one "…" square stands for each run of chapters without
-   references. The number after a book counts its references. #}
+   those verses in the chapter. The number after a book counts its references. #}
 <div class="chapter-map">
 	{% for testament in map.testaments %}
 	<h3 class="map-testament">{{ testament.name }}</h3>
 	<ul role="list">
 		{% for book in testament.books %}
 		<li class="map-book">
-			<span class="map-name">{{ book.title }} ({{ book.total }}<span class="visually-hidden"> {{ "reference" if book.total == 1 else "references" }}</span>)</span>
+			<span class="map-name">{{ book.title }} ({{ book.squares | length }}<span class="visually-hidden"> {{ "reference" if book.squares | length == 1 else "references" }}</span>)</span>
 			<span class="map-chapters">
 				{%- for square in book.squares -%}
-				{%- if square.skipped -%}<i aria-hidden="true">…</i>
-				{%- else -%}<a href="{{ square.url }}"><span aria-hidden="true">{{ square.label }}</span><span class="visually-hidden">{{ book.title }} {{ square.label }}</span></a>
-				{%- endif -%}
+				<a href="{{ square.url }}"><span aria-hidden="true">{{ square.label }}</span><span class="visually-hidden">{{ book.title }} {{ square.label }}</span></a>
 				{%- endfor -%}
 			</span>
 		</li>

@@ -197,26 +197,25 @@ test("a topic page maps its verses by chapter above key verses and all verses", 
   const chart = html.indexOf('class="topic-chart"');
   assert(chart > 0 && chart < html.indexOf('id="verses-1-heading"'));
   assert.match(html, /4 references in 3 chapters of 2 books\./);
-  // Only the books the topic refers to, with a square for each reference and one
-  // for the chapter between them.
+  // Only the books the topic refers to, with a square for each reference.
   const rows = [...html.matchAll(/<li class="map-book">([\s\S]*?)<\/li>/g)].map(match => match[1]);
   assert.deepEqual(rows.map(row => row.match(/map-name">([^<]+)/)[1]), ["Exodus (3", "Matthew (1"]);
-  assert.deepEqual([...rows[0].matchAll(/<i aria-hidden="true">(…)<\/i>|<a href="([^"]+)"><span aria-hidden="true">([^<]+)<\/span><span class="visually-hidden">Exodus \3<\/span><\/a>/g)]
-    .map(match => match.slice(1).filter(Boolean)), [["/books/exodus/01/#1:2", "1:2"], ["/books/exodus/01/#1:5-6", "1:5–6"], ["…"], ["/books/exodus/03/#3:1", "3:1"]]);
+  assert.deepEqual([...rows[0].matchAll(/<a href="([^"]+)"><span aria-hidden="true">([^<]+)<\/span><span class="visually-hidden">Exodus \2<\/span><\/a>/g)]
+    .map(match => match.slice(1)), [["/books/exodus/01/#1:2", "1:2"], ["/books/exodus/01/#1:5-6", "1:5–6"], ["/books/exodus/03/#3:1", "3:1"]]);
   // The skip link comes before the map and leads to the text after it.
   assert.match(html, /href="#after-chart">Skip chapter map<\/a>\s*<div class="chapter-map"[\s\S]*?id="after-chart" tabindex="-1"/);
   assert.doesNotMatch(topicPage([{ all_verses: ["Unknown 1:1"] }]), /topic-chart/);
 });
 
-test("the chapter map orders references and joins each run of chapters without any", () => {
+test("the chapter map orders references and leaves out chapters without any", () => {
   const { topicChapters } = require("../lib/topicVerses.js");
   const books = [{ title: "Psalms", tag: "psalms", folder: "psalms", order: 19 }];
   const psalms = Array.from({ length: 12 }, (_, index) =>
     ({ url: `/books/psalms/${index + 1}/`, data: { title: index + 1 } }));
   const squares = (...refs) => topicChapters([{ all_verses: refs.map(ref => `Psalms ${ref}`) }], "example.md", books, { psalms })
-    .testaments[0].books[0].squares.map(({ label, skipped }) => skipped ? "…" : label).join(" ");
-  assert.equal(squares("10:1", "5:9", "4:2-3", "5:1", "7:1"), "… 4:2–3 5:1 5:9 … 7:1 … 10:1 …");
-  assert.equal(squares("1:1", "12:1"), "1:1 … 12:1");
+    .testaments[0].books[0].squares.map(({ label }) => label).join(" ");
+  assert.equal(squares("10:1", "5:9", "4:2-3", "5:1", "7:1"), "4:2–3 5:1 5:9 7:1 10:1");
+  assert.equal(squares("1:1", "12:1"), "1:1 12:1");
 });
 
 test("a topic without key verses shows its first books, and short lists have no button", () => {
