@@ -81,7 +81,7 @@ verses:
         file: 41-mark/08
         fragment: '8:33'
       - ref: Luke 4:1–13
-        note: 'provoker, tempter :: Was this a fact-finding mission? Was this the moment when the fallen angels knew Jesus’ real identity?'
+        note: provoker, tempter
         file: 42-luke/04
         fragment: '4:1'
       - ref: Luke 8:12

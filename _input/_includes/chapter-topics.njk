@@ -28,4 +28,9 @@
 		{% endfor %}
 	</ul>
 </section>
+{% else %}
+<section class="chapter-topics page-section" aria-labelledby="chapter-topics-title">
+	<h2 id="chapter-topics-title">{{ site.section_title }}</h2>
+	<p class="no-topics">{{ site.section_empty }}</p>
+</section>
 {% endif %}

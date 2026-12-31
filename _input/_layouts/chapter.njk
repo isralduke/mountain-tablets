@@ -38,7 +38,7 @@ layout: _base.njk
 	{% set hasSections = headings.length > 0 %}
 	{% set sectionsTitle = "Sections in this chapter" %}
 	{% set hasTopics = chapterTopics and chapterTopics.length %}
-	<div class="page-body chapter-body{% if hasSections %} has-sections{% endif %}{% if hasTopics %} has-topics{% endif %}">
+	<div class="page-body chapter-body{% if hasSections %} has-sections{% endif %}">
 	{% include "section-rail.njk" %}
 	{# Scripture text, the only part of the page in the search index.
 	   verse-highlight.js highlights the verses
@@ -53,11 +53,10 @@ layout: _base.njk
 
 	{% include "chapter-navigation.njk" %}
 
-	{% if hasTopics %}
-	<aside class="chapter-rail topic-rail" aria-label="Topics">
+	{# Without topics, this shows only on the widest screens, as the right column. #}
+	<aside class="chapter-rail topic-rail{% if not hasTopics %} is-empty{% endif %}" aria-label="Topics">
 		{% include "chapter-topics.njk" %}
 	</aside>
-	{% endif %}
 	</div>
 </main>
 

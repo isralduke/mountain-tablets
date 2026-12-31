@@ -177,12 +177,15 @@ test("topic verses are grouped by book in canonical order, with later books coll
   const refs = ["Matthew 1:1", "Numbers 1:1", "Leviticus 1:1", "Exodus 1:5–6", "Exodus 1:2", "Genesis 1:1"];
   const html = topicPage([{ key_verses: refs }, { all_verses: refs }]);
   const [key, all] = html.split('<section class="verse-group"').slice(1);
-  const groups = section => [...section.matchAll(/<div class="ref-group"( data-extra)?>[\s\S]*?<h[34]>([^<]+)</g)]
+  const groups = section => [...section.matchAll(/<div class="ref-group"( data-extra)?>[\s\S]*?<h[34][^>]*>([^<]+)</g)]
     .map(([, extra, title]) => [title, Boolean(extra)]);
   assert.deepEqual(groups(key), [
     ["Genesis", false], ["Exodus", false], ["Leviticus", false], ["Numbers", true], ["Matthew", true],
   ]);
   assert(groups(all).every(([, extra]) => extra));
+  // Each book's heading is described by its number of references.
+  assert.match(key, /<h3 aria-describedby="verses-1-count-2">Exodus<\/h3>\s*<p id="verses-1-count-2">2 references<\/p>/);
+  assert.match(all, /<h4 aria-describedby="verses-2-count-2">Exodus<\/h4>\s*<p id="verses-2-count-2">2 references<\/p>/);
   assert(key.indexOf("</span>1:2</span>") < key.indexOf("</span>1:5–6</span>"));
   assert.match(key, /href="\/books\/exodus\/01\/#1:5-6"/);
   assert.match(key, /aria-controls="verses-1" data-toggle data-less="Show fewer key verses">Show all key verses</);
@@ -772,6 +775,20 @@ test("a topic card's first verse link includes the word Verse or Verses", () => 
   assert.deepEqual(links([15, 21]), [["#12:15-21", "Verses 12:15\u201321"]]);
   assert.deepEqual(links([5], [10], [22, 32]),
     [["#12:5", "Verses 12:5"], ["#12:10", "12:10"], ["#12:22-32", "12:22\u201332"]]);
+});
+
+test("a chapter without topics has a message in place of the topic cards", () => {
+  const nunjucks = require("nunjucks");
+  const environment = new nunjucks.Environment(new nunjucks.FileSystemLoader(
+    require("node:path").resolve(__dirname, "../_input/_includes")
+  ));
+  environment.addFilter("mergeVerses", verses => verses);
+  const html = environment.render("chapter-topics.njk", {
+    site: { section_title: "Topics in this chapter", section_empty: "No topics noted yet" },
+    page: { url: "/chapter/" }, chapterTopicsByUrl: {},
+  });
+  assert.match(html, /<h2 id="chapter-topics-title">Topics in this chapter<\/h2>\s*<p class="no-topics">No topics noted yet<\/p>/);
+  assert.doesNotMatch(html, /ref-grid/);
 });
 
 test("computed topic lookup uses global books after collections exist and refreshes on rebuild", async t => {

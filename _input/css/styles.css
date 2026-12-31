@@ -16,11 +16,12 @@
 	--link      : #1849B5;	/* links and buttons; light mode only, see below */
 	--reading   : #474C58;	/* Scripture: darker than --text */
 	--rule      : #CBD2DE;
+	--rule-faint: #EAEDF2;	/* between books in the chapter map: --rule, 10 points lighter */
 	--accent    : #14213A;	/* outlines, hovered links and cards */
 	--chart-bg  : var(--surface);	/* chart region: white, like the cards */
 	--bar       : #1849B5;	/* offline banner: the color of --link */
 	--bar-text  : #FFFFFF;	/* text on --bar */
-	--map-text  : #FFFFFF;	/* on the chapter map's squares, which have the link color */
+	--map-text  : #FFFFFF;	/* on the chapter map's squares and topic link, which have the link color */
 	--marker    : var(--text);	/* reading bar and current section */
 	--focus     : #1F4AA8;
 	--mark      : #F4EBD9;	/* highlighted verses */
@@ -39,6 +40,7 @@
 		--link      : initial;	/* unset, so links and buttons use the fallback color in each var(--link, …) */
 		--reading   : #C5CBD3;	/* lighter than --text */
 		--rule      : #38476A;
+		--rule-faint: #263149;	/* --rule, 10 points darker, so it is fainter here too */
 		--accent    : #F2B84B;
 		--chart-bg  : color-mix(in srgb, var(--bg), black 10%);	/* darker than the page */
 		--bar       : #8AABF3;	/* the same blue, light enough to see */
@@ -374,8 +376,8 @@ mark { background: var(--mark); font-weight: 700; color: var(--reading); }
 	overflow-wrap: anywhere;
 }
 a.ref:hover, .book-grid a:hover, .chapter-grid a:hover, .step:hover, .resource-card:hover,
-.letter-index a:hover, .range-title:hover { border-color: var(--accent); }
-.book-grid a:hover, .range-title:hover { text-decoration: underline 2px; }
+.letter-index a:hover { border-color: var(--accent); }
+.book-grid a:hover { text-decoration: underline 2px; }
 
 .ref { flex-direction: column; gap: 4px; min-height: 4rem; padding: .75rem 1.125rem; }
 .ref-title { font-size: 1.125rem; font-weight: 700; line-height: 1.3; color: var(--band-title); }
@@ -383,6 +385,7 @@ a .ref-title, a.ref-title { color: var(--link, var(--band-title)); }
 a.ref:is(:hover, :active) .ref-title, .resource-card:is(:hover, :active) .resource-title { color: inherit; }	/* the hover color, below */
 .ref-note { font-size: var(--small); line-height: 1.35; }
 .verse-group .ref-note { font-size: 1rem; }	/* explanations, not counts */
+.verse-group a.ref:is(:hover, :active) .ref-title { text-decoration: underline 2px; text-underline-offset: 4px; }
 
 .ref-grid, .book-grid, .chapter-grid { display: grid; gap: 10px; li { display: flex; } }
 /* At most four columns. */
@@ -484,15 +487,20 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	.page-lede { max-width: 62ch; margin: 0; }
 }
 
-/* .range-title links to the selected topic, inside the chart's frame. */
+/* .range-title links to the selected topic, inside the chart's frame. It looks like
+   the chart's squares, but round. */
 .range-title {
 	display: inline-flex;
 	flex: none;
 	gap: 10px;
 	max-width: 100%;
+	border: 0;
 	border-radius: 1.625rem;	/* half the height: a pill */
+	background: var(--link, var(--text));
 	text-align: left;
-	color: var(--link, var(--text));
+	color: var(--map-text);
+	print-color-adjust: exact;
+	&:is(:hover, :focus-visible) { background: var(--accent); }
 	svg { flex: none; }
 }
 /* Small buttons under the selected topic, inside the chart's frame */
@@ -518,7 +526,8 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	border: 1px solid var(--rule);
 	border-radius: 8px;
 	background: var(--chart-bg);
-	.chapter-map { border: 0; }
+	/* The map scrolls here; on topic pages it is as tall as its content. */
+	.chapter-map { max-height: 30rem; overflow-y: auto; border: 0; }
 }
 .range-summary { padding: 1rem; border-bottom: 1px solid var(--rule); p { margin: 8px 0 0; font-size: var(--small); } }
 .range-note { margin: 1rem 0 0; scroll-margin-top: 1.5rem; &:focus { outline: none; } }
@@ -538,9 +547,9 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	&:not(:focus) { width: 1px; height: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
-/* Phones held sideways: the chart is at most 15rem tall, and the whole frame fits
-   on the screen. On the home page the frame also holds the topic, its buttons, and
-   its count, side by side here, and the chart takes the height they leave. */
+/* Phones held sideways: the home page chart's whole frame fits on the screen. The
+   topic, its buttons, and its count sit side by side, and the chart takes the
+   height they leave. */
 @media (orientation: landscape) and (max-height: 30rem) {
 	.range-panel, .range-panel .range-chart { display: flex; flex-direction: column; }
 	.range-panel { max-height: calc(100svh - 2rem); }
@@ -594,8 +603,6 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 .range-chart, .chart-box { container-type: inline-size; }
 .chart-box { margin-top: 1rem; }
 .chapter-map {
-	max-height: min(70svh, 32.5rem);
-	overflow-y: auto;
 	padding: 1rem;
 	border: 1px solid var(--rule);
 	border-radius: 8px;
@@ -605,7 +612,8 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	margin: 0 0 .75rem;
 	font-size: var(--small);
 	font-weight: 600;
-	ul + & { margin-top: 1.5rem; }
+	/* The second testament: its line reaches both edges, across the map's padding. */
+	ul + & { margin: 1rem -1rem .75rem; padding: 1rem 1rem 0; border-top: 2px solid var(--rule-faint); }
 }
 .map-book {
 	display: grid;
@@ -613,6 +621,8 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	gap: .25rem .75rem;
 	font-size: var(--small);
 	line-height: 1.5rem;
+	padding-top: .5rem;
+	border-top: 1px solid var(--rule-faint);
 	& + & { margin-top: .5rem; }
 }
 .map-name { font-weight: 600; }
@@ -643,9 +653,6 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 /* Narrow: the name goes above the squares. */
 @container (max-width: 600px) {
 	.map-book { grid-template-columns: 1fr; & + & { margin-top: .75rem; } }
-}
-@media (orientation: landscape) and (max-height: 30rem) {
-	.chapter-map { max-height: min(15rem, 100svh - 2rem); }
 }
 .verse-group-summary { max-width: 40rem; margin: 1rem 0 0; }
 .verse-group > [data-collapsible] { margin-top: 1rem; }
@@ -708,7 +715,7 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	> :last-child, > blockquote:last-child > :last-child { margin-bottom: 0; }
 }
 
-.section-rail { display: none; }
+.section-rail, .topic-rail.is-empty { display: none; }
 
 /* Wide: the sections stay in view left of the text. */
 @media screen and (min-width: 60rem) {
@@ -748,12 +755,13 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 	}
 }
 
-/* Widest: the topics move from below the chapter to the right, and stay in view. */
+/* Widest: the topics move from below the chapter to the right, and stay in view.
+   Every chapter has this column, with a message if it has no topics. */
 @media screen and (min-width: 85.375rem) {	/* 1366px */
 	.chapter-body {
-		&.has-topics { grid-template-columns: minmax(0, 1fr) var(--list-width); }
-		&.has-sections.has-topics { grid-template-columns: var(--list-width) minmax(0, 1fr) var(--list-width); }
-		&.has-topics > :not(.section-rail, .topic-rail) { grid-column: -3; }
+		grid-template-columns: minmax(0, 1fr) var(--list-width);
+		&.has-sections { grid-template-columns: var(--list-width) minmax(0, 1fr) var(--list-width); }
+		> :not(.section-rail, .topic-rail) { grid-column: -3; }
 		> .topic-rail { grid-row: 1 / span 3; }
 	}
 	.topic-rail {
@@ -767,7 +775,9 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 		margin: -.25rem;
 		h2 { font-size: 1rem; }
 		.page-section { margin-top: 0; padding-top: 0; border-top: 0; }
-		.chapter-topics > p { display: none; }
+		&.is-empty { display: block; }
+		.chapter-topics > p:not(.no-topics) { display: none; }
+		.no-topics { margin: .75rem 0 0; padding: .5rem .75rem; border: 1px dashed var(--rule); border-radius: 8px; }
 		/* Spaced like the sections list on the left */
 		.ref-grid { grid-template-columns: minmax(0, 1fr); gap: .5rem; margin-top: .75rem; }
 		.ref { min-height: 0; padding: .5rem .75rem; }
@@ -854,7 +864,7 @@ html:not(.js) :is([data-toggle], .book-toggle, .topic-range) { display: none; }
 
 /* Buttons and topic, verse, and resource cards take the accent color when hovered or
    pressed: dark blue in light mode, gold in dark mode. */
-:is(.range-title, .shuffle, .all-topics, .toggle-button, .book-toggle button, .step,
+:is(.shuffle, .all-topics, .toggle-button, .book-toggle button, .step,
 	a.ref, .resource-card):is(:hover, :active) {
 	border-color: var(--accent);
 	color: var(--accent);
@@ -870,7 +880,7 @@ a:not(.map-chapters a, .range-title, .skip-link, .step, .resource-card, .book-gr
 @media print {
 	.site-header, .masthead, .page-title { background: none; box-shadow: none; color: inherit; }
 	.skip-link, .offline-banner, .scroll-progress, .section-list, .site-header nav, .site-search, .steps, .letter-index, .range-actions, .chart-skip, [data-toggle] { display: none; }
-	.chapter-map { max-height: none; }
+	.range-panel .chapter-map { max-height: none; }
 	.js [data-collapsible]:not([data-open]) [data-extra] { display: revert; }
 	.js [data-collapsible]:not([data-open]) .ref-group[data-extra] { display: flex; }
 }

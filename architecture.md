@@ -247,7 +247,9 @@ same verses are wrapped in the chapter text by [`typesetChapter`](./lib/typeset.
 and [`verse-highlight.js`](./_input/js/verse-highlight.js) highlights the linked
 ones only when the reader came from a topic page or the home page chart. Multiple references
 within the chapter do not create repeated topic rows, and other chapters
-sharing the topic are not listed in this block.
+sharing the topic are not listed in this block. From 1366px, the block is the
+right column of every chapter; one without topics shows `section_empty` from site
+data there, and nothing on narrower screens.
 
 ## Authoritative versus derived data
 
